@@ -1,10 +1,51 @@
 # Afterburn
 
-A game project built with Godot.
+Afterburn is a fast-paced 3D first-person shooter built with Godot, inspired by **ULTRAKILL** and the indie game **CICADAMATA (2026)**. It focuses on fluid movement, challenging combat, and speedrunning, rewarding players who master movement abilities and weapons while navigating stages at high speed.
+
+## Planned gameplay
+
+The features below describe the project proposal. Basic first-person movement and jumping are implemented; the remaining features are planned.
+
+### Movement
+
+- First-person movement and jumping.
+- Directional dashes and jump dashing for aerial mobility.
+- Ground sliding and wall running.
+- An airborne ground pound.
+
+### Weapons and enemies
+
+- Multiple weapons with distinct firing mechanics and individual animations.
+- Weapon switching, damage, and hit detection.
+- Enemies that detect, attack, and damage the player, with different behaviors and attack patterns.
+- Enemy health and defeat through weapon combat.
+
+### Single-player campaign
+
+- At least three playable levels with unique layouts and enemy encounters.
+- Level completion timers to encourage speedrunning.
+- A complete gameplay loop with a beginning and an end.
+
+### Multiplayer 1v1
+
+- Two players competing in a small arena.
+- Best-of-three matches with player-versus-player damage and hit detection.
+- Player positions and health reset between rounds.
+- Network synchronization of player movement and combat using Godot's multiplayer features.
+
+### Optional features
+
+If time permits, the project may include a final boss, alternate weapon firing modes, weapon upgrades, and additional weapon variety.
+
+## Development approach
+
+Gameplay will be programmed in **GDScript**. Initial development will focus on core movement and weapons, followed by enemy AI, campaign levels, and multiplayer. Individual mechanics will be tested before being combined into the full game.
+
+The planned scope limits enemy AI to a manageable set of behaviors and multiplayer to two players in one arena. Optional features follow completion of the core mechanics. GitHub supports version control and collaboration, and UML diagrams will help plan the game's structure.
 
 ## Project status
 
-The repository currently contains the initial Godot project configuration and default icon. Gameplay, scenes, and scripts have not been added yet, and no main scene is configured.
+The project includes a 3D movement test scene, configured as the main scene. It contains a 40 × 40 platform, an orange ramp leading to a raised platform, perimeter walls, and a freestanding practice wall. All geometry has collision. A basic first-person player supports mouse look, WASD movement, and jumping, with automatic respawning after falling off the platform. Advanced movement and combat have not been added yet.
 
 ## Requirements
 
@@ -25,11 +66,28 @@ The project uses the **Forward+** renderer and **Jolt Physics** for 3D physics.
 
 2. Open Godot's Project Manager, choose **Import**, and select `project.godot`.
 3. Open the project in the Godot editor.
-4. Once a gameplay scene exists, use **F6** to run the current scene or **F5** to run the project. The first project run requires selecting a main scene.
+4. Press **F5** to run the movement test scene, or open `scenes/testing/movement_test.tscn` and press **F6** to run it directly. Use **WASD** to move, the **mouse** to look, and **Space** to jump. Hold **Ctrl** to slide and tap **Shift** to dash. Press **Esc** to release the mouse; left-click to capture it again.
 
 If you already cloned the repository, import the existing folder instead of cloning it again.
 
 ## Development workflow
+
+### Movement prototype
+
+The first-person controller is an ULTRAKILL-inspired starting point with tunable values, rather than a reproduction of its exact physics. It currently includes:
+
+- A 12 m/s ground speed with fast acceleration and braking.
+- Air steering and preserved horizontal momentum when movement keys are released midair.
+- Stronger gravity and a jump reaching roughly 2 meters on flat ground.
+- A 0.1-second grace period for jumping after leaving an edge and a 0.12-second jump input buffer before landing.
+- Consistent movement speed on ramps and normalized diagonal input.
+- Hold **Ctrl** to slide at a fixed 18 m/s, independent of entry speed. Direction comes from your movement, with no WASD or camera steering and no acceleration or decay. Collision response naturally blocks or redirects motion; if a wall stops you, you remain stationary in the slide pose while Ctrl is held. Starting or resuming a slide requires movement; holding Ctrl at rest does not launch you. There is no separate crouch movement. Release Ctrl to return to normal movement when there is standing clearance. Jumping exits the slide in the air; holding Ctrl resumes sliding on landing using your landing velocity direction.
+
+Tap **Shift** to dash on the ground or in the air. Dashing interrupts an active slide. After any interruption, holding Ctrl automatically resumes sliding whenever the player is grounded, moving, and no longer dashing. WASD selects the dash direction; with no movement input it dashes forward horizontally. Each dash travels at 32 m/s for 0.18 seconds and consumes one of three stored charges. While below capacity, one charge returns every two seconds; spending additional charges does not reset recharge progress. Refilling an empty pool takes six seconds. A small white center dot is surrounded by three cyan radial dash-charge bars with a clear gap around the dot. Empty slots dim, and the next recharging slot fills progressively. Respawning restores all three charges.
+
+Select the Player instance in the test scene to tune its exported movement settings in the Inspector. Wall movement and ground pound remain planned.
+
+### Working on the project
 
 - Open the same project folder in Godot and VS Code.
 - Use Godot to edit scenes, manage resources, and playtest.
@@ -45,6 +103,9 @@ When asking Codex for help, describe the intended behavior, steps to reproduce a
 project.godot   Godot project settings
 icon.svg        Project icon
 README.md       Setup and development guide
+scenes/testing/ Movement test scene with collision and lighting
+scenes/player/  Reusable first-person player scene
+scripts/player/ First-person movement and mouse look
 ```
 
 Godot generates a local `.godot/` directory for imported assets and editor data. Keep it out of version control; commit source assets, scenes, scripts, and their associated Godot metadata.

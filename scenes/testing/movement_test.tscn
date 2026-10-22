@@ -1,0 +1,169 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.12, 0.19, 0.29, 1)
+sky_horizon_color = Color(0.65, 0.73, 0.8, 1)
+ground_bottom_color = Color(0.12, 0.14, 0.17, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.7, 0.78, 0.9, 1)
+ambient_light_energy = 0.65
+reflected_light_source = 2
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Material_floor"]
+albedo_color = Color(0.25, 0.29, 0.34, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_ramp"]
+albedo_color = Color(0.9, 0.43, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_wall"]
+albedo_color = Color(0.43, 0.5, 0.59, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Platform"]
+material = SubResource("Material_floor")
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="Shape_Platform"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_Ramp"]
+material = SubResource("Material_ramp")
+size = Vector3(6, 0.5, 12.3693)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp"]
+size = Vector3(6, 0.5, 12.3693)
+
+[sub_resource type="BoxMesh" id="Mesh_RaisedPlatform"]
+material = SubResource("Material_ramp")
+size = Vector3(6, 0.5, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_RaisedPlatform"]
+size = Vector3(6, 0.5, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_BackWall"]
+material = SubResource("Material_wall")
+size = Vector3(40, 5, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_BackWall"]
+size = Vector3(40, 5, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftWall"]
+material = SubResource("Material_wall")
+size = Vector3(1, 5, 40)
+
+[sub_resource type="BoxShape3D" id="Shape_LeftWall"]
+size = Vector3(1, 5, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_RightWall"]
+material = SubResource("Material_wall")
+size = Vector3(1, 5, 40)
+
+[sub_resource type="BoxShape3D" id="Shape_RightWall"]
+size = Vector3(1, 5, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_PracticeWall"]
+material = SubResource("Material_wall")
+size = Vector3(1, 4, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_PracticeWall"]
+size = Vector3(1, 4, 10)
+
+[node name="MovementTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Platform" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, 0)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Platform"]
+mesh = SubResource("Mesh_Platform")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Platform"]
+shape = SubResource("Shape_Platform")
+
+[node name="Ramp" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 1.25, -4)
+rotation = Vector3(0.24497866, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Ramp"]
+mesh = SubResource("Mesh_Ramp")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Ramp"]
+shape = SubResource("Shape_Ramp")
+
+[node name="RaisedPlatform" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 2.75, -12)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/RaisedPlatform"]
+mesh = SubResource("Mesh_RaisedPlatform")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/RaisedPlatform"]
+shape = SubResource("Shape_RaisedPlatform")
+
+[node name="BackWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 2.5, -20)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/BackWall"]
+mesh = SubResource("Mesh_BackWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/BackWall"]
+shape = SubResource("Shape_BackWall")
+
+[node name="LeftWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-20, 2.5, 0)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/LeftWall"]
+mesh = SubResource("Mesh_LeftWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/LeftWall"]
+shape = SubResource("Shape_LeftWall")
+
+[node name="RightWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(20, 2.5, 0)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/RightWall"]
+mesh = SubResource("Mesh_RightWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/RightWall"]
+shape = SubResource("Shape_RightWall")
+
+[node name="PracticeWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(10, 2, -3)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PracticeWall"]
+mesh = SubResource("Mesh_PracticeWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/PracticeWall"]
+shape = SubResource("Shape_PracticeWall")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 1, 10)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 0.05, 10)
