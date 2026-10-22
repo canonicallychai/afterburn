@@ -2,11 +2,12 @@ extends CharacterBody3D
 
 @export_group("Ground movement")
 @export var move_speed: float = 12.0
-@export var ground_acceleration: float = 120.0
+@export var ground_acceleration: float = 240.0
 @export var ground_deceleration: float = 100.0
 
 @export_group("Air movement")
 @export var air_acceleration: float = 30.0
+@export var bhop_max_speed: float = 26.0
 @export var gravity: float = 32.0
 @export var terminal_fall_speed: float = 55.0
 
@@ -20,8 +21,12 @@ extends CharacterBody3D
 
 @export_group("Slide")
 @export var slide_speed: float = 18.0
+@export var ramp_slide_speed: float = 22.0
+@export var uphill_slide_speed: float = 16.0
+@export_range(0.01, 3.0) var ramp_slide_return_seconds: float = 0.8
 @export var slide_height: float = 0.9
 @export var slide_camera_height: float = 0.7
+@export var slide_camera_transition_speed: float = 20.0
 
 @export_group("Dash")
 @export var dash_speed: float = 32.0
@@ -46,6 +51,7 @@ var standing_height: float = 1.8
 var standing_camera_height: float = 1.65
 var standing_shape: CapsuleShape3D
 var slide_direction: Vector3 = Vector3.FORWARD
+var ramp_slide_return_remaining: float = 0.0
 
 
 func _ready() -> void:
@@ -98,28 +104,46 @@ func _physics_process(delta: float) -> void:
 		slide_direction = horizontal_velocity.normalized() if horizontal_velocity.length() > 0.1 else Vector3.ZERO
 
 	_update_slide_posture(delta)
+	var jumping: bool = jump_buffer_remaining > 0.0 and coyote_remaining > 0.0 and (collision.shape.height >= standing_height or _can_stand())
+	if jumping:
+		# Resolve takeoff before ground braking or slide speed can erase landing momentum.
+		is_sliding = false
+	if not is_sliding:
+		ramp_slide_return_remaining = 0.0
 	if dash_remaining > 0.0:
 		horizontal_velocity = dash_direction * dash_speed
 		if grounded:
 			velocity.y = 0.0
 	elif is_sliding:
+		var sliding_uphill := false
+		# The floor normal points downhill horizontally; only descending holds the boost.
+		if grounded and get_floor_angle() > deg_to_rad(1.0):
+			var downhill_direction := get_floor_normal().slide(up_direction).normalized()
+			var downhill_alignment := slide_direction.dot(downhill_direction)
+			sliding_uphill = downhill_alignment < -0.001
+			ramp_slide_return_remaining = ramp_slide_return_seconds if downhill_alignment > 0.001 else 0.0
+		else:
+			ramp_slide_return_remaining = maxf(ramp_slide_return_remaining - delta, 0.0)
+		var boost_weight := smoothstep(0.0, ramp_slide_return_seconds, ramp_slide_return_remaining)
+		var current_slide_speed := lerpf(slide_speed, ramp_slide_speed, boost_weight)
+		if sliding_uphill:
+			current_slide_speed = uphill_slide_speed
 		# Keep the captured world-space heading, including while looking around.
-		horizontal_velocity = slide_direction * slide_speed
+		horizontal_velocity = slide_direction * current_slide_speed
 		if grounded:
 			velocity.y = 0.0
-	elif grounded:
+	elif grounded and not jumping:
 		var acceleration := ground_deceleration if input_direction.is_zero_approx() else ground_acceleration
 		horizontal_velocity = horizontal_velocity.move_toward(direction * move_speed, acceleration * delta)
 		velocity.y = 0.0
 	elif not input_direction.is_zero_approx():
-		# Steer in the air without erasing momentum or adding diagonal speed boosts.
-		var target_speed := maxf(move_speed, horizontal_velocity.length())
-		horizontal_velocity = horizontal_velocity.move_toward(direction * target_speed, air_acceleration * delta)
+		horizontal_velocity = _accelerate_in_air(horizontal_velocity, direction, delta)
 
 	velocity.x = horizontal_velocity.x
 	velocity.z = horizontal_velocity.z
-	if jump_buffer_remaining > 0.0 and coyote_remaining > 0.0 and (collision.shape.height >= standing_height or _can_stand()):
+	if jumping:
 		is_sliding = false
+		ramp_slide_return_remaining = 0.0
 		_update_slide_posture(delta)
 		velocity.y = jump_velocity
 		jump_buffer_remaining = 0.0
@@ -140,12 +164,25 @@ func _physics_process(delta: float) -> void:
 		coyote_remaining = 0.0
 		jump_buffer_remaining = 0.0
 		is_sliding = false
+		ramp_slide_return_remaining = 0.0
 		dash_remaining = 0.0
 		dash_charges = MAX_DASH_CHARGES
 		dash_recharge_elapsed = 0.0
 		_update_slide_posture(1.0)
 
 	dash_display.set_dash_state(dash_charges, MAX_DASH_CHARGES, dash_recharge_elapsed / dash_recharge_seconds)
+
+
+func _accelerate_in_air(horizontal_velocity: Vector3, direction: Vector3, delta: float) -> Vector3:
+	var wish_direction := direction.normalized()
+	# Limit speed along input, allowing strafing across momentum to build total speed.
+	var speed_to_add := move_speed * direction.length() - horizontal_velocity.dot(wish_direction)
+	if speed_to_add <= 0.0:
+		return horizontal_velocity
+	var accelerated := horizontal_velocity + wish_direction * minf(speed_to_add, air_acceleration * delta)
+	# Preserve faster dash/slide entries, but do not accelerate them beyond their entry speed.
+	var speed_limit := maxf(bhop_max_speed, horizontal_velocity.length())
+	return accelerated.limit_length(speed_limit)
 
 
 func _update_dash_recharge(delta: float) -> void:
@@ -166,7 +203,7 @@ func _update_slide_posture(delta: float) -> void:
 	collision.shape.height = height
 	collision.position.y = height * 0.5
 	var eye_height := slide_camera_height if stay_low else standing_camera_height
-	camera.position.y = move_toward(camera.position.y, eye_height, 10.0 * delta)
+	camera.position.y = move_toward(camera.position.y, eye_height, slide_camera_transition_speed * delta)
 
 
 func _can_stand() -> bool:
