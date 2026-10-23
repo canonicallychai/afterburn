@@ -46,6 +46,7 @@ var dash_direction: Vector3 = Vector3.FORWARD
 
 @onready var dash_display = $HUD/Reticle
 @onready var health_display = $HUD/HealthBar
+@onready var death_screen: Control = $HUD/DeathScreen
 @onready var camera: Camera3D = $Camera3D
 @onready var collision: CollisionShape3D = $CollisionShape3D
 
@@ -58,6 +59,7 @@ var standing_camera_height: float = 1.65
 var standing_shape: CapsuleShape3D
 var slide_direction: Vector3 = Vector3.FORWARD
 var ramp_slide_return_remaining: float = 0.0
+var is_dead: bool = false
 
 
 func _ready() -> void:
@@ -73,11 +75,13 @@ func _ready() -> void:
 
 
 func take_damage(amount: float) -> void:
-	if amount <= 0.0 or health <= 0.0:
+	if amount <= 0.0 or is_dead:
 		return
 	health = maxf(health - amount, 0.0)
 	health_display.set_health(health, max_health)
 	health_changed.emit(health, max_health)
+	if health <= 0.0:
+		_enter_death_state()
 
 
 func heal(amount: float) -> void:
@@ -89,6 +93,11 @@ func heal(amount: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_dead:
+		if event.is_action_pressed("jump"):
+			_respawn()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -99,6 +108,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
 	_update_dash_recharge(delta)
 	dash_remaining = maxf(dash_remaining - delta, 0.0)
 	var grounded := is_on_floor()
@@ -210,6 +221,30 @@ func _accelerate_in_air(horizontal_velocity: Vector3, direction: Vector3, delta:
 	# Preserve faster dash/slide entries, but do not accelerate them beyond their entry speed.
 	var speed_limit := maxf(bhop_max_speed, horizontal_velocity.length())
 	return accelerated.limit_length(speed_limit)
+
+
+func _enter_death_state() -> void:
+	is_dead = true
+	velocity = Vector3.ZERO
+	is_sliding = false
+	dash_remaining = 0.0
+	death_screen.show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _respawn() -> void:
+	health = max_health
+	health_display.set_health(health, max_health)
+	health_changed.emit(health, max_health)
+	velocity = Vector3.ZERO
+	is_sliding = false
+	ramp_slide_return_remaining = 0.0
+	dash_remaining = 0.0
+	jump_buffer_remaining = 0.0
+	coyote_remaining = 0.0
+	is_dead = false
+	death_screen.hide()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _update_dash_recharge(delta: float) -> void:

@@ -43,3 +43,48 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_health_bar")
+
+
+[node name="DeathScreen" type="Control" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DimBackground" type="ColorRect" parent="HUD/DeathScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.015, 0.02, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="HUD/DeathScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Message" type="VBoxContainer" parent="HUD/DeathScreen/CenterContainer"]
+theme_override_constants/separation = 18
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HUD/DeathScreen/CenterContainer/Message"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.2, 1)
+theme_override_font_sizes/font_size = 42
+text = "You've been afterburned"
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="HUD/DeathScreen/CenterContainer/Message"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Press SPACE to respawn"
+horizontal_alignment = 1
