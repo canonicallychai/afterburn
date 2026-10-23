@@ -1,0 +1,90 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/gun.gd" id="1_gun"]
+
+[sub_resource type="StandardMaterial3D" id="BodyMaterial"]
+albedo_color = Color(0.16, 0.17, 0.19, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="AccentMaterial"]
+albedo_color = Color(1, 0.45, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.05, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="FlashMaterial"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.45, 1)
+
+[sub_resource type="BoxMesh" id="BodyMesh"]
+material = SubResource("BodyMaterial")
+size = Vector3(0.06, 0.08, 0.2)
+
+[sub_resource type="CylinderMesh" id="BarrelMesh"]
+material = SubResource("BodyMaterial")
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.15
+
+[sub_resource type="CylinderMesh" id="TipMesh"]
+material = SubResource("AccentMaterial")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.025
+
+[sub_resource type="BoxMesh" id="GripMesh"]
+material = SubResource("BodyMaterial")
+size = Vector3(0.045, 0.11, 0.055)
+
+[sub_resource type="BoxMesh" id="StripeMesh"]
+material = SubResource("AccentMaterial")
+size = Vector3(0.062, 0.01, 0.15)
+
+[sub_resource type="SphereMesh" id="FlashMesh"]
+material = SubResource("FlashMaterial")
+radius = 0.035
+height = 0.07
+
+[node name="Gun" type="Node3D"]
+script = ExtResource("1_gun")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+cast_shadow = 0
+mesh = SubResource("BodyMesh")
+
+[node name="Barrel" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.015, -0.175)
+cast_shadow = 0
+mesh = SubResource("BarrelMesh")
+
+[node name="BarrelTip" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.015, -0.24)
+cast_shadow = 0
+mesh = SubResource("TipMesh")
+
+[node name="Grip" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0.05)
+cast_shadow = 0
+mesh = SubResource("GripMesh")
+
+[node name="Stripe" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+cast_shadow = 0
+mesh = SubResource("StripeMesh")
+
+[node name="Muzzle" type="Marker3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -0.26)
+
+[node name="FlashMesh" type="MeshInstance3D" parent="Model/Muzzle"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("FlashMesh")
+
+[node name="FlashLight" type="OmniLight3D" parent="Model/Muzzle"]
+visible = false
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 4.0
+omni_range = 4.0

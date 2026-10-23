@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/first_person_player.gd" id="1_player"]
 
 [ext_resource type="Script" path="res://scripts/ui/dash_reticle.gd" id="2_reticle"]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/gun.tscn" id="3_gun"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
 radius = 0.35
@@ -21,6 +23,9 @@ shape = SubResource("PlayerShape")
 position = Vector3(0, 1.65, 0)
 current = true
 fov = 90.0
+
+[node name="Gun" parent="Camera3D" instance=ExtResource("3_gun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, -0.16, -0.32)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

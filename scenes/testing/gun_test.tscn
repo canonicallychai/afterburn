@@ -1,0 +1,261 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
+
+[ext_resource type="PackedScene" path="res://scenes/testing/shooting_target.tscn" id="2_target"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.12, 0.19, 0.29, 1)
+sky_horizon_color = Color(0.65, 0.73, 0.8, 1)
+ground_bottom_color = Color(0.12, 0.14, 0.17, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.7, 0.78, 0.9, 1)
+ambient_light_energy = 0.65
+reflected_light_source = 2
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Material_floor"]
+albedo_color = Color(0.25, 0.29, 0.34, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_wall"]
+albedo_color = Color(0.43, 0.5, 0.59, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_crate"]
+albedo_color = Color(0.55, 0.42, 0.28, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_Floor"]
+material = SubResource("Material_floor")
+size = Vector3(40, 1, 60)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor"]
+size = Vector3(40, 1, 60)
+
+[sub_resource type="BoxMesh" id="Mesh_WallBack"]
+material = SubResource("Material_wall")
+size = Vector3(40, 6, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_WallBack"]
+size = Vector3(40, 6, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_WallFront"]
+material = SubResource("Material_wall")
+size = Vector3(40, 6, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_WallFront"]
+size = Vector3(40, 6, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_WallSide"]
+material = SubResource("Material_wall")
+size = Vector3(1, 6, 60)
+
+[sub_resource type="BoxShape3D" id="Shape_WallSide"]
+size = Vector3(1, 6, 60)
+
+[sub_resource type="BoxMesh" id="Mesh_Ledge"]
+material = SubResource("Material_wall")
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Ledge"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate"]
+material = SubResource("Material_crate")
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="GunTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Floor"]
+mesh = SubResource("Mesh_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Floor"]
+shape = SubResource("Shape_Floor")
+
+[node name="WallBack" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 3, -40)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallBack"]
+mesh = SubResource("Mesh_WallBack")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallBack"]
+shape = SubResource("Shape_WallBack")
+
+[node name="WallFront" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 3, 20)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallFront"]
+mesh = SubResource("Mesh_WallFront")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallFront"]
+shape = SubResource("Shape_WallFront")
+
+[node name="WallLeft" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-20, 3, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallLeft"]
+mesh = SubResource("Mesh_WallSide")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallLeft"]
+shape = SubResource("Shape_WallSide")
+
+[node name="WallRight" type="StaticBody3D" parent="Geometry"]
+position = Vector3(20, 3, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallRight"]
+mesh = SubResource("Mesh_WallSide")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallRight"]
+shape = SubResource("Shape_WallSide")
+
+[node name="Ledge" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-8, 1, -14)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Ledge"]
+mesh = SubResource("Mesh_Ledge")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Ledge"]
+shape = SubResource("Shape_Ledge")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 0.05, 8)
+
+[node name="Targets" type="Node3D" parent="."]
+
+[node name="TargetNear" parent="Targets" instance=ExtResource("2_target")]
+position = Vector3(-4, 0, -2)
+max_health = 30.0
+
+[node name="TargetMid" parent="Targets" instance=ExtResource("2_target")]
+position = Vector3(0, 0, -8)
+
+[node name="TargetFar" parent="Targets" instance=ExtResource("2_target")]
+position = Vector3(6, 0, -16)
+max_health = 80.0
+
+[node name="TargetOnLedge" parent="Targets" instance=ExtResource("2_target")]
+position = Vector3(-8, 2, -14)
+
+[node name="TargetMoving" parent="Targets" instance=ExtResource("2_target")]
+position = Vector3(0, 0, -24)
+move_distance = 10.0
+
+[node name="Crates" type="Node3D" parent="."]
+
+[node name="Crate1" type="RigidBody3D" parent="Crates"]
+position = Vector3(7.1, 0.4, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Crates/Crate1"]
+mesh = SubResource("Mesh_Crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Crates/Crate1"]
+shape = SubResource("Shape_Crate")
+
+[node name="Crate2" type="RigidBody3D" parent="Crates"]
+position = Vector3(8, 0.4, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Crates/Crate2"]
+mesh = SubResource("Mesh_Crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Crates/Crate2"]
+shape = SubResource("Shape_Crate")
+
+[node name="Crate3" type="RigidBody3D" parent="Crates"]
+position = Vector3(8.9, 0.4, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Crates/Crate3"]
+mesh = SubResource("Mesh_Crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Crates/Crate3"]
+shape = SubResource("Shape_Crate")
+
+[node name="Crate4" type="RigidBody3D" parent="Crates"]
+position = Vector3(7.55, 1.21, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Crates/Crate4"]
+mesh = SubResource("Mesh_Crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Crates/Crate4"]
+shape = SubResource("Shape_Crate")
+
+[node name="Crate5" type="RigidBody3D" parent="Crates"]
+position = Vector3(8.45, 1.21, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Crates/Crate5"]
+mesh = SubResource("Mesh_Crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Crates/Crate5"]
+shape = SubResource("Shape_Crate")
+
+[node name="Crate6" type="RigidBody3D" parent="Crates"]
+position = Vector3(8, 2.02, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Crates/Crate6"]
+mesh = SubResource("Mesh_Crate")
+
+[node name="Collision" type="CollisionShape3D" parent="Crates/Crate6"]
+shape = SubResource("Shape_Crate")
+
+[node name="Title" type="Label3D" parent="."]
+position = Vector3(0, 5.5, -38)
+billboard = 1
+font_size = 64
+pixel_size = 0.012
+outline_size = 10
+text = "AFTERBURN / GUN RANGE\nLMB shoot   ESC free mouse"
+
+[node name="Dist10" type="Label3D" parent="."]
+position = Vector3(-14, 0.6, -2)
+billboard = 1
+font_size = 48
+pixel_size = 0.012
+outline_size = 10
+text = "10 m"
+
+[node name="Dist20" type="Label3D" parent="."]
+position = Vector3(-14, 0.6, -12)
+billboard = 1
+font_size = 48
+pixel_size = 0.012
+outline_size = 10
+text = "20 m"
+
+[node name="Dist30" type="Label3D" parent="."]
+position = Vector3(-14, 0.6, -22)
+billboard = 1
+font_size = 48
+pixel_size = 0.012
+outline_size = 10
+text = "30 m"
+
+[node name="CrateSign" type="Label3D" parent="."]
+position = Vector3(8, 3.2, -4)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 10
+text = "KNOCKBACK"
