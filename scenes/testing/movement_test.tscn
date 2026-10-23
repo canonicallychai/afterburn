@@ -57,7 +57,7 @@ material = SubResource("Material_wall")
 size = Vector3(120, 36.097168, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_BackWall"]
-size = Vector3(120, 5, 1)
+size = Vector3(120, 36.079224, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_LeftWall"]
 material = SubResource("Material_wall")
@@ -447,6 +447,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.548584, 0)
 mesh = SubResource("Mesh_BackWall")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/BackWall" unique_id=1404454191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.539612, 0)
 shape = SubResource("Shape_BackWall")
 
 [node name="LeftWall" type="StaticBody3D" parent="Geometry" unique_id=283258255]
