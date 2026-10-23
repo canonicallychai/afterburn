@@ -1,6 +1,7 @@
-[gd_scene load_steps=113 format=3]
+[gd_scene load_steps=118 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/testing/damage_test_hazard.gd" id="2_damage_hazard"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.12, 0.19, 0.29, 1)
@@ -400,6 +401,18 @@ size = Vector3(6, 2, 8)
 [sub_resource type="BoxShape3D" id="Shape_DashIsland3"]
 size = Vector3(6, 2, 8)
 
+[sub_resource type="StandardMaterial3D" id="Material_DamageHazard"]
+albedo_color = Color(0.9, 0.08, 0.08, 1)
+emission_enabled = true
+emission = Color(0.65, 0.02, 0.02, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_DamageHazard"]
+material = SubResource("Material_DamageHazard")
+size = Vector3(1.5, 1.2, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape_DamageHazard"]
+size = Vector3(1.5, 1.2, 1.5)
+
 [node name="MovementTest" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -487,6 +500,27 @@ position = Vector3(0, 1, 10)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 0.05, 10)
+
+[node name="DamageTestHazard" type="Area3D" parent="Geometry"]
+position = Vector3(0, 0.6, 7)
+script = ExtResource("2_damage_hazard")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DamageTestHazard"]
+mesh = SubResource("Mesh_DamageHazard")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/DamageTestHazard"]
+shape = SubResource("Shape_DamageHazard")
+
+[node name="Label" type="Label3D" parent="Geometry/DamageTestHazard"]
+position = Vector3(0, 1.2, 0)
+billboard = 1
+font_size = 48
+pixel_size = 0.01
+text = "block of damage testing"
+outline_size = 8
+no_depth_test = true
+
+[connection signal="body_entered" from="Geometry/DamageTestHazard" to="Geometry/DamageTestHazard" method="_on_body_entered"]
 
 [node name="Welcome" type="Label3D" parent="."]
 position = Vector3(0, 5, 38)
