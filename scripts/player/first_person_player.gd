@@ -33,6 +33,11 @@ extends CharacterBody3D
 @export var dash_duration: float = 0.18
 @export var dash_recharge_seconds: float = 2.0
 
+@export_group("Health")
+@export var max_health: float = 100.0
+var health: float = 100.0
+signal health_changed(current_health: float, maximum_health: float)
+
 const MAX_DASH_CHARGES: int = 3
 var dash_charges: int = MAX_DASH_CHARGES
 var dash_recharge_elapsed: float = 0.0
@@ -40,6 +45,7 @@ var dash_remaining: float = 0.0
 var dash_direction: Vector3 = Vector3.FORWARD
 
 @onready var dash_display = $HUD/Reticle
+@onready var health_display = $HUD/HealthBar
 @onready var camera: Camera3D = $Camera3D
 @onready var collision: CollisionShape3D = $CollisionShape3D
 
@@ -55,6 +61,8 @@ var ramp_slide_return_remaining: float = 0.0
 
 
 func _ready() -> void:
+	health = max_health
+	health_display.set_health(health, max_health)
 	spawn_transform = global_transform
 	# Each player needs its own mutable collider.
 	collision.shape = collision.shape.duplicate()
@@ -62,6 +70,22 @@ func _ready() -> void:
 	standing_camera_height = camera.position.y
 	standing_shape = collision.shape.duplicate()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func take_damage(amount: float) -> void:
+	if amount <= 0.0 or health <= 0.0:
+		return
+	health = maxf(health - amount, 0.0)
+	health_display.set_health(health, max_health)
+	health_changed.emit(health, max_health)
+
+
+func heal(amount: float) -> void:
+	if amount <= 0.0 or health >= max_health:
+		return
+	health = minf(health + amount, max_health)
+	health_display.set_health(health, max_health)
+	health_changed.emit(health, max_health)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -168,6 +192,9 @@ func _physics_process(delta: float) -> void:
 		dash_remaining = 0.0
 		dash_charges = MAX_DASH_CHARGES
 		dash_recharge_elapsed = 0.0
+		health = max_health
+		health_display.set_health(health, max_health)
+		health_changed.emit(health, max_health)
 		_update_slide_posture(1.0)
 
 	dash_display.set_dash_state(dash_charges, MAX_DASH_CHARGES, dash_recharge_elapsed / dash_recharge_seconds)
