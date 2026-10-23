@@ -31,6 +31,18 @@ extends CharacterBody3D
 @export_group("Ground pound")
 @export var ground_pound_speed: float = 65.0
 
+@export_group("Wall run")
+@export var wall_run_speed: float = 16.0
+@export var wall_run_min_entry_speed: float = 8.0
+@export var wall_run_duration: float = 1.25
+@export var wall_run_gravity: float = 5.0
+@export var wall_run_max_fall_speed: float = 3.0
+#@export var wall_run_stick_speed: float = 2.0
+@export var wall_jump_up_speed: float = 11.5
+@export var wall_jump_away_speed: float = 10.0
+@export var wall_run_camera_tilt: float = 12.0
+@export var wall_run_camera_tilt_speed: float = 90.0
+
 @export_group("Dash")
 @export var dash_speed: float = 32.0
 @export var dash_duration: float = 0.18
@@ -45,12 +57,20 @@ var dash_direction: Vector3 = Vector3.FORWARD
 @onready var dash_display = $HUD/Reticle
 @onready var camera: Camera3D = $Camera3D
 @onready var collision: CollisionShape3D = $CollisionShape3D
+@onready var wall_probe_left: RayCast3D = $WallProbeLeft
+@onready var wall_probe_right: RayCast3D = $WallProbeRight
 
 var spawn_transform: Transform3D
 var coyote_remaining: float = 0.0
 var jump_buffer_remaining: float = 0.0
 var is_sliding: bool = false
 var is_ground_pounding: bool = false
+var is_wall_running: bool = false
+var wall_run_remaining: float = 0.0
+var wall_run_normal: Vector3 = Vector3.ZERO
+var wall_run_direction: Vector3 = Vector3.ZERO
+var wall_run_surface: Object = null
+var wall_run_blocked_surface: Object = null
 var standing_height: float = 1.8
 var standing_camera_height: float = 1.65
 var standing_shape: CapsuleShape3D
@@ -99,11 +119,18 @@ func _physics_process(delta: float) -> void:
 		dash_remaining = dash_duration
 		dash_charges -= 1
 		is_sliding = false
+		if is_wall_running:
+			_end_wall_run(true)
+			jump_buffer_remaining = 0.0
 		is_ground_pounding = false
 	
 	# start ground pound on fresh midair ctrl press
 	if _has_movement_control() and not grounded and Input.is_action_just_pressed("slide") and dash_remaining <= 0.0:
 		is_ground_pounding = true
+		
+		if is_wall_running:
+			_end_wall_run(true)
+		
 		is_sliding = false
 		ramp_slide_return_remaining = 0.0
 		coyote_remaining = 0.0
@@ -113,6 +140,17 @@ func _physics_process(delta: float) -> void:
 		jump_buffer_remaining = 0.0
 	
 	var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
+	var wall_jumped := false
+	if is_wall_running and _has_movement_control() and Input.is_action_just_pressed("jump") and dash_remaining <= 0.0:
+		wall_jumped = true
+		
+		var launch_speed := maxf(wall_run_speed, horizontal_velocity.dot(wall_run_direction))
+		horizontal_velocity = (wall_run_direction * launch_speed + wall_run_normal * wall_jump_away_speed)
+		velocity.y = wall_jump_up_speed
+		_end_wall_run(true)
+		jump_buffer_remaining = 0.0
+		coyote_remaining = 0.0
+		
 	var slide_requested := _has_movement_control() and Input.is_action_pressed("slide") and dash_remaining <= 0.0
 	if not slide_requested:
 		is_sliding = false
@@ -127,12 +165,18 @@ func _physics_process(delta: float) -> void:
 		is_sliding = false
 	if not is_sliding:
 		ramp_slide_return_remaining = 0.0
+	_update_wall_run_state(grounded, direction, horizontal_velocity, delta, wall_jumped or jumping)
 	if dash_remaining > 0.0:
 		horizontal_velocity = dash_direction * dash_speed
 		if grounded:
 			velocity.y = 0.0
 	elif is_ground_pounding:
 		horizontal_velocity = Vector3.ZERO
+	elif wall_jumped:
+		pass
+	elif is_wall_running:
+		var current_wall_speed := maxf(wall_run_speed, horizontal_velocity.dot(wall_run_direction))
+		horizontal_velocity = (wall_run_direction * current_wall_speed)
 	elif is_sliding:
 		var sliding_uphill := false
 		# The floor normal points downhill horizontally; only descending holds the boost.
@@ -160,29 +204,39 @@ func _physics_process(delta: float) -> void:
 
 	velocity.x = horizontal_velocity.x
 	velocity.z = horizontal_velocity.z
-	if jumping:
+	if wall_jumped:
+		pass
+	elif jumping:
 		is_sliding = false
 		ramp_slide_return_remaining = 0.0
 		_update_slide_posture(delta)
 		velocity.y = jump_velocity
 		jump_buffer_remaining = 0.0
 		coyote_remaining = 0.0
+	elif is_wall_running:
+		velocity.y = maxf(velocity.y - wall_run_gravity * delta, -wall_run_max_fall_speed)
 	elif is_ground_pounding:
 		velocity.y = -ground_pound_speed
 	elif not grounded:
 		velocity.y = maxf(velocity.y - gravity * delta, -terminal_fall_speed)
 
 	move_and_slide()
+	if is_wall_running and is_on_floor():
+		_end_wall_run(false)
+		wall_run_blocked_surface = null
 	# end gp upon colliding with floor
 	if is_ground_pounding and is_on_floor():
 		is_ground_pounding = false
 		velocity.y = 0.0
+	_update_wall_run_camera_tilt(delta)
 	if is_sliding:
 		# Use the motion left by collision resolution; never push a stopped slide forward.
 		var remaining_motion := Vector3(velocity.x, 0.0, velocity.z)
 		slide_direction = remaining_motion.normalized() if remaining_motion.length() > 0.1 else Vector3.ZERO
 
 	if global_position.y < -20.0:
+		_end_wall_run(false)
+		wall_run_blocked_surface = null
 		global_transform = spawn_transform
 		velocity = Vector3.ZERO
 		camera.rotation = Vector3.ZERO
@@ -244,3 +298,140 @@ func _can_stand() -> bool:
 
 func _has_movement_control() -> bool:
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+# searches both probes for vertical wall
+# also checks requested movement has meaningful component along wall
+func _find_wall(wish_direction: Vector3, required_surface: Object = null) -> Dictionary:
+	for probe in [wall_probe_left, wall_probe_right]:
+		if not probe.is_colliding():
+			continue
+		var surface: Object = probe.get_collider()
+		if surface == wall_run_blocked_surface:
+			continue
+		if required_surface != null and surface != required_surface:
+			continue
+		var normal: Vector3 = probe.get_collision_normal()
+		
+		#reject floors/ceilings/ramps
+		if absf(normal.y) > 0.2:
+			continue
+		var flat_normal := Vector3(normal.x, 0.0, normal.z).normalized()
+		if flat_normal.is_zero_approx():
+			continue
+		
+		#project movement onto wall
+		var along_wall := wish_direction.slide(flat_normal)
+		along_wall.y = 0.0
+		
+		#reject near head on approaches
+		if along_wall.length() < 0.4:
+			continue
+		
+		return {
+			"surface": surface,
+			"normal": flat_normal,
+			"direction": along_wall.normalized()
+		}
+	return {}
+func _get_current_wall_hit() -> Dictionary:
+	if not is_instance_valid(wall_run_surface):
+		return {}
+	if wall_run_normal.is_zero_approx():
+		return {}
+	
+	var origin := global_position + Vector3.UP * 1.0
+	var endpoint := origin - wall_run_normal * 1.1
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	
+	if hit.is_empty():
+		return {}
+	if hit["collider"] != wall_run_surface:
+		return {}
+	
+	var normal: Vector3 = hit["normal"]
+	
+	if absf(normal.y) > 0.2:
+		return {}
+	if normal.dot(wall_run_normal) < 0.7:
+		return {}
+	return hit
+func _refresh_wall_lockout() -> void:
+	if wall_run_blocked_surface == null:
+		return
+	var still_touching := false
+	for probe in [wall_probe_left, wall_probe_right]:
+		if probe.is_colliding():
+			if probe.get_collider() == wall_run_blocked_surface:
+				still_touching = true
+	if not still_touching:
+		wall_run_blocked_surface = null
+
+func _end_wall_run(block_same_wall: bool) -> void:
+	if not is_wall_running:
+		return
+	if block_same_wall:
+		wall_run_blocked_surface = wall_run_surface
+	
+	is_wall_running = false
+	wall_run_remaining = 0.0
+	wall_run_surface = null
+	wall_run_normal = Vector3.ZERO
+	wall_run_direction = Vector3.ZERO
+
+func _update_wall_run_state(grounded: bool, wish_direction: Vector3, horizontal_velocity: Vector3, delta: float, skip_start: bool) -> void:
+	wall_probe_left.force_raycast_update()
+	wall_probe_right.force_raycast_update()
+	_refresh_wall_lockout()
+	
+	if grounded:
+		_end_wall_run(false)
+		wall_run_blocked_surface = null
+		return
+	if skip_start or dash_remaining > 0.0 or is_ground_pounding or is_sliding or not _has_movement_control():
+		_end_wall_run(true)
+		return
+	if is_wall_running:
+		wall_run_remaining -= delta
+		if wall_run_remaining <= 0.0:
+			_end_wall_run(true)
+			return
+		var current_wall := _get_current_wall_hit()
+		if current_wall.is_empty():
+			_end_wall_run(true)
+			return
+		var normal: Vector3 = current_wall["normal"]
+		wall_run_normal = Vector3(normal.x, 0.0, normal.z).normalized()
+		var new_direction := wall_run_direction.slide(wall_run_normal)
+		new_direction.y = 0.0
+		if new_direction.is_zero_approx():
+			_end_wall_run(true)
+			return
+		wall_run_direction = new_direction.normalized()
+		return
+	
+	if wish_direction.is_zero_approx():
+		return
+	if horizontal_velocity.length() < wall_run_min_entry_speed:
+		return
+	
+	var new_wall := _find_wall(wish_direction)
+	
+	if new_wall.is_empty():
+		return
+	
+	is_wall_running = true
+	wall_run_remaining = wall_run_duration
+	wall_run_surface = new_wall["surface"]
+	wall_run_normal = new_wall["normal"]
+	wall_run_direction = new_wall["direction"]
+	
+	coyote_remaining = 0.0
+
+func _update_wall_run_camera_tilt(delta: float) -> void:
+	var target_tilt: float = 0.0
+	if is_wall_running:
+		var wall_side: float = wall_run_normal.dot(global_transform.basis.x)
+		target_tilt = -wall_side * deg_to_rad(wall_run_camera_tilt)
+	
+	camera.rotation.z = move_toward(camera.rotation.z, target_tilt, deg_to_rad(wall_run_camera_tilt_speed) * delta)

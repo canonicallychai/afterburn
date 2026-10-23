@@ -1,30 +1,30 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://bhpsjp2r0ylvu"]
 
-[ext_resource type="Script" path="res://scripts/player/first_person_player.gd" id="1_player"]
-
-[ext_resource type="Script" path="res://scripts/ui/dash_reticle.gd" id="2_reticle"]
+[ext_resource type="Script" uid="uid://bi438t1sg8drf" path="res://scripts/player/first_person_player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://dl4tw1g408m3m" path="res://scripts/ui/dash_reticle.gd" id="2_reticle"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
 radius = 0.35
 height = 1.8
 
-[node name="Player" type="CharacterBody3D"]
-floor_snap_length = 0.3
+[node name="Player" type="CharacterBody3D" unique_id=1349424359]
 floor_constant_speed = true
+floor_snap_length = 0.3
 script = ExtResource("1_player")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.9, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1461603000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("PlayerShape")
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 1.65, 0)
+[node name="Camera3D" type="Camera3D" parent="." unique_id=434747467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 current = true
 fov = 90.0
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1270593257]
 
-[node name="Reticle" type="Control" parent="HUD"]
+[node name="Reticle" type="Control" parent="HUD" unique_id=1944444290]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -32,3 +32,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_reticle")
+
+[node name="WallProbeLeft" type="RayCast3D" parent="." unique_id=2135825759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+target_position = Vector3(-0.9, 0, 0)
+
+[node name="WallProbeRight" type="RayCast3D" parent="." unique_id=83257980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+target_position = Vector3(0.9, 0, 0)
