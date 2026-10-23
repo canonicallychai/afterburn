@@ -1,6 +1,8 @@
-[gd_scene load_steps=113 format=3]
+[gd_scene load_steps=114 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
+
+[ext_resource type="PackedScene" path="res://scenes/testing/training_dummy.tscn" id="2_dummy"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.12, 0.19, 0.29, 1)
@@ -487,6 +489,9 @@ position = Vector3(0, 1, 10)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 0.05, 10)
+
+[node name="TrainingDummy" parent="." instance=ExtResource("2_dummy")]
+position = Vector3(5, 0, 4)
 
 [node name="Welcome" type="Label3D" parent="."]
 position = Vector3(0, 5, 38)

@@ -1,0 +1,94 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/testing/training_dummy.gd" id="1_dummy"]
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.45, 0.32, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Material_cloth"]
+albedo_color = Color(0.78, 0.68, 0.47, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="Mesh_Post"]
+material = SubResource("Material_wood")
+top_radius = 0.06
+bottom_radius = 0.08
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="Mesh_Base"]
+material = SubResource("Material_wood")
+top_radius = 0.35
+bottom_radius = 0.4
+height = 0.1
+
+[sub_resource type="CapsuleMesh" id="Mesh_Torso"]
+material = SubResource("Material_cloth")
+radius = 0.3
+height = 1.0
+
+[sub_resource type="SphereMesh" id="Mesh_Head"]
+material = SubResource("Material_cloth")
+radius = 0.2
+height = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_Arms"]
+material = SubResource("Material_wood")
+size = Vector3(1.3, 0.1, 0.1)
+
+[sub_resource type="CapsuleShape3D" id="Shape_Body"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="Shape_Head"]
+radius = 0.22
+
+[node name="TrainingDummy" type="StaticBody3D"]
+script = ExtResource("1_dummy")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Base" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 0.05, 0)
+mesh = SubResource("Mesh_Base")
+
+[node name="Post" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 0.4, 0)
+mesh = SubResource("Mesh_Post")
+
+[node name="Torso" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 1.2, 0)
+mesh = SubResource("Mesh_Torso")
+
+[node name="Arms" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 1.45, 0)
+mesh = SubResource("Mesh_Arms")
+
+[node name="Head" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 1.92, 0)
+mesh = SubResource("Mesh_Head")
+
+[node name="CollisionBody" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shape_Body")
+
+[node name="CollisionHead" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.92, 0)
+shape = SubResource("Shape_Head")
+
+[node name="HealthLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.45, 0)
+billboard = 1
+pixel_size = 0.008
+font_size = 48
+outline_size = 8
+text = "100 / 100"
+
+[node name="StatsLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.2, 0)
+billboard = 1
+pixel_size = 0.006
+font_size = 40
+outline_size = 8
+modulate = Color(0.8, 0.9, 1, 1)
+text = "shoot me"
