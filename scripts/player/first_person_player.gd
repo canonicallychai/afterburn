@@ -28,6 +28,9 @@ extends CharacterBody3D
 @export var slide_camera_height: float = 0.7
 @export var slide_camera_transition_speed: float = 20.0
 
+@export_group("Ground pound")
+@export var ground_pound_speed: float = 65.0
+
 @export_group("Dash")
 @export var dash_speed: float = 32.0
 @export var dash_duration: float = 0.18
@@ -47,6 +50,7 @@ var spawn_transform: Transform3D
 var coyote_remaining: float = 0.0
 var jump_buffer_remaining: float = 0.0
 var is_sliding: bool = false
+var is_ground_pounding: bool = false
 var standing_height: float = 1.8
 var standing_camera_height: float = 1.65
 var standing_shape: CapsuleShape3D
@@ -95,6 +99,19 @@ func _physics_process(delta: float) -> void:
 		dash_remaining = dash_duration
 		dash_charges -= 1
 		is_sliding = false
+		is_ground_pounding = false
+	
+	# start ground pound on fresh midair ctrl press
+	if _has_movement_control() and not grounded and Input.is_action_just_pressed("slide") and dash_remaining <= 0.0:
+		is_ground_pounding = true
+		is_sliding = false
+		ramp_slide_return_remaining = 0.0
+		coyote_remaining = 0.0
+	
+	# prevent buffered jumps during gp
+	if is_ground_pounding:
+		jump_buffer_remaining = 0.0
+	
 	var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
 	var slide_requested := _has_movement_control() and Input.is_action_pressed("slide") and dash_remaining <= 0.0
 	if not slide_requested:
@@ -114,6 +131,8 @@ func _physics_process(delta: float) -> void:
 		horizontal_velocity = dash_direction * dash_speed
 		if grounded:
 			velocity.y = 0.0
+	elif is_ground_pounding:
+		horizontal_velocity = Vector3.ZERO
 	elif is_sliding:
 		var sliding_uphill := false
 		# The floor normal points downhill horizontally; only descending holds the boost.
@@ -148,10 +167,16 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 		jump_buffer_remaining = 0.0
 		coyote_remaining = 0.0
+	elif is_ground_pounding:
+		velocity.y = -ground_pound_speed
 	elif not grounded:
 		velocity.y = maxf(velocity.y - gravity * delta, -terminal_fall_speed)
 
 	move_and_slide()
+	# end gp upon colliding with floor
+	if is_ground_pounding and is_on_floor():
+		is_ground_pounding = false
+		velocity.y = 0.0
 	if is_sliding:
 		# Use the motion left by collision resolution; never push a stopped slide forward.
 		var remaining_motion := Vector3(velocity.x, 0.0, velocity.z)
@@ -164,6 +189,7 @@ func _physics_process(delta: float) -> void:
 		coyote_remaining = 0.0
 		jump_buffer_remaining = 0.0
 		is_sliding = false
+		is_ground_pounding = false
 		ramp_slide_return_remaining = 0.0
 		dash_remaining = 0.0
 		dash_charges = MAX_DASH_CHARGES
