@@ -1,11 +1,11 @@
-[gd_scene format=3 uid="uid://dt8gjkiuqsjvd"]
+[gd_scene load_steps=140 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-sky_top_color = Color(0.12, 0.19, 0.29, 1)
-sky_horizon_color = Color(0.65, 0.73, 0.8, 1)
-ground_bottom_color = Color(0.12, 0.14, 0.17, 1)
+sky_top_color = Color(0.08, 0.15, 0.25, 1)
+sky_horizon_color = Color(0.6, 0.73, 0.84, 1)
+ground_bottom_color = Color(0.1, 0.13, 0.18, 1)
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")
@@ -14,945 +14,1568 @@ sky_material = SubResource("SkyMaterial")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_color = Color(0.7, 0.78, 0.9, 1)
-ambient_light_energy = 0.65
-reflected_light_source = 2
+ambient_light_color = Color(0.7, 0.8, 0.95, 1)
+ambient_light_energy = 0.7
 tonemap_mode = 2
 
-[sub_resource type="StandardMaterial3D" id="Material_floor"]
-albedo_color = Color(0.25, 0.29, 0.34, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="Mesh_Platform"]
-material = SubResource("Material_floor")
-size = Vector3(120, 1, 160)
-
-[sub_resource type="BoxShape3D" id="Shape_Platform"]
-size = Vector3(120, 1, 160)
-
-[sub_resource type="StandardMaterial3D" id="Material_ramp"]
-albedo_color = Color(0.9, 0.43, 0.13, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="Mesh_Ramp"]
-material = SubResource("Material_ramp")
-size = Vector3(6, 0.5, 12.3693)
-
-[sub_resource type="BoxShape3D" id="Shape_Ramp"]
-size = Vector3(6, 0.5, 12.3693)
-
-[sub_resource type="BoxMesh" id="Mesh_RaisedPlatform"]
-material = SubResource("Material_ramp")
-size = Vector3(6, 0.5, 4)
-
-[sub_resource type="BoxShape3D" id="Shape_RaisedPlatform"]
-size = Vector3(6, 0.5, 4)
-
-[sub_resource type="StandardMaterial3D" id="Material_wall"]
-albedo_color = Color(0.43, 0.5, 0.59, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="Mesh_BackWall"]
-material = SubResource("Material_wall")
-size = Vector3(120, 5, 1)
-
-[sub_resource type="BoxShape3D" id="Shape_BackWall"]
-size = Vector3(120, 5, 1)
-
-[sub_resource type="BoxMesh" id="Mesh_LeftWall"]
-material = SubResource("Material_wall")
-size = Vector3(1, 5, 160)
-
-[sub_resource type="BoxShape3D" id="Shape_LeftWall"]
-size = Vector3(1, 5, 160)
-
-[sub_resource type="BoxMesh" id="Mesh_RightWall"]
-material = SubResource("Material_wall")
-size = Vector3(1, 5, 160)
-
-[sub_resource type="BoxShape3D" id="Shape_RightWall"]
-size = Vector3(1, 5, 160)
-
-[sub_resource type="BoxMesh" id="Mesh_PracticeWall"]
-material = SubResource("Material_wall")
-size = Vector3(1, 4, 10)
-
-[sub_resource type="BoxShape3D" id="Shape_PracticeWall"]
-size = Vector3(1, 4, 10)
-
-[sub_resource type="StandardMaterial3D" id="Material_jump"]
-albedo_color = Color(0.1, 0.68, 0.73, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.12, 0.16, 0.21, 1)
 roughness = 0.85
 
-[sub_resource type="BoxMesh" id="Mesh_HopDeck1"]
-material = SubResource("Material_jump")
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxShape3D" id="Shape_HopDeck1"]
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxMesh" id="Mesh_HopDeck2"]
-material = SubResource("Material_jump")
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxShape3D" id="Shape_HopDeck2"]
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxMesh" id="Mesh_HopDeck3"]
-material = SubResource("Material_jump")
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxShape3D" id="Shape_HopDeck3"]
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxMesh" id="Mesh_HopDeck4"]
-material = SubResource("Material_jump")
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxShape3D" id="Shape_HopDeck4"]
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxMesh" id="Mesh_HopDeck5"]
-material = SubResource("Material_jump")
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxShape3D" id="Shape_HopDeck5"]
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxMesh" id="Mesh_HopDeck6"]
-material = SubResource("Material_jump")
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="BoxShape3D" id="Shape_HopDeck6"]
-size = Vector3(9, 1.2, 7)
-
-[sub_resource type="StandardMaterial3D" id="Material_precision"]
-albedo_color = Color(0.57, 0.4, 0.85, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_edge"]
+albedo_color = Color(0.23, 0.29, 0.36, 1)
 roughness = 0.85
 
-[sub_resource type="BoxMesh" id="Mesh_AscentStep1"]
-material = SubResource("Material_precision")
-size = Vector3(6, 1.4, 5)
-
-[sub_resource type="BoxShape3D" id="Shape_AscentStep1"]
-size = Vector3(6, 1.4, 5)
-
-[sub_resource type="BoxMesh" id="Mesh_AscentStep2"]
-material = SubResource("Material_precision")
-size = Vector3(6, 2.8, 5)
-
-[sub_resource type="BoxShape3D" id="Shape_AscentStep2"]
-size = Vector3(6, 2.8, 5)
-
-[sub_resource type="BoxMesh" id="Mesh_AscentStep3"]
-material = SubResource("Material_precision")
-size = Vector3(6, 4.2, 5)
-
-[sub_resource type="BoxShape3D" id="Shape_AscentStep3"]
-size = Vector3(6, 4.2, 5)
-
-[sub_resource type="BoxMesh" id="Mesh_AscentStep4"]
-material = SubResource("Material_precision")
-size = Vector3(6, 5.6, 5)
-
-[sub_resource type="BoxShape3D" id="Shape_AscentStep4"]
-size = Vector3(6, 5.6, 5)
-
-[sub_resource type="BoxMesh" id="Mesh_AscentStep5"]
-material = SubResource("Material_precision")
-size = Vector3(6, 7, 5)
-
-[sub_resource type="BoxShape3D" id="Shape_AscentStep5"]
-size = Vector3(6, 7, 5)
-
-[sub_resource type="BoxMesh" id="Mesh_AscentLanding"]
-material = SubResource("Material_precision")
-size = Vector3(8, 7, 7)
-
-[sub_resource type="BoxShape3D" id="Shape_AscentLanding"]
-size = Vector3(8, 7, 7)
-
-[sub_resource type="BoxMesh" id="Mesh_BalanceBeam"]
-material = SubResource("Material_precision")
-size = Vector3(10, 7, 1.5)
-
-[sub_resource type="BoxShape3D" id="Shape_BalanceBeam"]
-size = Vector3(10, 7, 1.5)
-
-[sub_resource type="BoxMesh" id="Mesh_BeamCorner"]
-material = SubResource("Material_precision")
-size = Vector3(4, 7, 4)
-
-[sub_resource type="BoxShape3D" id="Shape_BeamCorner"]
-size = Vector3(4, 7, 4)
-
-[sub_resource type="BoxMesh" id="Mesh_NarrowRun"]
-material = SubResource("Material_precision")
-size = Vector3(1.5, 7, 18)
-
-[sub_resource type="BoxShape3D" id="Shape_NarrowRun"]
-size = Vector3(1.5, 7, 18)
-
-[sub_resource type="BoxMesh" id="Mesh_PrecisionLanding"]
-material = SubResource("Material_precision")
-size = Vector3(5, 7, 5)
-
-[sub_resource type="BoxShape3D" id="Shape_PrecisionLanding"]
-size = Vector3(5, 7, 5)
-
-[sub_resource type="BoxMesh" id="Mesh_TransferDeck"]
-material = SubResource("Material_precision")
-size = Vector3(6, 7, 6)
-
-[sub_resource type="BoxShape3D" id="Shape_TransferDeck"]
-size = Vector3(6, 7, 6)
-
-[sub_resource type="BoxMesh" id="Mesh_HighFinish"]
-material = SubResource("Material_precision")
-size = Vector3(10, 7, 10)
-
-[sub_resource type="BoxShape3D" id="Shape_HighFinish"]
-size = Vector3(10, 7, 10)
-
-[sub_resource type="StandardMaterial3D" id="Material_speed"]
-albedo_color = Color(0.95, 0.62, 0.16, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_jump"]
+albedo_color = Color(0.1, 0.75, 0.78, 1)
 roughness = 0.85
 
-[sub_resource type="BoxMesh" id="Mesh_SlideSummit"]
-material = SubResource("Material_speed")
-size = Vector3(10, 6, 10)
+[sub_resource type="StandardMaterial3D" id="Mat_dash"]
+albedo_color = Color(0.64, 0.43, 0.95, 1)
+roughness = 0.85
 
-[sub_resource type="BoxShape3D" id="Shape_SlideSummit"]
-size = Vector3(10, 6, 10)
+[sub_resource type="StandardMaterial3D" id="Mat_slide"]
+albedo_color = Color(1, 0.62, 0.16, 1)
+roughness = 0.85
 
-[sub_resource type="BoxMesh" id="Mesh_LongSlideRamp"]
-material = SubResource("Material_speed")
-size = Vector3(10, 0.5, 30.5941)
+[sub_resource type="StandardMaterial3D" id="Mat_ramp"]
+albedo_color = Color(0.95, 0.35, 0.16, 1)
+roughness = 0.85
 
-[sub_resource type="BoxShape3D" id="Shape_LongSlideRamp"]
-size = Vector3(10, 0.5, 30.5941)
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.3, 0.58, 0.9, 1)
+roughness = 0.85
 
-[sub_resource type="BoxMesh" id="Mesh_SummitStep1"]
-material = SubResource("Material_speed")
-size = Vector3(2.5, 1, 6)
+[sub_resource type="StandardMaterial3D" id="Mat_pound"]
+albedo_color = Color(0.94, 0.25, 0.45, 1)
+roughness = 0.85
 
-[sub_resource type="BoxShape3D" id="Shape_SummitStep1"]
-size = Vector3(2.5, 1, 6)
+[sub_resource type="StandardMaterial3D" id="Mat_white"]
+albedo_color = Color(0.82, 0.91, 0.96, 1)
+roughness = 0.85
 
-[sub_resource type="BoxMesh" id="Mesh_SummitStep2"]
-material = SubResource("Material_speed")
-size = Vector3(2.5, 2, 6)
+[sub_resource type="BoxMesh" id="Mesh_RecoveryFloor"]
+material = SubResource("Mat_floor")
+size = Vector3(180, 1, 200)
 
-[sub_resource type="BoxShape3D" id="Shape_SummitStep2"]
-size = Vector3(2.5, 2, 6)
+[sub_resource type="BoxShape3D" id="Shape_RecoveryFloor"]
+size = Vector3(180, 1, 200)
 
-[sub_resource type="BoxMesh" id="Mesh_SummitStep3"]
-material = SubResource("Material_speed")
-size = Vector3(2.5, 3, 6)
+[sub_resource type="BoxMesh" id="Mesh_NorthBoundary"]
+material = SubResource("Mat_edge")
+size = Vector3(180, 3, 1)
 
-[sub_resource type="BoxShape3D" id="Shape_SummitStep3"]
-size = Vector3(2.5, 3, 6)
+[sub_resource type="BoxShape3D" id="Shape_NorthBoundary"]
+size = Vector3(180, 3, 1)
 
-[sub_resource type="BoxMesh" id="Mesh_SummitStep4"]
-material = SubResource("Material_speed")
-size = Vector3(2.5, 4, 6)
+[sub_resource type="BoxMesh" id="Mesh_WestBoundary"]
+material = SubResource("Mat_edge")
+size = Vector3(1, 3, 200)
 
-[sub_resource type="BoxShape3D" id="Shape_SummitStep4"]
-size = Vector3(2.5, 4, 6)
+[sub_resource type="BoxShape3D" id="Shape_WestBoundary"]
+size = Vector3(1, 3, 200)
 
-[sub_resource type="BoxMesh" id="Mesh_SummitStep5"]
-material = SubResource("Material_speed")
-size = Vector3(2.5, 5, 6)
+[sub_resource type="BoxMesh" id="Mesh_EastBoundary"]
+material = SubResource("Mat_edge")
+size = Vector3(1, 3, 200)
 
-[sub_resource type="BoxShape3D" id="Shape_SummitStep5"]
-size = Vector3(2.5, 5, 6)
+[sub_resource type="BoxShape3D" id="Shape_EastBoundary"]
+size = Vector3(1, 3, 200)
 
-[sub_resource type="BoxMesh" id="Mesh_SummitStep6"]
-material = SubResource("Material_speed")
-size = Vector3(2.5, 6, 6)
+[sub_resource type="BoxMesh" id="Mesh_GridX0"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_SummitStep6"]
-size = Vector3(2.5, 6, 6)
+[sub_resource type="BoxMesh" id="Mesh_GridX10"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLeft0"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX20"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLeft0"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX30"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxMesh" id="Mesh_GateRight0"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX40"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_GateRight0"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX50"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLintel0"]
-material = SubResource("Material_speed")
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX60"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLintel0"]
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX70"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLeft1"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX80"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLeft1"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX90"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxMesh" id="Mesh_GateRight1"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX100"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_GateRight1"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX110"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLintel1"]
-material = SubResource("Material_speed")
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX120"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLintel1"]
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX130"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLeft2"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX140"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLeft2"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX150"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxMesh" id="Mesh_GateRight2"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridX160"]
+material = SubResource("Mat_edge")
+size = Vector3(0.035, 0.012, 198)
 
-[sub_resource type="BoxShape3D" id="Shape_GateRight2"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ0"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLintel2"]
-material = SubResource("Material_speed")
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ10"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLintel2"]
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ20"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLeft3"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ30"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLeft3"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ40"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_GateRight3"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ50"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_GateRight3"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ60"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLintel3"]
-material = SubResource("Material_speed")
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ70"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLintel3"]
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ80"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLeft4"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ90"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLeft4"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ100"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_GateRight4"]
-material = SubResource("Material_wall")
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ110"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_GateRight4"]
-size = Vector3(1, 3, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ120"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_GateLintel4"]
-material = SubResource("Material_speed")
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ130"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_GateLintel4"]
-size = Vector3(9, 1.7, 1)
+[sub_resource type="BoxMesh" id="Mesh_GridZ140"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_DashIsland1"]
-material = SubResource("Material_jump")
-size = Vector3(6, 2, 8)
+[sub_resource type="BoxMesh" id="Mesh_GridZ150"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_DashIsland1"]
-size = Vector3(6, 2, 8)
+[sub_resource type="BoxMesh" id="Mesh_GridZ160"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_DashIsland2"]
-material = SubResource("Material_jump")
-size = Vector3(6, 2, 8)
+[sub_resource type="BoxMesh" id="Mesh_GridZ170"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxShape3D" id="Shape_DashIsland2"]
-size = Vector3(6, 2, 8)
+[sub_resource type="BoxMesh" id="Mesh_GridZ180"]
+material = SubResource("Mat_edge")
+size = Vector3(178, 0.012, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh_DashIsland3"]
-material = SubResource("Material_jump")
-size = Vector3(6, 2, 8)
+[sub_resource type="BoxMesh" id="Mesh_StartStrip0"]
+material = SubResource("Mat_jump")
+size = Vector3(24, 0.03, 1)
 
-[sub_resource type="BoxShape3D" id="Shape_DashIsland3"]
-size = Vector3(6, 2, 8)
+[sub_resource type="BoxMesh" id="Mesh_StartStrip1"]
+material = SubResource("Mat_dash")
+size = Vector3(24, 0.03, 1)
 
-[node name="MovementTest" type="Node3D" unique_id=1864137766]
+[sub_resource type="BoxMesh" id="Mesh_StartStrip2"]
+material = SubResource("Mat_slide")
+size = Vector3(24, 0.03, 1)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1033410986]
+[sub_resource type="BoxMesh" id="Mesh_StartStrip3"]
+material = SubResource("Mat_ramp")
+size = Vector3(24, 0.03, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_StartStrip4"]
+material = SubResource("Mat_wall")
+size = Vector3(24, 0.03, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_StartStrip5"]
+material = SubResource("Mat_pound")
+size = Vector3(24, 0.03, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_JumpDeck0"]
+material = SubResource("Mat_jump")
+size = Vector3(12, 1, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_JumpDeck0"]
+size = Vector3(12, 1, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_JumpDeck1"]
+material = SubResource("Mat_jump")
+size = Vector3(12, 6, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_JumpDeck1"]
+size = Vector3(12, 6, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_JumpDeck2"]
+material = SubResource("Mat_jump")
+size = Vector3(12, 11, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_JumpDeck2"]
+size = Vector3(12, 11, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_JumpDeck3"]
+material = SubResource("Mat_jump")
+size = Vector3(12, 21, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_JumpDeck3"]
+size = Vector3(12, 21, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_DashDeck0"]
+material = SubResource("Mat_dash")
+size = Vector3(12, 4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_DashDeck0"]
+size = Vector3(12, 4, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_DashDeck1"]
+material = SubResource("Mat_dash")
+size = Vector3(12, 4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_DashDeck1"]
+size = Vector3(12, 4, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_DashDeck2"]
+material = SubResource("Mat_dash")
+size = Vector3(12, 4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_DashDeck2"]
+size = Vector3(12, 4, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_DashDeck3"]
+material = SubResource("Mat_dash")
+size = Vector3(12, 4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_DashDeck3"]
+size = Vector3(12, 4, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTrack"]
+material = SubResource("Mat_slide")
+size = Vector3(12, 0.025, 72)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePost0_0"]
+material = SubResource("Mat_slide")
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePost0_0"]
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePost0_2"]
+material = SubResource("Mat_slide")
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePost0_2"]
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_GateBeam0"]
+material = SubResource("Mat_slide")
+size = Vector3(10, 2.85, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GateBeam0"]
+size = Vector3(10, 2.85, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePost1_0"]
+material = SubResource("Mat_slide")
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePost1_0"]
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePost1_2"]
+material = SubResource("Mat_slide")
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePost1_2"]
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_GateBeam1"]
+material = SubResource("Mat_slide")
+size = Vector3(10, 2.85, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GateBeam1"]
+size = Vector3(10, 2.85, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePost2_0"]
+material = SubResource("Mat_slide")
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePost2_0"]
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePost2_2"]
+material = SubResource("Mat_slide")
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePost2_2"]
+size = Vector3(1, 4, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_GateBeam2"]
+material = SubResource("Mat_slide")
+size = Vector3(10, 2.85, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_GateBeam2"]
+size = Vector3(10, 2.85, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick0"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick1"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick2"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick3"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick4"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick5"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick6"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick7"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick8"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick9"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick10"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick11"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_SlideTick12"]
+material = SubResource("Mat_white")
+size = Vector3(10, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Slope"]
+material = SubResource("Mat_ramp")
+size = Vector3(20, 0.5, 31.0483)
+
+[sub_resource type="BoxShape3D" id="Shape_Slope"]
+size = Vector3(20, 0.5, 31.0483)
+
+[sub_resource type="BoxMesh" id="Mesh_SlopeSummit"]
+material = SubResource("Mat_ramp")
+size = Vector3(20, 8, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_SlopeSummit"]
+size = Vector3(20, 8, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_SummitStair0"]
+material = SubResource("Mat_ramp")
+size = Vector3(8, 2, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_SummitStair0"]
+size = Vector3(8, 2, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_SummitStair1"]
+material = SubResource("Mat_ramp")
+size = Vector3(8, 4, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_SummitStair1"]
+size = Vector3(8, 4, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_SummitStair2"]
+material = SubResource("Mat_ramp")
+size = Vector3(8, 6, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_SummitStair2"]
+size = Vector3(8, 6, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_SummitStair3"]
+material = SubResource("Mat_ramp")
+size = Vector3(8, 8, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_SummitStair3"]
+size = Vector3(8, 8, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_HeadOnWall"]
+material = SubResource("Mat_wall")
+size = Vector3(12, 6, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_HeadOnWall"]
+size = Vector3(12, 6, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_HeadOnApproach"]
+material = SubResource("Mat_wall")
+size = Vector3(6, 0.03, 24)
+
+[sub_resource type="BoxMesh" id="Mesh_GlanceWall"]
+material = SubResource("Mat_wall")
+size = Vector3(1, 6, 40)
+
+[sub_resource type="BoxShape3D" id="Shape_GlanceWall"]
+size = Vector3(1, 6, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_TowerStep0"]
+material = SubResource("Mat_pound")
+size = Vector3(10, 4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_TowerStep0"]
+size = Vector3(10, 4, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_TowerStep1"]
+material = SubResource("Mat_pound")
+size = Vector3(10, 9, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_TowerStep1"]
+size = Vector3(10, 9, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_TowerStep2"]
+material = SubResource("Mat_pound")
+size = Vector3(10, 14, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_TowerStep2"]
+size = Vector3(10, 14, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_TowerStep3"]
+material = SubResource("Mat_pound")
+size = Vector3(10, 19, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_TowerStep3"]
+size = Vector3(10, 19, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_PoundTarget"]
+material = SubResource("Mat_pound")
+size = Vector3(14, 0.16, 14)
+
+[sub_resource type="BoxShape3D" id="Shape_PoundTarget"]
+size = Vector3(14, 0.16, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_PoundTargetCore"]
+material = SubResource("Mat_white")
+size = Vector3(5, 0.02, 5)
+
+[node name="MovementTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1198253970]
-transform = Transform3D(0.8660254, 0.40957603, -0.28678823, 0, 0.57357645, 0.81915206, 0.5, -0.7094065, 0.49673176, 0, 0, 0)
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -25, 0)
 light_energy = 1.2
 shadow_enabled = true
 
-[node name="Geometry" type="Node3D" parent="." unique_id=1423308531]
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 84)
 
-[node name="Platform" type="StaticBody3D" parent="Geometry" unique_id=1651579296]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 0.05, 84)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/Platform" unique_id=1022642036]
-mesh = SubResource("Mesh_Platform")
+[node name="Geometry" type="Node3D" parent="."]
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/Platform" unique_id=1303661162]
-shape = SubResource("Shape_Platform")
 
-[node name="Ramp" type="StaticBody3D" parent="Geometry" unique_id=1083355142]
-transform = Transform3D(1, 0, 0, 0, 0.9701425, -0.24253562, 0, 0.24253562, 0.9701425, 0, 1.25, -4)
+[node name="Signs" type="Node3D" parent="."]
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/Ramp" unique_id=467931676]
-mesh = SubResource("Mesh_Ramp")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/Ramp" unique_id=1905517598]
-shape = SubResource("Shape_Ramp")
+[node name="RecoveryFloor" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="RaisedPlatform" type="StaticBody3D" parent="Geometry" unique_id=501550262]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -12)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/RecoveryFloor"]
+mesh = SubResource("Mesh_RecoveryFloor")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/RaisedPlatform" unique_id=313920163]
-mesh = SubResource("Mesh_RaisedPlatform")
+[node name="Collision" type="CollisionShape3D" parent="Geometry/RecoveryFloor"]
+shape = SubResource("Shape_RecoveryFloor")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/RaisedPlatform" unique_id=823791065]
-shape = SubResource("Shape_RaisedPlatform")
+[node name="NorthBoundary" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 1.5, -100)
+rotation = Vector3(0, 0, 0)
 
-[node name="BackWall" type="StaticBody3D" parent="Geometry" unique_id=1225986957]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -80)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/NorthBoundary"]
+mesh = SubResource("Mesh_NorthBoundary")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/BackWall" unique_id=1213552280]
-mesh = SubResource("Mesh_BackWall")
+[node name="Collision" type="CollisionShape3D" parent="Geometry/NorthBoundary"]
+shape = SubResource("Shape_NorthBoundary")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/BackWall" unique_id=322817542]
-shape = SubResource("Shape_BackWall")
+[node name="WestBoundary" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-90, 1.5, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="LeftWall" type="StaticBody3D" parent="Geometry" unique_id=2141765119]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 2.5, 0)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WestBoundary"]
+mesh = SubResource("Mesh_WestBoundary")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/LeftWall" unique_id=1743891240]
-mesh = SubResource("Mesh_LeftWall")
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WestBoundary"]
+shape = SubResource("Shape_WestBoundary")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/LeftWall" unique_id=181392217]
-shape = SubResource("Shape_LeftWall")
+[node name="EastBoundary" type="StaticBody3D" parent="Geometry"]
+position = Vector3(90, 1.5, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="RightWall" type="StaticBody3D" parent="Geometry" unique_id=348846220]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 2.5, 0)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/EastBoundary"]
+mesh = SubResource("Mesh_EastBoundary")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/RightWall" unique_id=1910063011]
-mesh = SubResource("Mesh_RightWall")
+[node name="Collision" type="CollisionShape3D" parent="Geometry/EastBoundary"]
+shape = SubResource("Shape_EastBoundary")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/RightWall" unique_id=2124999600]
-shape = SubResource("Shape_RightWall")
+[node name="GridX0" type="Node3D" parent="Geometry"]
+position = Vector3(-80, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="PracticeWall" type="StaticBody3D" parent="Geometry" unique_id=1732224734]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2, -3)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX0"]
+mesh = SubResource("Mesh_GridX0")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/PracticeWall" unique_id=691668559]
-mesh = SubResource("Mesh_PracticeWall")
+[node name="GridX10" type="Node3D" parent="Geometry"]
+position = Vector3(-70, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/PracticeWall" unique_id=923767425]
-shape = SubResource("Shape_PracticeWall")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX10"]
+mesh = SubResource("Mesh_GridX10")
 
-[node name="HopDeck1" type="StaticBody3D" parent="Geometry" unique_id=168162948]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.6, 21)
+[node name="GridX20" type="Node3D" parent="Geometry"]
+position = Vector3(-60, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/HopDeck1" unique_id=1727130988]
-mesh = SubResource("Mesh_HopDeck1")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX20"]
+mesh = SubResource("Mesh_GridX20")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/HopDeck1" unique_id=1984763121]
-shape = SubResource("Shape_HopDeck1")
+[node name="GridX30" type="Node3D" parent="Geometry"]
+position = Vector3(-50, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="HopDeck2" type="StaticBody3D" parent="Geometry" unique_id=2117038735]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.6, 11)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX30"]
+mesh = SubResource("Mesh_GridX30")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/HopDeck2" unique_id=1536090718]
-mesh = SubResource("Mesh_HopDeck2")
+[node name="GridX40" type="Node3D" parent="Geometry"]
+position = Vector3(-40, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/HopDeck2" unique_id=478982094]
-shape = SubResource("Shape_HopDeck2")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX40"]
+mesh = SubResource("Mesh_GridX40")
 
-[node name="HopDeck3" type="StaticBody3D" parent="Geometry" unique_id=1796794811]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.6, 0)
+[node name="GridX50" type="Node3D" parent="Geometry"]
+position = Vector3(-30, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/HopDeck3" unique_id=1433065414]
-mesh = SubResource("Mesh_HopDeck3")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX50"]
+mesh = SubResource("Mesh_GridX50")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/HopDeck3" unique_id=2091063493]
-shape = SubResource("Shape_HopDeck3")
+[node name="GridX60" type="Node3D" parent="Geometry"]
+position = Vector3(-20, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="HopDeck4" type="StaticBody3D" parent="Geometry" unique_id=1912859194]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.6, -12)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX60"]
+mesh = SubResource("Mesh_GridX60")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/HopDeck4" unique_id=1443724408]
-mesh = SubResource("Mesh_HopDeck4")
+[node name="GridX70" type="Node3D" parent="Geometry"]
+position = Vector3(-10, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/HopDeck4" unique_id=1789691092]
-shape = SubResource("Shape_HopDeck4")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX70"]
+mesh = SubResource("Mesh_GridX70")
 
-[node name="HopDeck5" type="StaticBody3D" parent="Geometry" unique_id=2033191246]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.6, -25)
+[node name="GridX80" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/HopDeck5" unique_id=2110784739]
-mesh = SubResource("Mesh_HopDeck5")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX80"]
+mesh = SubResource("Mesh_GridX80")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/HopDeck5" unique_id=1246203480]
-shape = SubResource("Shape_HopDeck5")
+[node name="GridX90" type="Node3D" parent="Geometry"]
+position = Vector3(10, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="HopDeck6" type="StaticBody3D" parent="Geometry" unique_id=227258880]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.6, -39)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX90"]
+mesh = SubResource("Mesh_GridX90")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/HopDeck6" unique_id=1287395533]
-mesh = SubResource("Mesh_HopDeck6")
+[node name="GridX100" type="Node3D" parent="Geometry"]
+position = Vector3(20, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/HopDeck6" unique_id=575678912]
-shape = SubResource("Shape_HopDeck6")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX100"]
+mesh = SubResource("Mesh_GridX100")
 
-[node name="AscentStep1" type="StaticBody3D" parent="Geometry" unique_id=585636282]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.7, 24)
+[node name="GridX110" type="Node3D" parent="Geometry"]
+position = Vector3(30, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/AscentStep1" unique_id=1461231443]
-mesh = SubResource("Mesh_AscentStep1")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX110"]
+mesh = SubResource("Mesh_GridX110")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/AscentStep1" unique_id=219418945]
-shape = SubResource("Shape_AscentStep1")
+[node name="GridX120" type="Node3D" parent="Geometry"]
+position = Vector3(40, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="AscentStep2" type="StaticBody3D" parent="Geometry" unique_id=818797469]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.4, 16)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX120"]
+mesh = SubResource("Mesh_GridX120")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/AscentStep2" unique_id=1084623274]
-mesh = SubResource("Mesh_AscentStep2")
+[node name="GridX130" type="Node3D" parent="Geometry"]
+position = Vector3(50, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/AscentStep2" unique_id=1213436071]
-shape = SubResource("Shape_AscentStep2")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX130"]
+mesh = SubResource("Mesh_GridX130")
 
-[node name="AscentStep3" type="StaticBody3D" parent="Geometry" unique_id=1620833671]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 2.1, 8)
+[node name="GridX140" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/AscentStep3" unique_id=526911745]
-mesh = SubResource("Mesh_AscentStep3")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX140"]
+mesh = SubResource("Mesh_GridX140")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/AscentStep3" unique_id=1437802075]
-shape = SubResource("Shape_AscentStep3")
+[node name="GridX150" type="Node3D" parent="Geometry"]
+position = Vector3(70, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="AscentStep4" type="StaticBody3D" parent="Geometry" unique_id=2037418984]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 2.8, 0)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX150"]
+mesh = SubResource("Mesh_GridX150")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/AscentStep4" unique_id=1334172144]
-mesh = SubResource("Mesh_AscentStep4")
+[node name="GridX160" type="Node3D" parent="Geometry"]
+position = Vector3(80, 0.008, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/AscentStep4" unique_id=1672679165]
-shape = SubResource("Shape_AscentStep4")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridX160"]
+mesh = SubResource("Mesh_GridX160")
 
-[node name="AscentStep5" type="StaticBody3D" parent="Geometry" unique_id=1124274029]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.5, -8)
+[node name="GridZ0" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -90)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/AscentStep5" unique_id=428721607]
-mesh = SubResource("Mesh_AscentStep5")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ0"]
+mesh = SubResource("Mesh_GridZ0")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/AscentStep5" unique_id=1189152631]
-shape = SubResource("Shape_AscentStep5")
+[node name="GridZ10" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -80)
+rotation = Vector3(0, 0, 0)
 
-[node name="AscentLanding" type="StaticBody3D" parent="Geometry" unique_id=1212486710]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.5, -17)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ10"]
+mesh = SubResource("Mesh_GridZ10")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/AscentLanding" unique_id=619075594]
-mesh = SubResource("Mesh_AscentLanding")
+[node name="GridZ20" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -70)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/AscentLanding" unique_id=1935463242]
-shape = SubResource("Shape_AscentLanding")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ20"]
+mesh = SubResource("Mesh_GridZ20")
 
-[node name="BalanceBeam" type="StaticBody3D" parent="Geometry" unique_id=1987344616]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 3.5, -17)
+[node name="GridZ30" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -60)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/BalanceBeam" unique_id=821251466]
-mesh = SubResource("Mesh_BalanceBeam")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ30"]
+mesh = SubResource("Mesh_GridZ30")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/BalanceBeam" unique_id=1620003916]
-shape = SubResource("Shape_BalanceBeam")
+[node name="GridZ40" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -50)
+rotation = Vector3(0, 0, 0)
 
-[node name="BeamCorner" type="StaticBody3D" parent="Geometry" unique_id=80626200]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 3.5, -17)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ40"]
+mesh = SubResource("Mesh_GridZ40")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/BeamCorner" unique_id=1874144144]
-mesh = SubResource("Mesh_BeamCorner")
+[node name="GridZ50" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -40)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/BeamCorner" unique_id=1531213539]
-shape = SubResource("Shape_BeamCorner")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ50"]
+mesh = SubResource("Mesh_GridZ50")
 
-[node name="NarrowRun" type="StaticBody3D" parent="Geometry" unique_id=165882133]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 3.5, -28)
+[node name="GridZ60" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -30)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/NarrowRun" unique_id=1533534253]
-mesh = SubResource("Mesh_NarrowRun")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ60"]
+mesh = SubResource("Mesh_GridZ60")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/NarrowRun" unique_id=1869739507]
-shape = SubResource("Shape_NarrowRun")
+[node name="GridZ70" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -20)
+rotation = Vector3(0, 0, 0)
 
-[node name="PrecisionLanding" type="StaticBody3D" parent="Geometry" unique_id=1405754762]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 3.5, -40)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ70"]
+mesh = SubResource("Mesh_GridZ70")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/PrecisionLanding" unique_id=1582454055]
-mesh = SubResource("Mesh_PrecisionLanding")
+[node name="GridZ80" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, -10)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/PrecisionLanding" unique_id=938368784]
-shape = SubResource("Shape_PrecisionLanding")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ80"]
+mesh = SubResource("Mesh_GridZ80")
 
-[node name="TransferDeck" type="StaticBody3D" parent="Geometry" unique_id=1573276225]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 3.5, -48)
+[node name="GridZ90" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 0)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/TransferDeck" unique_id=723516890]
-mesh = SubResource("Mesh_TransferDeck")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ90"]
+mesh = SubResource("Mesh_GridZ90")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/TransferDeck" unique_id=716681504]
-shape = SubResource("Shape_TransferDeck")
+[node name="GridZ100" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 10)
+rotation = Vector3(0, 0, 0)
 
-[node name="HighFinish" type="StaticBody3D" parent="Geometry" unique_id=1809472167]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 3.5, -55)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ100"]
+mesh = SubResource("Mesh_GridZ100")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/HighFinish" unique_id=1318100686]
-mesh = SubResource("Mesh_HighFinish")
+[node name="GridZ110" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 20)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/HighFinish" unique_id=1971597368]
-shape = SubResource("Shape_HighFinish")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ110"]
+mesh = SubResource("Mesh_GridZ110")
 
-[node name="SlideSummit" type="StaticBody3D" parent="Geometry" unique_id=1183785154]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -63)
+[node name="GridZ120" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 30)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideSummit" unique_id=940831930]
-mesh = SubResource("Mesh_SlideSummit")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ120"]
+mesh = SubResource("Mesh_GridZ120")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/SlideSummit" unique_id=381439200]
-shape = SubResource("Shape_SlideSummit")
+[node name="GridZ130" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 40)
+rotation = Vector3(0, 0, 0)
 
-[node name="LongSlideRamp" type="StaticBody3D" parent="Geometry" unique_id=1242207369]
-transform = Transform3D(1, 0, 0, 0, 0.98058057, -0.19611657, 0, 0.19611657, 0.98058057, 0, 2.74505, -43)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ130"]
+mesh = SubResource("Mesh_GridZ130")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/LongSlideRamp" unique_id=85334461]
-mesh = SubResource("Mesh_LongSlideRamp")
+[node name="GridZ140" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 50)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/LongSlideRamp" unique_id=1063847856]
-shape = SubResource("Shape_LongSlideRamp")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ140"]
+mesh = SubResource("Mesh_GridZ140")
 
-[node name="SummitStep1" type="StaticBody3D" parent="Geometry" unique_id=419120121]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.5, -63)
+[node name="GridZ150" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 60)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStep1" unique_id=1820175273]
-mesh = SubResource("Mesh_SummitStep1")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ150"]
+mesh = SubResource("Mesh_GridZ150")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStep1" unique_id=1477004504]
-shape = SubResource("Shape_SummitStep1")
+[node name="GridZ160" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 70)
+rotation = Vector3(0, 0, 0)
 
-[node name="SummitStep2" type="StaticBody3D" parent="Geometry" unique_id=293901121]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 1, -63)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ160"]
+mesh = SubResource("Mesh_GridZ160")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStep2" unique_id=96394796]
-mesh = SubResource("Mesh_SummitStep2")
+[node name="GridZ170" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 80)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStep2" unique_id=2061024315]
-shape = SubResource("Shape_SummitStep2")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ170"]
+mesh = SubResource("Mesh_GridZ170")
 
-[node name="SummitStep3" type="StaticBody3D" parent="Geometry" unique_id=1446863960]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1.5, -63)
+[node name="GridZ180" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.009, 90)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStep3" unique_id=3719855]
-mesh = SubResource("Mesh_SummitStep3")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GridZ180"]
+mesh = SubResource("Mesh_GridZ180")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStep3" unique_id=1467457927]
-shape = SubResource("Shape_SummitStep3")
+[node name="StartStrip0" type="Node3D" parent="Geometry"]
+position = Vector3(-60, 0.025, 64)
+rotation = Vector3(0, 0, 0)
 
-[node name="SummitStep4" type="StaticBody3D" parent="Geometry" unique_id=1070546461]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 2, -63)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/StartStrip0"]
+mesh = SubResource("Mesh_StartStrip0")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStep4" unique_id=1692402193]
-mesh = SubResource("Mesh_SummitStep4")
+[node name="StartStrip1" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.025, 64)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStep4" unique_id=337489991]
-shape = SubResource("Shape_SummitStep4")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/StartStrip1"]
+mesh = SubResource("Mesh_StartStrip1")
 
-[node name="SummitStep5" type="StaticBody3D" parent="Geometry" unique_id=1955478868]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.5, -63)
+[node name="StartStrip2" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.025, 64)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStep5" unique_id=186512494]
-mesh = SubResource("Mesh_SummitStep5")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/StartStrip2"]
+mesh = SubResource("Mesh_StartStrip2")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStep5" unique_id=186304835]
-shape = SubResource("Shape_SummitStep5")
+[node name="StartStrip3" type="Node3D" parent="Geometry"]
+position = Vector3(-60, 0.025, -28)
+rotation = Vector3(0, 0, 0)
 
-[node name="SummitStep6" type="StaticBody3D" parent="Geometry" unique_id=2047199882]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 3, -63)
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/StartStrip3"]
+mesh = SubResource("Mesh_StartStrip3")
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStep6" unique_id=309514171]
-mesh = SubResource("Mesh_SummitStep6")
+[node name="StartStrip4" type="Node3D" parent="Geometry"]
+position = Vector3(0, 0.025, -28)
+rotation = Vector3(0, 0, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStep6" unique_id=2011690473]
-shape = SubResource("Shape_SummitStep6")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/StartStrip4"]
+mesh = SubResource("Mesh_StartStrip4")
 
-[node name="GateLeft0" type="StaticBody3D" parent="Geometry" unique_id=66902721]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 1.5, 40)
+[node name="StartStrip5" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.025, -28)
+rotation = Vector3(0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLeft0" unique_id=1394079799]
-mesh = SubResource("Mesh_GateLeft0")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/StartStrip5"]
+mesh = SubResource("Mesh_StartStrip5")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLeft0" unique_id=924097923]
-shape = SubResource("Shape_GateLeft0")
-
-[node name="GateRight0" type="StaticBody3D" parent="Geometry" unique_id=860006398]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 1.5, 40)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateRight0" unique_id=2017765379]
-mesh = SubResource("Mesh_GateRight0")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateRight0" unique_id=2020569874]
-shape = SubResource("Shape_GateRight0")
-
-[node name="GateLintel0" type="StaticBody3D" parent="Geometry" unique_id=272345550]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2.15, 40)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLintel0" unique_id=1012583968]
-mesh = SubResource("Mesh_GateLintel0")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLintel0" unique_id=38109533]
-shape = SubResource("Shape_GateLintel0")
-
-[node name="GateLeft1" type="StaticBody3D" parent="Geometry" unique_id=858966054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 1.5, 20)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLeft1" unique_id=1152346716]
-mesh = SubResource("Mesh_GateLeft1")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLeft1" unique_id=1634634702]
-shape = SubResource("Shape_GateLeft1")
-
-[node name="GateRight1" type="StaticBody3D" parent="Geometry" unique_id=390703213]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 1.5, 20)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateRight1" unique_id=1978948332]
-mesh = SubResource("Mesh_GateRight1")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateRight1" unique_id=830148822]
-shape = SubResource("Shape_GateRight1")
-
-[node name="GateLintel1" type="StaticBody3D" parent="Geometry" unique_id=1417588571]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2.15, 20)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLintel1" unique_id=68319342]
-mesh = SubResource("Mesh_GateLintel1")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLintel1" unique_id=67960294]
-shape = SubResource("Shape_GateLintel1")
-
-[node name="GateLeft2" type="StaticBody3D" parent="Geometry" unique_id=1396418421]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 1.5, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLeft2" unique_id=404097891]
-mesh = SubResource("Mesh_GateLeft2")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLeft2" unique_id=219511387]
-shape = SubResource("Shape_GateLeft2")
-
-[node name="GateRight2" type="StaticBody3D" parent="Geometry" unique_id=1945739029]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 1.5, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateRight2" unique_id=912397233]
-mesh = SubResource("Mesh_GateRight2")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateRight2" unique_id=326353999]
-shape = SubResource("Shape_GateRight2")
-
-[node name="GateLintel2" type="StaticBody3D" parent="Geometry" unique_id=388713462]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2.15, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLintel2" unique_id=950021373]
-mesh = SubResource("Mesh_GateLintel2")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLintel2" unique_id=1606866747]
-shape = SubResource("Shape_GateLintel2")
-
-[node name="GateLeft3" type="StaticBody3D" parent="Geometry" unique_id=637330910]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 1.5, -20)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLeft3" unique_id=687018265]
-mesh = SubResource("Mesh_GateLeft3")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLeft3" unique_id=2118521502]
-shape = SubResource("Shape_GateLeft3")
-
-[node name="GateRight3" type="StaticBody3D" parent="Geometry" unique_id=1404844828]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 1.5, -20)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateRight3" unique_id=1587669779]
-mesh = SubResource("Mesh_GateRight3")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateRight3" unique_id=1171725838]
-shape = SubResource("Shape_GateRight3")
-
-[node name="GateLintel3" type="StaticBody3D" parent="Geometry" unique_id=1428211687]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2.15, -20)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLintel3" unique_id=102519051]
-mesh = SubResource("Mesh_GateLintel3")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLintel3" unique_id=2015845476]
-shape = SubResource("Shape_GateLintel3")
-
-[node name="GateLeft4" type="StaticBody3D" parent="Geometry" unique_id=1615499024]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 1.5, -40)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLeft4" unique_id=1885896392]
-mesh = SubResource("Mesh_GateLeft4")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLeft4" unique_id=1094005677]
-shape = SubResource("Shape_GateLeft4")
-
-[node name="GateRight4" type="StaticBody3D" parent="Geometry" unique_id=1207264408]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 1.5, -40)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateRight4" unique_id=2123196025]
-mesh = SubResource("Mesh_GateRight4")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateRight4" unique_id=1379852044]
-shape = SubResource("Shape_GateRight4")
-
-[node name="GateLintel4" type="StaticBody3D" parent="Geometry" unique_id=1345498223]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2.15, -40)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateLintel4" unique_id=971814063]
-mesh = SubResource("Mesh_GateLintel4")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/GateLintel4" unique_id=1004027354]
-shape = SubResource("Shape_GateLintel4")
-
-[node name="DashIsland1" type="StaticBody3D" parent="Geometry" unique_id=1518311556]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1, 47)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/DashIsland1" unique_id=1569650013]
-mesh = SubResource("Mesh_DashIsland1")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/DashIsland1" unique_id=644361649]
-shape = SubResource("Shape_DashIsland1")
-
-[node name="DashIsland2" type="StaticBody3D" parent="Geometry" unique_id=284675245]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 1, 47)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/DashIsland2" unique_id=1070352048]
-mesh = SubResource("Mesh_DashIsland2")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/DashIsland2" unique_id=1089325506]
-shape = SubResource("Shape_DashIsland2")
-
-[node name="DashIsland3" type="StaticBody3D" parent="Geometry" unique_id=1783014052]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 1, 47)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/DashIsland3" unique_id=1205363136]
-mesh = SubResource("Mesh_DashIsland3")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/DashIsland3" unique_id=1737825995]
-shape = SubResource("Shape_DashIsland3")
-
-[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=237001043]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 10)
-
-[node name="Player" parent="." unique_id=333597998 instance=ExtResource("1_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 10)
-
-[node name="Welcome" type="Label3D" parent="." unique_id=2004072030]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 38)
-pixel_size = 0.012
+[node name="Welcome" type="Label3D" parent="Signs"]
+position = Vector3(0, 5, 76)
 billboard = 1
-text = "AFTERBURN / MOVEMENT LAB
-WASD move   SPACE hop   CTRL slide   SHIFT dash"
 font_size = 64
-outline_size = 10
-
-[node name="JumpSign" type="Label3D" parent="." unique_id=792545920]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 4, 30)
 pixel_size = 0.012
-billboard = 1
-text = "01 / BHOP RUN
-Manual hops / build speed with air strafing"
-font_size = 64
-outline_size = 10
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "AFTERBURN / MOVEMENT LAB\nWASD move | SPACE jump / double jump\nSHIFT dash | CTRL slide / airborne ground pound"
 
-[node name="HopFinish" type="Label3D" parent="." unique_id=826548218]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 4, -42)
-pixel_size = 0.012
+[node name="Directory" type="Label3D" parent="Signs"]
+position = Vector3(0, 3, 69)
 billboard = 1
-text = "BHOP FINISH"
-font_size = 64
-outline_size = 10
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "SOUTH: jumps / dash transfers / dash-slide\nNORTH: slopes / wall contact / ground pound\n10 m floor grid | open south edge: fall + respawn"
 
-[node name="ParkourSign" type="Label3D" parent="." unique_id=562419639]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 4, 32)
-pixel_size = 0.012
+[node name="JumpHeader" type="Label3D" parent="Signs"]
+position = Vector3(-60, 4, 62)
 billboard = 1
-text = "02 / PARKOUR ASCENT
-Climb / balance / transfer"
 font_size = 64
-outline_size = 10
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "01 / JUMP HEIGHT + AIR CONTROL"
 
-[node name="HighSign" type="Label3D" parent="." unique_id=1521958180]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 10, -57)
-pixel_size = 0.012
-billboard = 1
-text = "HIGH ROUTE / FINISH
-Missed a jump? Walk back and retry."
-font_size = 64
-outline_size = 10
+[node name="JumpDeck0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-60, 0.5, 49)
+rotation = Vector3(0, 0, 0)
 
-[node name="RampSign" type="Label3D" parent="." unique_id=444575173]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -27)
-pixel_size = 0.012
-billboard = 1
-text = "03 / SLIDE SLOPE
-Downhill 22 / uphill 16 / flat 18"
-font_size = 64
-outline_size = 10
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/JumpDeck0"]
+mesh = SubResource("Mesh_JumpDeck0")
 
-[node name="SprintSign" type="Label3D" parent="." unique_id=1937692359]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 4, 58)
-pixel_size = 0.012
-billboard = 1
-text = "04 / DASH + SLIDE
-Long runway / low clearance gates"
-font_size = 64
-outline_size = 10
+[node name="Collision" type="CollisionShape3D" parent="Geometry/JumpDeck0"]
+shape = SubResource("Shape_JumpDeck0")
 
-[node name="DashSign" type="Label3D" parent="." unique_id=72518046]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 4, 59)
-pixel_size = 0.012
+[node name="JumpHeight0" type="Label3D" parent="Signs"]
+position = Vector3(-60, 3, 49)
 billboard = 1
-text = "05 / DASH TRANSFERS
-Jump + dash across the gaps"
-font_size = 64
-outline_size = 10
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "TOP 1 m\nStart here"
 
-[node name="RecoverySign" type="Label3D" parent="." unique_id=1685485499]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 68)
-pixel_size = 0.012
+[node name="JumpDeck1" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-60, 3, 34)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/JumpDeck1"]
+mesh = SubResource("Mesh_JumpDeck1")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/JumpDeck1"]
+shape = SubResource("Shape_JumpDeck1")
+
+[node name="JumpHeight1" type="Label3D" parent="Signs"]
+position = Vector3(-60, 8, 34)
 billboard = 1
-text = "RECOVERY FLOOR
-All routes loop back to the open center"
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "TOP 6 m\n+5 m: single jump"
+
+[node name="JumpDeck2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-60, 5.5, 19)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/JumpDeck2"]
+mesh = SubResource("Mesh_JumpDeck2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/JumpDeck2"]
+shape = SubResource("Shape_JumpDeck2")
+
+[node name="JumpHeight2" type="Label3D" parent="Signs"]
+position = Vector3(-60, 13, 19)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "TOP 11 m\n+5 m: single jump"
+
+[node name="JumpDeck3" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-60, 10.5, 3)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/JumpDeck3"]
+mesh = SubResource("Mesh_JumpDeck3")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/JumpDeck3"]
+shape = SubResource("Shape_JumpDeck3")
+
+[node name="JumpHeight3" type="Label3D" parent="Signs"]
+position = Vector3(-60, 23, 3)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "TOP 21 m\n+10 m: double jump"
+
+[node name="JumpInstructions" type="Label3D" parent="Signs"]
+position = Vector3(-76, 3, 41)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "Single jump: ~6.3 m rise\nDouble jump: press SPACE again\nWASD changes air direction instantly\nRelease input to stop horizontally"
+
+[node name="DashHeader" type="Label3D" parent="Signs"]
+position = Vector3(0, 4, 62)
+billboard = 1
 font_size = 64
-outline_size = 10
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "02 / AIR DASH + TIMED JUMP"
+
+[node name="DashDeck0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 2, 49)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DashDeck0"]
+mesh = SubResource("Mesh_DashDeck0")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/DashDeck0"]
+shape = SubResource("Shape_DashDeck0")
+
+[node name="DashDeckLabel0" type="Label3D" parent="Signs"]
+position = Vector3(0, 6, 49)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "START / jump then dash"
+
+[node name="DashDeck1" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 2, 31)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DashDeck1"]
+mesh = SubResource("Mesh_DashDeck1")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/DashDeck1"]
+shape = SubResource("Shape_DashDeck1")
+
+[node name="DashDeckLabel1" type="Label3D" parent="Signs"]
+position = Vector3(0, 6, 31)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "10 m gap"
+
+[node name="DashDeck2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 2, 11)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DashDeck2"]
+mesh = SubResource("Mesh_DashDeck2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/DashDeck2"]
+shape = SubResource("Shape_DashDeck2")
+
+[node name="DashDeckLabel2" type="Label3D" parent="Signs"]
+position = Vector3(0, 6, 11)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "12 m gap"
+
+[node name="DashDeck3" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 2, -9)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DashDeck3"]
+mesh = SubResource("Mesh_DashDeck3")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/DashDeck3"]
+shape = SubResource("Shape_DashDeck3")
+
+[node name="DashDeckLabel3" type="Label3D" parent="Signs"]
+position = Vector3(0, 6, -9)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "12 m gap / FINISH"
+
+[node name="DashRules" type="Label3D" parent="Signs"]
+position = Vector3(17, 4, 33)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "Dash holds altitude for 0.15 s\nSPACE within 0.2 s after dash:\nextra jump costs another bar\nMax 2 dash jumps before landing\nNormal double jump stays separate"
+
+[node name="DashRecharge" type="Label3D" parent="Signs"]
+position = Vector3(17, 3, 52)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "3 bars | 1.5 s recharge per bar\nSmall air push after dash\nLand to reset jump limits"
+
+[node name="SlideHeader" type="Label3D" parent="Signs"]
+position = Vector3(60, 4, 62)
+billboard = 1
+font_size = 64
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "03 / DASH TO SLIDE"
+
+[node name="SlideTrack" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.02, 23)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTrack"]
+mesh = SubResource("Mesh_SlideTrack")
+
+[node name="GatePost0_0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(54.5, 2, 38)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GatePost0_0"]
+mesh = SubResource("Mesh_GatePost0_0")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GatePost0_0"]
+shape = SubResource("Shape_GatePost0_0")
+
+[node name="GatePost0_2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(65.5, 2, 38)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GatePost0_2"]
+mesh = SubResource("Mesh_GatePost0_2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GatePost0_2"]
+shape = SubResource("Shape_GatePost0_2")
+
+[node name="GateBeam0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(60, 2.575, 38)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateBeam0"]
+mesh = SubResource("Mesh_GateBeam0")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GateBeam0"]
+shape = SubResource("Shape_GateBeam0")
+
+[node name="GatePost1_0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(54.5, 2, 18)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GatePost1_0"]
+mesh = SubResource("Mesh_GatePost1_0")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GatePost1_0"]
+shape = SubResource("Shape_GatePost1_0")
+
+[node name="GatePost1_2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(65.5, 2, 18)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GatePost1_2"]
+mesh = SubResource("Mesh_GatePost1_2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GatePost1_2"]
+shape = SubResource("Shape_GatePost1_2")
+
+[node name="GateBeam1" type="StaticBody3D" parent="Geometry"]
+position = Vector3(60, 2.575, 18)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateBeam1"]
+mesh = SubResource("Mesh_GateBeam1")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GateBeam1"]
+shape = SubResource("Shape_GateBeam1")
+
+[node name="GatePost2_0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(54.5, 2, -2)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GatePost2_0"]
+mesh = SubResource("Mesh_GatePost2_0")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GatePost2_0"]
+shape = SubResource("Shape_GatePost2_0")
+
+[node name="GatePost2_2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(65.5, 2, -2)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GatePost2_2"]
+mesh = SubResource("Mesh_GatePost2_2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GatePost2_2"]
+shape = SubResource("Shape_GatePost2_2")
+
+[node name="GateBeam2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(60, 2.575, -2)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GateBeam2"]
+mesh = SubResource("Mesh_GateBeam2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GateBeam2"]
+shape = SubResource("Shape_GateBeam2")
+
+[node name="SlideTick0" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 48)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick0"]
+mesh = SubResource("Mesh_SlideTick0")
+
+[node name="SlideTick1" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 43)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick1"]
+mesh = SubResource("Mesh_SlideTick1")
+
+[node name="SlideTick2" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 38)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick2"]
+mesh = SubResource("Mesh_SlideTick2")
+
+[node name="SlideTick3" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 33)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick3"]
+mesh = SubResource("Mesh_SlideTick3")
+
+[node name="SlideTick4" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 28)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick4"]
+mesh = SubResource("Mesh_SlideTick4")
+
+[node name="SlideTick5" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 23)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick5"]
+mesh = SubResource("Mesh_SlideTick5")
+
+[node name="SlideTick6" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 18)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick6"]
+mesh = SubResource("Mesh_SlideTick6")
+
+[node name="SlideTick7" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 13)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick7"]
+mesh = SubResource("Mesh_SlideTick7")
+
+[node name="SlideTick8" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 8)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick8"]
+mesh = SubResource("Mesh_SlideTick8")
+
+[node name="SlideTick9" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, 3)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick9"]
+mesh = SubResource("Mesh_SlideTick9")
+
+[node name="SlideTick10" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, -2)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick10"]
+mesh = SubResource("Mesh_SlideTick10")
+
+[node name="SlideTick11" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, -7)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick11"]
+mesh = SubResource("Mesh_SlideTick11")
+
+[node name="SlideTick12" type="Node3D" parent="Geometry"]
+position = Vector3(60, 0.045, -12)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick12"]
+mesh = SubResource("Mesh_SlideTick12")
+
+[node name="SlideRules" type="Label3D" parent="Signs"]
+position = Vector3(76, 4, 40)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "SHIFT then CTRL while grounded\nSlide: 18 m/s\nDash-slide: 25.2 m/s (+40%)\nRecharge pauses while sliding\nRelease CTRL to stand"
+
+[node name="SlideEnd" type="Label3D" parent="Signs"]
+position = Vector3(60, 3, -14)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "RUNWAY END / open turn-around"
+
+[node name="SlopeHeader" type="Label3D" parent="Signs"]
+position = Vector3(-60, 4, -30)
+billboard = 1
+font_size = 64
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "04 / SLOPE COMPARISON"
+
+[node name="Slope" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-60, 3.75, -62)
+rotation = Vector3(0.260602391747341, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Slope"]
+mesh = SubResource("Mesh_Slope")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Slope"]
+shape = SubResource("Shape_Slope")
+
+[node name="SlopeSummit" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-60, 4, -82)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SlopeSummit"]
+mesh = SubResource("Mesh_SlopeSummit")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/SlopeSummit"]
+shape = SubResource("Shape_SlopeSummit")
+
+[node name="SummitStair0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-79, 1, -47)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStair0"]
+mesh = SubResource("Mesh_SummitStair0")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStair0"]
+shape = SubResource("Shape_SummitStair0")
+
+[node name="SummitStair1" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-79, 2, -57)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStair1"]
+mesh = SubResource("Mesh_SummitStair1")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStair1"]
+shape = SubResource("Shape_SummitStair1")
+
+[node name="SummitStair2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-79, 3, -67)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStair2"]
+mesh = SubResource("Mesh_SummitStair2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStair2"]
+shape = SubResource("Shape_SummitStair2")
+
+[node name="SummitStair3" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-79, 4, -77)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SummitStair3"]
+mesh = SubResource("Mesh_SummitStair3")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStair3"]
+shape = SubResource("Shape_SummitStair3")
+
+[node name="SlopeValues" type="Label3D" parent="Signs"]
+position = Vector3(-60, 11, -82)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "DOWN 19.8 | UP 14 | ACROSS 18 m/s\nDash-slide multiplies each by 1.4\nRamp boost fades over 0.8 s"
+
+[node name="SlopeApproach" type="Label3D" parent="Signs"]
+position = Vector3(-79, 3, -37)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "2 m steps to summit\nOr jump up the slope"
+
+[node name="WallHeader" type="Label3D" parent="Signs"]
+position = Vector3(0, 4, -30)
+billboard = 1
+font_size = 64
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "05 / WALL CONTACT"
+
+[node name="HeadOnWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-12, 3, -62)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/HeadOnWall"]
+mesh = SubResource("Mesh_HeadOnWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/HeadOnWall"]
+shape = SubResource("Shape_HeadOnWall")
+
+[node name="HeadOnApproach" type="Node3D" parent="Geometry"]
+position = Vector3(-12, 0.025, -46)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/HeadOnApproach"]
+mesh = SubResource("Mesh_HeadOnApproach")
+
+[node name="HeadOnLabel" type="Label3D" parent="Signs"]
+position = Vector3(-12, 8, -62)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "HEAD-ON\nSlide straight into wall\nStopped 0.3 seconds: stand\nRelease CTRL before retry"
+
+[node name="GlanceWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(17, 3, -65)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GlanceWall"]
+mesh = SubResource("Mesh_GlanceWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/GlanceWall"]
+shape = SubResource("Shape_GlanceWall")
+
+[node name="GlanceLabel" type="Label3D" parent="Signs"]
+position = Vector3(13, 8, -81)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "ANGLED CONTACT\nApproach diagonally\nGlide along wall: no timeout"
+
+[node name="PoundHeader" type="Label3D" parent="Signs"]
+position = Vector3(60, 4, -30)
+billboard = 1
+font_size = 64
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "06 / GROUND POUND + CANCELS"
+
+[node name="TowerStep0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(45, 2, -43)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TowerStep0"]
+mesh = SubResource("Mesh_TowerStep0")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TowerStep0"]
+shape = SubResource("Shape_TowerStep0")
+
+[node name="TowerHeight0" type="Label3D" parent="Signs"]
+position = Vector3(45, 6, -43)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "4 m"
+
+[node name="TowerStep1" type="StaticBody3D" parent="Geometry"]
+position = Vector3(45, 4.5, -54)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TowerStep1"]
+mesh = SubResource("Mesh_TowerStep1")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TowerStep1"]
+shape = SubResource("Shape_TowerStep1")
+
+[node name="TowerHeight1" type="Label3D" parent="Signs"]
+position = Vector3(45, 11, -54)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "9 m"
+
+[node name="TowerStep2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(45, 7, -65)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TowerStep2"]
+mesh = SubResource("Mesh_TowerStep2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TowerStep2"]
+shape = SubResource("Shape_TowerStep2")
+
+[node name="TowerHeight2" type="Label3D" parent="Signs"]
+position = Vector3(45, 16, -65)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "14 m"
+
+[node name="TowerStep3" type="StaticBody3D" parent="Geometry"]
+position = Vector3(60, 9.5, -77)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TowerStep3"]
+mesh = SubResource("Mesh_TowerStep3")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TowerStep3"]
+shape = SubResource("Shape_TowerStep3")
+
+[node name="TowerHeight3" type="Label3D" parent="Signs"]
+position = Vector3(60, 21, -77)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "19 m"
+
+[node name="PoundTarget" type="StaticBody3D" parent="Geometry"]
+position = Vector3(65, 0.08, -51)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PoundTarget"]
+mesh = SubResource("Mesh_PoundTarget")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/PoundTarget"]
+shape = SubResource("Shape_PoundTarget")
+
+[node name="PoundTargetCore" type="Node3D" parent="Geometry"]
+position = Vector3(65, 0.17, -51)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PoundTargetCore"]
+mesh = SubResource("Mesh_PoundTargetCore")
+
+[node name="PoundRules" type="Label3D" parent="Signs"]
+position = Vector3(75, 4, -39)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "Climb the tower / aim for target\nAir dash then CTRL: immediate pound\nSHIFT cancels pound into dash\nGround pound: 81.25 m/s"
+
+[node name="TowerTop" type="Label3D" parent="Signs"]
+position = Vector3(60, 22, -77)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "19 m / DROP DECK\nJump outward, dash, then CTRL"
+
+[node name="Recovery" type="Label3D" parent="Signs"]
+position = Vector3(0, 3, 91)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+modulate = Color(0.9, 0.96, 1, 1)
+text = "MISSED? WALK BACK AND RETRY\nSouth edge is open for fall / respawn testing"
