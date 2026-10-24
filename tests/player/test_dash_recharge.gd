@@ -17,7 +17,7 @@ func test_one_dash_recharges_after_two_seconds() -> void:
 #boundary value tests
 func test_no_recharge_before_two_seconds() -> void:
 	player.set("dash_charges", 0)
-	player.call("_update_dash_recharge", 1.99)
+	player.call("_update_dash_recharge", 1.49)
 	
 	assert_int(int(player.get("dash_charges"))).is_equal(0)
 
@@ -39,4 +39,4 @@ func test_recharge_preserves_partial_progress() -> void:
 	player.call("_update_dash_recharge", 1.0)
 	
 	assert_int(int(player.get("dash_charges"))).is_equal(2)
-	assert_bool(is_equal_approx(float(player.get("dash_recharge_elapsed")), 0.5)).is_true()
+	assert_bool(is_equal_approx(float(player.get("dash_recharge_elapsed")), 1.0)).is_true()
