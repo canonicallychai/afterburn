@@ -1,3 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# GdUnit4 generated reports
+reports/
+
+# GdUnit4 runner config
+GdUnitRunner.cfg
