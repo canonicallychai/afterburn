@@ -4,7 +4,7 @@ Afterburn is a fast-paced 3D first-person shooter built with Godot, inspired by 
 
 ## Planned gameplay
 
-The features below describe the project proposal. Basic first-person movement and jumping are implemented; the remaining features are planned.
+The features below describe the project proposal. The movement prototype is implemented as described below; combat, campaign, and multiplayer features remain planned.
 
 ### Movement
 
@@ -47,12 +47,16 @@ The planned scope limits enemy AI to a manageable set of behaviors and multiplay
 
 The movement lab has a 180 x 200 meter recovery floor with a 10-meter grid and six color-coded stations built around the current controller:
 
-- **Jump height and air control:** 5-meter rises for single jumps, then a 10-meter rise for double jumps.
-- **Air dash and timed jump:** elevated decks with 10-12 meter gaps, plus reminders for the 0.2-second dash-jump window, bar cost, and two-use limit.
-- **Dash to slide:** a flat runway with 1.15-meter clearance gates and 5-meter distance ticks. Compare 18 m/s slides with 25.2 m/s dash slides and paused recharge.
+- **Jump height and air control:** 5-meter rises for single jumps, with a final 5-meter rise for another ground jump.
+- **Air dash transfers:** elevated decks with 10-12 meter gaps for jumping and dashing between landings.
+- **Dash to slide:** a flat runway with 1.15-meter clearance gates and 5-meter distance ticks. Compare 19.8 m/s slides with 27.72 m/s dash slides and paused recharge.
 - **Slope comparison:** an 8-meter summit, access steps, and a broad ramp for uphill, downhill, and cross-slope slides.
 - **Wall contact:** a head-on stopper for the 0.3-second slide cancellation and a separate long wall for angled glancing slides.
 - **Ground pound and cancels:** a climb to a 19-meter drop deck and a marked landing target for air-dash-to-pound and pound-to-dash practice.
+
+An additional east-edge wall is 170 meters long and 40 meters tall. Seven 5-meter access steps lead to a 35-meter-high launch ledge for wall-friction falls and wall-jump practice.
+
+A west-edge transfer course has two 32-meter-tall walls along a 64-meter route, a 4-meter clear corridor, accessible launch and finish decks, and three transfer markers. Start at the south launch deck, face north, jump beside a wall, then press Space during each run to cross to the opposite wall. Missing a transfer drops you onto the recovery floor; landing resets the counters.
 
 The center avenues stay open for returning to each station. Missed jumps land on the recovery floor; the south edge remains open to test falling and respawning. Course geometry has matching collision, and signs describe the current controls.
 
@@ -83,18 +87,9 @@ If you already cloned the repository, import the existing folder instead of clon
 
 ### Movement prototype
 
-The first-person controller is an ULTRAKILL-inspired starting point with tunable values, rather than a reproduction of its exact physics. It currently includes:
+The current controller supports momentum-based air steering, directional dashes and grounded dash jumps, steerable slides with persistent ramp/ledge boosts, automatic forward wall runs, opposite-wall transfers, wall jumps, wall friction, and ground pound.
 
-- A 15 m/s ground speed with instant direction changes and stopping, matching air control. Dash speed does not carry into normal ground movement.
-- Jumping starts at normal movement speed. Grounded and airborne WASD movement immediately follows the pressed direction at the normal 15 m/s movement speed and stops horizontally on release, with no acceleration or retained momentum. Active dashes and slides use their own movement rules. Landing jumps do not carry extra slide or dash speed into the next jump.
-- Stronger gravity and an 22.5 m/s jump reaching roughly 6.3 meters on flat ground. Press Space again in the air for a double jump. Landing restores the extra jump. For 0.2 seconds after an airborne dash ends, jumping uses one additional dash bar instead of the normal double jump. At most two dash jumps are allowed before landing resets the limit. Each dash jump requires a remaining bar and does not refresh the normal double jump; outside the window, only the normal double jump is available if unused. Holding Space does not repeat jumps.
-- A 0.1-second grace period for jumping after leaving an edge and a 0.12-second jump input buffer before landing.
-- Consistent movement speed on ramps and normalized diagonal input.
-- Hold **Ctrl** to slide at 18 m/s, independent of entry speed. Sliding downhill on a ramp holds a fixed 19.8 m/s; uphill ramp slides slow to 14 m/s, and sideways ramp slides stay at 18 m/s. After leaving the ramp, speed eases back to 18 m/s over 0.8 seconds with a smooth curve while you keep sliding, including in the air. Ending the slide clears the boost. Direction comes from your movement, with no WASD or camera steering. Collision response naturally blocks or redirects motion; if a head-on wall impact (within roughly 26 degrees of straight into the wall) stops you for 0.3 continuous seconds, the slide and its boost end and you stand when there is clearance. Release and press Ctrl again to start another slide. Angled impacts and sliding along a wall do not trigger this timeout. Pressing Ctrl at rest starts a forward slide in the direction you are facing. When already moving, the slide uses your movement direction. There is no separate crouch movement. Release Ctrl to return to normal movement when there is standing clearance. Jumping exits the slide in the air; holding Ctrl resumes sliding on landing using your landing velocity direction.
-
-Tap **Shift** to dash on the ground or in the air. Dashing from an active slide keeps the low collider and camera while dash movement takes priority. Holding Ctrl continues the slide afterward, following the dash direction; releasing Ctrl ends the slide posture when there is standing clearance. Pressing Ctrl during a grounded dash immediately cancels it into a slide along the dash direction at 40% above normal slide speed (25.2 m/s on flat ground), without refunding the spent dash bar. The multiplier also applies on ramps and lasts until the slide ends; releasing Ctrl, jumping, dashing again, or ground pounding clears it. Pressing Ctrl while airborne interrupts an active dash and immediately starts a ground pound, clearing the post-dash jump window without refunding the spent dash bar. After any interruption, holding Ctrl automatically resumes sliding whenever the player is grounded and no longer dashing. WASD selects the dash direction; with no movement input it dashes forward horizontally. Each dash lasts 0.15 seconds, bursting at 135 m/s and easing toward 75 m/s with a gentle finish (averaging 90 m/s for roughly 13.5 meters) and consumes one of three stored charges. An airborne dash ends with a small 6 m/s horizontal push in its direction that fades over 0.15 seconds, added to instant WASD movement. Landing, jumping, ground pounding, or starting another dash clears this push. Vertical velocity is zero throughout the dash, suspending rising, falling, and gravity until it ends. While below capacity, one charge returns every 1.5 seconds; spending additional charges does not reset recharge progress. Sliding pauses dash recharge, including boosted dash slides; recharge resumes from the saved progress when the slide ends. Refilling an empty pool takes 4.5 seconds. A small white center dot is surrounded by three cyan radial dash-charge bars with a clear gap around the dot. Empty slots dim, and the next recharging slot fills progressively. Respawning restores all three charges.
-
-Select the Player instance in the test scene to tune its exported movement settings in the Inspector. Wall movement and ground pound remain planned.
+See [the movement reference](docs/MOVEMENT.md) for controls, all speed/timing values, interruption rules, transfer limits, momentum behavior, and testing instructions. The controller's exported settings remain tunable in the Player Inspector.
 
 ### Working on the project
 
@@ -115,6 +110,18 @@ README.md       Setup and development guide
 scenes/testing/ Movement test scene with collision and lighting
 scenes/player/  Reusable first-person player scene
 scripts/player/ First-person movement and mouse look
+docs/           Movement mechanics reference
+tests/          Headless movement regression checks
 ```
 
 Godot generates a local `.godot/` directory for imported assets and editor data. Keep it out of version control; commit source assets, scenes, scripts, and their associated Godot metadata.
+
+### Movement regression checks
+
+Run the wall-running integration checks with Godot:
+
+```sh
+godot --headless --path . --script res://tests/wall_run_test.gd
+```
+
+The suite runs 62 assertions for wall-run activation and limits, slide exclusion, wall jumps and opposite-wall transfers, vertical-momentum cancellation, landing resets, air steering/braking, and the transfer course. See [the movement reference](docs/MOVEMENT.md#testing) for details.
