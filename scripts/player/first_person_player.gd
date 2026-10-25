@@ -34,10 +34,25 @@ extends CharacterBody3D
 @export_group("Look")
 @export var mouse_sensitivity: float = 0.002
 
+@export_group("Dynamic FOV")
+@export var dash_fov_boost: float = 18.0
+@export var dash_jump_fov_boost: float = 18.0
+@export var air_dash_exit_fov_boost: float = 6.0
+@export var slide_fov_boost: float = 9.0
+@export var ramp_slide_fov_boost: float = 14.0
+@export var dash_slide_fov_boost: float = 18.0
+@export var boosted_dash_slide_fov_boost: float = 22.0
+@export var wall_run_fov_boost: float = 14.0
+@export var wall_jump_fov_boost: float = 12.0
+@export var ground_pound_fov_boost: float = 26.0
+@export var fov_transition_speed: float = 12.0
+
 @export_group("Slide")
 @export var slide_speed: float = 19.8
 @export_range(0.0, 90.0) var slide_steer_angle_degrees: float = 15.0
 @export var slide_steer_speed_degrees: float = 120.0
+@export var slide_camera_tilt: float = 3.0
+@export var slide_camera_tilt_speed: float = 60.0
 @export var dash_slide_speed_multiplier: float = 1.4
 @export var slide_wall_cancel_seconds: float = 0.3
 @export var ramp_slide_speed: float = 21.78
@@ -48,6 +63,8 @@ extends CharacterBody3D
 
 @export_group("Ground pound")
 @export var ground_pound_speed: float = 81.25
+@export var ground_pound_shake_strength: float = 0.3
+@export var ground_pound_shake_duration: float = 0.22
 
 @export_group("Dash")
 @export var dash_speed: float = 90.0
@@ -102,6 +119,9 @@ var standing_shape: CapsuleShape3D
 var slide_direction: Vector3 = Vector3.FORWARD
 var slide_steer_angle: float = 0.0
 var ramp_slide_boost_active: bool = false
+var ground_pound_shake_remaining: float = 0.0
+var base_camera_fov: float = 90.0
+var airborne_fov_boost: float = 0.0
 
 
 func _ready() -> void:
@@ -110,8 +130,14 @@ func _ready() -> void:
 	collision.shape = collision.shape.duplicate()
 	standing_height = collision.shape.height
 	standing_camera_height = camera.position.y
+	base_camera_fov = camera.fov
 	standing_shape = collision.shape.duplicate()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _process(delta: float) -> void:
+	_update_impact_camera_shake(delta)
+	_update_dynamic_fov(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -133,12 +159,14 @@ func _physics_process(delta: float) -> void:
 		if dash_started_grounded and is_on_floor():
 			ground_dash_jump_remaining = ground_dash_jump_window
 		if not is_on_floor():
+			airborne_fov_boost = air_dash_exit_fov_boost
 			velocity.x = dash_direction.x * air_dash_push_speed
 			velocity.z = dash_direction.z * air_dash_push_speed
 	var grounded := is_on_floor()
 	if not grounded:
 		ground_dash_jump_remaining = 0.0
 	if grounded:
+		airborne_fov_boost = 0.0
 		wall_run_used = false
 		wall_run_transfer_surface = null
 		wall_run_transfer_normal = Vector3.ZERO
@@ -169,6 +197,7 @@ func _physics_process(delta: float) -> void:
 		wall_jump_push_remaining = 0.0
 		ground_dash_jump_remaining = 0.0
 		dash_started_grounded = grounded
+		airborne_fov_boost = 0.0
 		dash_remaining = dash_duration
 		dash_charges -= 1
 		# Keep an existing slide posture while dash motion takes priority.
@@ -196,6 +225,7 @@ func _physics_process(delta: float) -> void:
 		wall_jump_push_remaining = 0.0
 		_end_wall_run(true)
 		wall_run_transfer_surface = null
+		airborne_fov_boost = 0.0
 		is_ground_pounding = true
 		is_sliding = false
 		ramp_slide_boost_active = false
@@ -224,10 +254,12 @@ func _physics_process(delta: float) -> void:
 	var ground_dash_jumping: bool = _has_movement_control() and dash_charges > 0 and grounded and dash_started_grounded and (dash_remaining > 0.0 or ground_dash_jump_remaining > 0.0) and Input.is_action_just_pressed("jump") and (collision.shape.height >= standing_height or _can_stand())
 	var jumping: bool = wall_jumping or ground_dash_jumping or dash_remaining <= 0.0 and jump_buffer_remaining > 0.0 and coyote_remaining > 0.0 and (collision.shape.height >= standing_height or _can_stand())
 	if ground_dash_jumping:
+		airborne_fov_boost = dash_jump_fov_boost
 		dash_charges -= 1
 		dash_remaining = 0.0
 		ground_dash_jump_remaining = 0.0
 	if wall_jumping:
+		airborne_fov_boost = 0.0
 		wall_jump_along_velocity = Vector3.ZERO
 		if is_wall_running:
 			# A jump from a run permits one transfer to a genuinely opposite wall.
@@ -338,6 +370,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = ledge_motion.x
 			velocity.z = ledge_motion.z
 	if not grounded and is_on_floor():
+		airborne_fov_boost = 0.0
 		wall_jump_push_remaining = 0.0
 		if dash_remaining <= 0.0 and not is_sliding:
 			# Landing clears airborne momentum before the next ground movement tick.
@@ -345,6 +378,7 @@ func _physics_process(delta: float) -> void:
 			velocity.z = 0.0
 	# end gp upon colliding with floor
 	if is_ground_pounding and is_on_floor():
+		ground_pound_shake_remaining = ground_pound_shake_duration
 		is_ground_pounding = false
 		# Require a new Ctrl press instead of sliding from the pound input.
 		slide_requires_release = Input.is_action_pressed("slide")
@@ -385,6 +419,11 @@ func _physics_process(delta: float) -> void:
 		global_transform = spawn_transform
 		velocity = Vector3.ZERO
 		camera.rotation = Vector3.ZERO
+		camera.fov = base_camera_fov
+		airborne_fov_boost = 0.0
+		ground_pound_shake_remaining = 0.0
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
 		coyote_remaining = 0.0
 		jump_buffer_remaining = 0.0
 		wall_jumps_used = 0
@@ -402,7 +441,7 @@ func _physics_process(delta: float) -> void:
 		dash_recharge_elapsed = 0.0
 		_update_slide_posture(1.0)
 
-	_update_wall_run_camera_tilt(delta)
+	_update_movement_camera_tilt(delta)
 	_update_dash_recharge(delta)
 	dash_display.set_dash_state(dash_charges, MAX_DASH_CHARGES, dash_recharge_elapsed / dash_recharge_seconds)
 
@@ -592,13 +631,18 @@ func _update_wall_run_state(grounded: bool, wish_direction: Vector3, horizontal_
 
 	coyote_remaining = 0.0
 
-func _update_wall_run_camera_tilt(delta: float) -> void:
+func _update_movement_camera_tilt(delta: float) -> void:
 	var target_tilt: float = 0.0
+	var tilt_speed := slide_camera_tilt_speed
 	if is_wall_running:
 		var wall_side: float = wall_run_normal.dot(global_transform.basis.x)
 		target_tilt = -wall_side * deg_to_rad(wall_run_camera_tilt)
+		tilt_speed = wall_run_camera_tilt_speed
+	elif is_sliding:
+		var steer_fraction := slide_steer_angle / maxf(deg_to_rad(slide_steer_angle_degrees), 0.001)
+		target_tilt = clampf(steer_fraction, -1.0, 1.0) * deg_to_rad(slide_camera_tilt)
 
-	camera.rotation.z = move_toward(camera.rotation.z, target_tilt, deg_to_rad(wall_run_camera_tilt_speed) * delta)
+	camera.rotation.z = move_toward(camera.rotation.z, target_tilt, deg_to_rad(tilt_speed) * delta)
 
 
 func _steer_in_air(horizontal_velocity: Vector3, direction: Vector3, delta: float) -> Vector3:
@@ -619,3 +663,39 @@ func _steer_in_air(horizontal_velocity: Vector3, direction: Vector3, delta: floa
 		return horizontal_velocity.rotated(up_direction, clampf(turn_angle, -max_turn, max_turn)).normalized() * steered_speed
 	# Normal air movement accelerates toward run speed.
 	return horizontal_velocity.move_toward(direction * move_speed, air_acceleration * delta)
+
+
+func _update_impact_camera_shake(delta: float) -> void:
+	ground_pound_shake_remaining = maxf(ground_pound_shake_remaining - delta, 0.0)
+	if ground_pound_shake_remaining <= 0.0 or ground_pound_shake_duration <= 0.0:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+		return
+	var elapsed := ground_pound_shake_duration - ground_pound_shake_remaining
+	var fade := ground_pound_shake_remaining / ground_pound_shake_duration
+	var strength := ground_pound_shake_strength * fade * fade
+	# Projection offsets keep impact shake independent of look, posture, and lean.
+	camera.h_offset = sin(elapsed * 95.0) * strength * 0.6
+	camera.v_offset = sin(elapsed * 125.0) * strength
+
+
+func _update_dynamic_fov(delta: float) -> void:
+	var widening := airborne_fov_boost
+	if is_sliding:
+		widening = slide_fov_boost
+		if ramp_slide_boost_active and is_dash_sliding:
+			widening = boosted_dash_slide_fov_boost
+		elif is_dash_sliding:
+			widening = dash_slide_fov_boost
+		elif ramp_slide_boost_active:
+			widening = ramp_slide_fov_boost
+	if dash_remaining > 0.0:
+		widening = maxf(widening, dash_fov_boost)
+	if is_ground_pounding:
+		widening = maxf(widening, ground_pound_fov_boost)
+	if is_wall_running:
+		widening = maxf(widening, wall_run_fov_boost)
+	if wall_jump_push_remaining > 0.0:
+		widening = maxf(widening, wall_jump_fov_boost)
+	var target_fov := clampf(base_camera_fov + widening, 1.0, 179.0)
+	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-fov_transition_speed * delta))

@@ -238,6 +238,25 @@ func run() -> void:
     await frames(1)
     check(player.is_wall_running and player.velocity.y <= 0.0 and player.velocity.y > -1.0, "Wall-run entry cancels downward momentum")
 
+    player.set_physics_process(false)
+    player.is_wall_running = false
+    player.is_sliding = true
+    player.slide_steer_angle = deg_to_rad(15.0)
+    player.camera.rotation.z = 0.0
+    player._update_movement_camera_tilt(0.1)
+    check(is_equal_approx(player.camera.rotation.z, deg_to_rad(3.0)), "Left slide steering adds a subtle 3-degree camera lean")
+    player.slide_steer_angle = deg_to_rad(-15.0)
+    player._update_movement_camera_tilt(0.2)
+    check(is_equal_approx(player.camera.rotation.z, deg_to_rad(-3.0)), "Right slide steering reverses camera lean")
+    player.slide_steer_angle = 0.0
+    player._update_movement_camera_tilt(0.1)
+    check(is_zero_approx(player.camera.rotation.z), "Centered slide steering levels the camera")
+    player.slide_steer_angle = deg_to_rad(15.0)
+    player._update_movement_camera_tilt(0.1)
+    player.is_sliding = false
+    player._update_movement_camera_tilt(0.1)
+    check(is_zero_approx(player.camera.rotation.z), "Ending slide clears the steering lean")
+
     var boost := Vector3(0, 0, -50)
     for index in range(120):
         boost = player._steer_in_air(boost, Vector3.FORWARD, 1.0 / 60.0)
@@ -279,5 +298,61 @@ func run() -> void:
 
     Input.action_release("jump")
     Input.action_release("move_forward")
+    player.global_position = Vector3(0, 5, 84)
+    player.velocity = Vector3(0, -81.25, 0)
+    player.is_ground_pounding = true
+    await frames(6)
+    check(player.is_on_floor() and player.ground_pound_shake_remaining > 0.0, "Ground-pound landing triggers impact shake")
+    check(absf(player.camera.h_offset) + absf(player.camera.v_offset) > 0.0, "Impact shake offsets the camera")
+    player._update_impact_camera_shake(player.ground_pound_shake_duration)
+    check(is_zero_approx(player.camera.h_offset) and is_zero_approx(player.camera.v_offset), "Impact shake decays fully without camera drift")
+    player.global_position = Vector3(0, 1, 84)
+    player.velocity = Vector3(0, -10, 0)
+    await frames(30)
+    check(player.is_on_floor() and player.ground_pound_shake_remaining <= 0.0, "Ordinary landing does not trigger ground-pound shake")
+
+    player.set_physics_process(false)
+    player.set_process(false)
+    player.is_ground_pounding = false
+    player.is_wall_running = false
+    player.wall_jump_push_remaining = 0.0
+    player.dash_remaining = 0.0
+    player.velocity = Vector3(0, 0, -player.move_speed)
+    player.camera.fov = player.base_camera_fov
+    player._update_dynamic_fov(0.1)
+    check(is_equal_approx(player.camera.fov, player.base_camera_fov), "Normal movement keeps base FOV")
+    player.airborne_fov_boost = player.dash_jump_fov_boost
+    player.velocity.z = -player.ground_dash_jump_speed
+    player._update_dynamic_fov(0.1)
+    var jump_fov: float = player.camera.fov
+    check(jump_fov > player.base_camera_fov, "Boosted jump momentum widens FOV")
+    player.dash_remaining = player.dash_duration
+    player._update_dynamic_fov(0.1)
+    check(player.camera.fov >= jump_fov and player.camera.fov <= player.base_camera_fov + player.dash_fov_boost, "Dash reaches its bounded fixed FOV target")
+    player.dash_remaining = 0.0
+    player.velocity = Vector3.ZERO
+    player.is_ground_pounding = true
+    player._update_dynamic_fov(0.1)
+    check(player.camera.fov > player.base_camera_fov, "Ground pound widens FOV without horizontal movement")
+    player.is_ground_pounding = false
+    player.airborne_fov_boost = 0.0
+    player._update_dynamic_fov(1.0)
+    check(absf(player.camera.fov - player.base_camera_fov) < 0.01, "FOV returns to base when boost ends")
+
+    player.is_sliding = true
+    player.is_dash_sliding = false
+    player.ramp_slide_boost_active = false
+    player._update_dynamic_fov(2.0)
+    var flat_slide_fov: float = player.camera.fov
+    player.velocity = Vector3(0, 0, -100)
+    player._update_dynamic_fov(2.0)
+    check(is_equal_approx(player.camera.fov, flat_slide_fov), "Fixed slide FOV does not scale with velocity")
+    player.ramp_slide_boost_active = true
+    player._update_dynamic_fov(2.0)
+    check(is_equal_approx(player.camera.fov, player.base_camera_fov + player.ramp_slide_fov_boost), "Ramp slide uses its own fixed boost")
+    player.is_dash_sliding = true
+    player._update_dynamic_fov(2.0)
+    check(is_equal_approx(player.camera.fov, player.base_camera_fov + player.boosted_dash_slide_fov_boost), "Combined ramp dash slide uses a fixed boost")
+
     print("Wall run integration failures: ", failures)
     quit(0 if failures == 0 else 1)
