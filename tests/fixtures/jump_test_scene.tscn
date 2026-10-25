@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://b2vcaehwak7c0"]
+
+[ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_peaea"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h8aii"]
+size = Vector3(20, 1, 20)
+
+[node name="JumpTestArena" type="Node3D" unique_id=1961195222]
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1999153425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=97876017]
+shape = SubResource("BoxShape3D_h8aii")
+
+[node name="Player" parent="." unique_id=1448015928 instance=ExtResource("1_peaea")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
