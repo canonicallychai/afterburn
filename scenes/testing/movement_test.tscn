@@ -1,4 +1,4 @@
-[gd_scene load_steps=158 format=3]
+[gd_scene load_steps=168 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
 
@@ -586,6 +586,41 @@ size = Vector3(7, 35, 10)
 
 [sub_resource type="BoxShape3D" id="Shape_WallTestLaunch"]
 size = Vector3(7, 35, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_TransferWallLeft"]
+material = SubResource("Mat_wall")
+size = Vector3(1, 32, 64)
+
+[sub_resource type="BoxShape3D" id="Shape_TransferWallLeft"]
+size = Vector3(1, 32, 64)
+
+[sub_resource type="BoxMesh" id="Mesh_TransferWallRight"]
+material = SubResource("Mat_wall")
+size = Vector3(1, 32, 64)
+
+[sub_resource type="BoxShape3D" id="Shape_TransferWallRight"]
+size = Vector3(1, 32, 64)
+
+[sub_resource type="BoxMesh" id="Mesh_TransferLaunch"]
+material = SubResource("Mat_dash")
+size = Vector3(4, 3, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_TransferLaunch"]
+size = Vector3(4, 3, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_TransferFinish"]
+material = SubResource("Mat_dash")
+size = Vector3(4, 3, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_TransferFinish"]
+size = Vector3(4, 3, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_TransferAccessStep"]
+material = SubResource("Mat_dash")
+size = Vector3(4, 1.5, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_TransferAccessStep"]
+size = Vector3(4, 1.5, 4)
 
 [node name="MovementTest" type="Node3D"]
 
@@ -1362,7 +1397,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "SHIFT then CTRL while grounded\nSlide: 19.8 m/s\nDash-slide: 27.72 m/s (+40%)\nRecharge pauses while sliding\nA/D steer up to 15 degrees\nSPACE during ground dash or 0.2 s after: 50 m/s jump\nBoosted jump costs 1 extra dash bar\nRelease CTRL to stand"
+text = "SHIFT then CTRL while grounded\nSlide: 19.8 m/s\nDash-slide: 27.72 m/s (+40%)\nRecharge pauses while sliding\nA/D steer up to 15 degrees\nSPACE during ground dash or 0.2 s after: 25 m/s jump\nBoosted jump costs 1 extra dash bar\nRelease CTRL to stand"
 
 [node name="SlideEnd" type="Label3D" parent="Signs"]
 position = Vector3(60, 3, -14)
@@ -1512,7 +1547,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "ANGLED CONTACT + WALL JUMP\nGlide along wall: no timeout\nAirborne wall contact + SPACE: wall jump\nMax 3 wall jumps before landing\nHold toward wall to slow falling"
+text = "ANGLED CONTACT + WALL JUMP\nGlide along wall: no timeout\nAirborne wall contact: press SPACE to wall jump\nForward wall run / once per landing / no slides\nMax 3 wall jumps before landing\nHold toward wall to slow falling"
 
 [node name="PoundHeader" type="Label3D" parent="Signs"]
 position = Vector3(60, 4, -30)
@@ -1730,7 +1765,7 @@ billboard = 1
 font_size = 48
 pixel_size = 0.012
 outline_size = 8
-text = "WALL FRICTION / EAST EDGE\n170 m long / 40 m tall\nClimb 5 m steps to the 35 m ledge\nHold toward wall to brake your fall\nSPACE: wall jump / max 3 before landing"
+text = "WALL FRICTION / EAST EDGE\n170 m long / 40 m tall\nClimb 5 m steps to the 35 m ledge\nHold toward wall to brake your fall\nPress SPACE: wall jump / max 3 before landing\nForward wall run / 1.5 s / no slides\n1 run before landing / wall-jump to opposite wall to transfer"
 
 [node name="WallFrictionLaunchSign" type="Label3D" parent="Signs"]
 position = Vector3(82, 38, 0)
@@ -1739,3 +1774,88 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 text = "35 m DROP / WALL FRICTION\nJump north along wall, hold D toward it\nRelease input to compare normal falling"
+
+[node name="TransferWallLeft" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-87, 16, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TransferWallLeft"]
+mesh = SubResource("Mesh_TransferWallLeft")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TransferWallLeft"]
+shape = SubResource("Shape_TransferWallLeft")
+
+[node name="TransferWallRight" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-82, 16, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TransferWallRight"]
+mesh = SubResource("Mesh_TransferWallRight")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TransferWallRight"]
+shape = SubResource("Shape_TransferWallRight")
+
+[node name="TransferLaunch" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-84.5, 1.5, 47)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TransferLaunch"]
+mesh = SubResource("Mesh_TransferLaunch")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TransferLaunch"]
+shape = SubResource("Shape_TransferLaunch")
+
+[node name="TransferFinish" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-84.5, 1.5, -27)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TransferFinish"]
+mesh = SubResource("Mesh_TransferFinish")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TransferFinish"]
+shape = SubResource("Shape_TransferFinish")
+
+[node name="TransferAccessStep" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-84.5, 0.75, 54)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/TransferAccessStep"]
+mesh = SubResource("Mesh_TransferAccessStep")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/TransferAccessStep"]
+shape = SubResource("Shape_TransferAccessStep")
+
+[node name="TransferMarker0" type="Label3D" parent="Signs"]
+position = Vector3(-88, 5, 31)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+text = "TRANSFER 1\nJump across / keep facing north"
+
+[node name="TransferMarker1" type="Label3D" parent="Signs"]
+position = Vector3(-88, 5, 13)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+text = "TRANSFER 2\nJump across / keep facing north"
+
+[node name="TransferMarker2" type="Label3D" parent="Signs"]
+position = Vector3(-88, 5, -5)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+text = "TRANSFER 3\nJump across / keep facing north"
+
+[node name="TransferCourseStart" type="Label3D" parent="Signs"]
+position = Vector3(-84.5, 6, 58)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+text = "07 / OPPOSITE-WALL TRANSFERS\n4 m corridor / 64 m wall run course\nClimb launch deck and face north (-Z)\nJump beside a wall to start running\nSPACE: jump across to opposite wall\nMax 3 wall jumps / land to reset"
+
+[node name="TransferCourseFinish" type="Label3D" parent="Signs"]
+position = Vector3(-84.5, 6, -29)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+text = "TRANSFER COURSE / FINISH\nLand to reset wall runs + wall jumps\nMissed? Recovery floor below / retry south"
