@@ -311,6 +311,28 @@ func run() -> void:
     await frames(30)
     check(player.is_on_floor() and player.ground_pound_shake_remaining <= 0.0, "Ordinary landing does not trigger ground-pound shake")
 
+    Input.action_press("slide")
+    await frames(2)
+    check(player.is_sliding, "Fresh Ctrl press starts a grounded slide")
+    player.dash_charges = 3
+    Input.action_press("dash")
+    await frames(1)
+    check(not player.is_sliding, "Dashing ends the current slide")
+    Input.action_release("dash")
+    await frames(20)
+    check(not player.is_sliding, "Holding Ctrl does not resume sliding after dash")
+    Input.action_release("slide")
+    await frames(1)
+    Input.action_press("slide")
+    await frames(1)
+    player.ground_dash_jump_remaining = 0.0
+    Input.action_press("jump")
+    await frames(2)
+    Input.action_release("jump")
+    await frames(110)
+    check(player.is_on_floor() and not player.is_sliding, "Holding Ctrl after a slide jump does not resume sliding on landing")
+    Input.action_release("slide")
+
     player.set_physics_process(false)
     player.set_process(false)
     player.is_ground_pounding = false

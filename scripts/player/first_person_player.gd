@@ -200,9 +200,8 @@ func _physics_process(delta: float) -> void:
 		airborne_fov_boost = 0.0
 		dash_remaining = dash_duration
 		dash_charges -= 1
-		# Keep an existing slide posture while dash motion takes priority.
-		if is_sliding:
-			slide_direction = dash_direction
+		# Dashing ends the slide; holding Ctrl cannot resume it afterward.
+		is_sliding = false
 		slide_steer_angle = 0.0
 		is_dash_sliding = false
 		slide_wall_elapsed = 0.0
@@ -239,7 +238,7 @@ func _physics_process(delta: float) -> void:
 	var slide_requested := _has_movement_control() and Input.is_action_pressed("slide") and not slide_requires_release
 	if not slide_requested:
 		is_sliding = false
-	elif grounded and not is_sliding and dash_remaining <= 0.0:
+	elif grounded and not is_sliding and dash_remaining <= 0.0 and Input.is_action_just_pressed("slide"):
 		is_sliding = true
 		slide_direction = horizontal_velocity.normalized() if horizontal_velocity.length() > 0.1 else -global_transform.basis.z.normalized()
 		slide_steer_angle = 0.0

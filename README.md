@@ -124,4 +124,4 @@ Run the wall-running integration checks with Godot:
 godot --headless --path . --script res://tests/wall_run_test.gd
 ```
 
-The suite runs 58 assertions for wall-run activation and limits, slide exclusion, wall jumps and opposite-wall transfers, vertical-momentum cancellation, landing resets, air steering/braking, and the transfer course. See [the movement reference](docs/MOVEMENT.md#testing) for details.
+The suite runs 62 assertions for wall-run activation and limits, slide exclusion, wall jumps and opposite-wall transfers, vertical-momentum cancellation, landing resets, air steering/braking, and the transfer course. See [the movement reference](docs/MOVEMENT.md#testing) for details.
