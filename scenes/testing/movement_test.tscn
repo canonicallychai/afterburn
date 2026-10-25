@@ -1,4 +1,4 @@
-[gd_scene load_steps=140 format=3]
+[gd_scene load_steps=158 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
 
@@ -273,10 +273,10 @@ size = Vector3(12, 11, 9)
 
 [sub_resource type="BoxMesh" id="Mesh_JumpDeck3"]
 material = SubResource("Mat_jump")
-size = Vector3(12, 21, 9)
+size = Vector3(12, 16, 9)
 
 [sub_resource type="BoxShape3D" id="Shape_JumpDeck3"]
-size = Vector3(12, 21, 9)
+size = Vector3(12, 16, 9)
 
 [sub_resource type="BoxMesh" id="Mesh_DashDeck0"]
 material = SubResource("Mat_dash")
@@ -523,6 +523,69 @@ size = Vector3(14, 0.16, 14)
 [sub_resource type="BoxMesh" id="Mesh_PoundTargetCore"]
 material = SubResource("Mat_white")
 size = Vector3(5, 0.02, 5)
+
+[sub_resource type="BoxMesh" id="Mesh_WallFrictionTestWall"]
+material = SubResource("Mat_wall")
+size = Vector3(1, 40, 170)
+
+[sub_resource type="BoxShape3D" id="Shape_WallFrictionTestWall"]
+size = Vector3(1, 40, 170)
+
+[sub_resource type="BoxMesh" id="Mesh_WallTestStep0"]
+material = SubResource("Mat_wall")
+size = Vector3(10, 5, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_WallTestStep0"]
+size = Vector3(10, 5, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_WallTestStep1"]
+material = SubResource("Mat_wall")
+size = Vector3(10, 10, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_WallTestStep1"]
+size = Vector3(10, 10, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_WallTestStep2"]
+material = SubResource("Mat_wall")
+size = Vector3(10, 15, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_WallTestStep2"]
+size = Vector3(10, 15, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_WallTestStep3"]
+material = SubResource("Mat_wall")
+size = Vector3(10, 20, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_WallTestStep3"]
+size = Vector3(10, 20, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_WallTestStep4"]
+material = SubResource("Mat_wall")
+size = Vector3(10, 25, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_WallTestStep4"]
+size = Vector3(10, 25, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_WallTestStep5"]
+material = SubResource("Mat_wall")
+size = Vector3(10, 30, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_WallTestStep5"]
+size = Vector3(10, 30, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_WallTestStep6"]
+material = SubResource("Mat_wall")
+size = Vector3(10, 35, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_WallTestStep6"]
+size = Vector3(10, 35, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_WallTestLaunch"]
+material = SubResource("Mat_wall")
+size = Vector3(7, 35, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_WallTestLaunch"]
+size = Vector3(7, 35, 10)
 
 [node name="MovementTest" type="Node3D"]
 
@@ -887,7 +950,7 @@ font_size = 64
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "AFTERBURN / MOVEMENT LAB\nWASD move | SPACE jump / double jump\nSHIFT dash | CTRL slide / airborne ground pound"
+text = "AFTERBURN / MOVEMENT LAB\nWASD move | SPACE jump / wall jump\nSHIFT dash | CTRL slide / airborne ground pound"
 
 [node name="Directory" type="Label3D" parent="Signs"]
 position = Vector3(0, 3, 69)
@@ -965,7 +1028,7 @@ modulate = Color(0.9, 0.96, 1, 1)
 text = "TOP 11 m\n+5 m: single jump"
 
 [node name="JumpDeck3" type="StaticBody3D" parent="Geometry"]
-position = Vector3(-60, 10.5, 3)
+position = Vector3(-60, 8, 3)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/JumpDeck3"]
@@ -975,13 +1038,13 @@ mesh = SubResource("Mesh_JumpDeck3")
 shape = SubResource("Shape_JumpDeck3")
 
 [node name="JumpHeight3" type="Label3D" parent="Signs"]
-position = Vector3(-60, 23, 3)
+position = Vector3(-60, 18, 3)
 billboard = 1
 font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "TOP 21 m\n+10 m: double jump"
+text = "TOP 16 m\n+5 m: single jump"
 
 [node name="JumpInstructions" type="Label3D" parent="Signs"]
 position = Vector3(-76, 3, 41)
@@ -990,7 +1053,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "Single jump: ~6.3 m rise\nDouble jump: press SPACE again\nWASD changes air direction instantly\nRelease input to stop horizontally"
+text = "Single jump: ~7.9 m rise\nLand before jumping again\nWASD gradually steers air velocity\nRelease input to retain momentum"
 
 [node name="DashHeader" type="Label3D" parent="Signs"]
 position = Vector3(0, 4, 62)
@@ -999,7 +1062,7 @@ font_size = 64
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "02 / AIR DASH + TIMED JUMP"
+text = "02 / AIR DASH TRANSFERS"
 
 [node name="DashDeck0" type="StaticBody3D" parent="Geometry"]
 position = Vector3(0, 2, 49)
@@ -1084,7 +1147,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "Dash holds altitude for 0.15 s\nSPACE within 0.2 s after dash:\nextra jump costs another bar\nMax 2 dash jumps before landing\nNormal double jump stays separate"
+text = "Jump then dash across the gaps\nDash holds altitude for 0.15 s\nLand before jumping again\nAirborne jumps require a wall"
 
 [node name="DashRecharge" type="Label3D" parent="Signs"]
 position = Vector3(17, 3, 52)
@@ -1299,7 +1362,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "SHIFT then CTRL while grounded\nSlide: 18 m/s\nDash-slide: 25.2 m/s (+40%)\nRecharge pauses while sliding\nRelease CTRL to stand"
+text = "SHIFT then CTRL while grounded\nSlide: 19.8 m/s\nDash-slide: 27.72 m/s (+40%)\nRecharge pauses while sliding\nA/D steer up to 15 degrees\nSPACE during ground dash or 0.2 s after: 50 m/s jump\nBoosted jump costs 1 extra dash bar\nRelease CTRL to stand"
 
 [node name="SlideEnd" type="Label3D" parent="Signs"]
 position = Vector3(60, 3, -14)
@@ -1386,7 +1449,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "DOWN 19.8 | UP 14 | ACROSS 18 m/s\nDash-slide multiplies each by 1.4\nRamp boost fades over 0.8 s"
+text = "DOWN 21.78 | UP 15.4 | ACROSS 19.8 m/s\nDash-slide multiplies each by 1.4\nRamp / ledge boost persists until slide ends or stops"
 
 [node name="SlopeApproach" type="Label3D" parent="Signs"]
 position = Vector3(-79, 3, -37)
@@ -1449,7 +1512,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "ANGLED CONTACT\nApproach diagonally\nGlide along wall: no timeout"
+text = "ANGLED CONTACT + WALL JUMP\nGlide along wall: no timeout\nAirborne wall contact + SPACE: wall jump\nMax 3 wall jumps before landing\nHold toward wall to slow falling"
 
 [node name="PoundHeader" type="Label3D" parent="Signs"]
 position = Vector3(60, 4, -30)
@@ -1579,3 +1642,100 @@ pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
 text = "MISSED? WALK BACK AND RETRY\nSouth edge is open for fall / respawn testing"
+
+[node name="WallFrictionTestWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(89, 20, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallFrictionTestWall"]
+mesh = SubResource("Mesh_WallFrictionTestWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallFrictionTestWall"]
+shape = SubResource("Shape_WallFrictionTestWall")
+
+[node name="WallTestStep0" type="StaticBody3D" parent="Geometry"]
+position = Vector3(82, 2.5, 74)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallTestStep0"]
+mesh = SubResource("Mesh_WallTestStep0")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestStep0"]
+shape = SubResource("Shape_WallTestStep0")
+
+[node name="WallTestStep1" type="StaticBody3D" parent="Geometry"]
+position = Vector3(82, 5.0, 64)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallTestStep1"]
+mesh = SubResource("Mesh_WallTestStep1")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestStep1"]
+shape = SubResource("Shape_WallTestStep1")
+
+[node name="WallTestStep2" type="StaticBody3D" parent="Geometry"]
+position = Vector3(82, 7.5, 54)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallTestStep2"]
+mesh = SubResource("Mesh_WallTestStep2")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestStep2"]
+shape = SubResource("Shape_WallTestStep2")
+
+[node name="WallTestStep3" type="StaticBody3D" parent="Geometry"]
+position = Vector3(82, 10.0, 44)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallTestStep3"]
+mesh = SubResource("Mesh_WallTestStep3")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestStep3"]
+shape = SubResource("Shape_WallTestStep3")
+
+[node name="WallTestStep4" type="StaticBody3D" parent="Geometry"]
+position = Vector3(82, 12.5, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallTestStep4"]
+mesh = SubResource("Mesh_WallTestStep4")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestStep4"]
+shape = SubResource("Shape_WallTestStep4")
+
+[node name="WallTestStep5" type="StaticBody3D" parent="Geometry"]
+position = Vector3(82, 15.0, 24)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallTestStep5"]
+mesh = SubResource("Mesh_WallTestStep5")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestStep5"]
+shape = SubResource("Shape_WallTestStep5")
+
+[node name="WallTestStep6" type="StaticBody3D" parent="Geometry"]
+position = Vector3(82, 17.5, 14)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallTestStep6"]
+mesh = SubResource("Mesh_WallTestStep6")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestStep6"]
+shape = SubResource("Shape_WallTestStep6")
+
+[node name="WallTestLaunch" type="StaticBody3D" parent="Geometry"]
+position = Vector3(85, 17.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallTestLaunch"]
+mesh = SubResource("Mesh_WallTestLaunch")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestLaunch"]
+shape = SubResource("Shape_WallTestLaunch")
+
+[node name="WallFrictionTestSign" type="Label3D" parent="Signs"]
+position = Vector3(80, 4, 85)
+billboard = 1
+font_size = 48
+pixel_size = 0.012
+outline_size = 8
+text = "WALL FRICTION / EAST EDGE\n170 m long / 40 m tall\nClimb 5 m steps to the 35 m ledge\nHold toward wall to brake your fall\nSPACE: wall jump / max 3 before landing"
+
+[node name="WallFrictionLaunchSign" type="Label3D" parent="Signs"]
+position = Vector3(82, 38, 0)
+billboard = 1
+font_size = 40
+pixel_size = 0.012
+outline_size = 8
+text = "35 m DROP / WALL FRICTION\nJump north along wall, hold D toward it\nRelease input to compare normal falling"
