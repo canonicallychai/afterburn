@@ -35,6 +35,14 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_reticle")
 
+[node name="WallProbeLeft" type="RayCast3D" parent="."]
+position = Vector3(0, 1, 0)
+target_position = Vector3(-0.9, 0, 0)
+
+[node name="WallProbeRight" type="RayCast3D" parent="."]
+position = Vector3(0, 1, 0)
+target_position = Vector3(0.9, 0, 0)
+
 [node name="HealthBar" type="Control" parent="HUD"]
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,7 +51,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_health_bar")
-
 
 [node name="DeathScreen" type="Control" parent="HUD"]
 visible = false

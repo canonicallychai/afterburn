@@ -4,7 +4,7 @@ Afterburn is a fast-paced 3D first-person shooter built with Godot, inspired by 
 
 ## Planned gameplay
 
-The features below describe the project proposal. Basic first-person movement and jumping are implemented; the remaining features are planned.
+The features below describe the project proposal. The movement prototype is implemented as described below; combat, campaign, and multiplayer features remain planned.
 
 ### Movement
 
@@ -45,7 +45,20 @@ The planned scope limits enemy AI to a manageable set of behaviors and multiplay
 
 ## Project status
 
-The project includes a 3D movement test scene, configured as the main scene. It contains a 120 × 160 meter recovery floor, the original ramp and practice wall, and five labeled movement courses: a bunny-hop lane with 3–7 meter gaps, an elevated parkour ascent with narrow beams and transfer jumps, a 6-meter-high slide slope, a slide-gate runway, and dash-transfer islands. Colored surfaces distinguish the routes, and missed jumps land on the recovery floor for quick retries. The south edge remains open for fall/respawn testing. All geometry has collision. A basic first-person player supports mouse look, WASD movement, and jumping, with automatic respawning after falling off the platform. Advanced movement and combat have not been added yet.
+The movement lab has a 180 x 200 meter recovery floor with a 10-meter grid and six color-coded stations built around the current controller:
+
+- **Jump height and air control:** 5-meter rises for single jumps, with a final 5-meter rise for another ground jump.
+- **Air dash transfers:** elevated decks with 10-12 meter gaps for jumping and dashing between landings.
+- **Dash to slide:** a flat runway with 1.15-meter clearance gates and 5-meter distance ticks. Compare 19.8 m/s slides with 27.72 m/s dash slides and paused recharge.
+- **Slope comparison:** an 8-meter summit, access steps, and a broad ramp for uphill, downhill, and cross-slope slides.
+- **Wall contact:** a head-on stopper for the 0.3-second slide cancellation and a separate long wall for angled glancing slides.
+- **Ground pound and cancels:** a climb to a 19-meter drop deck and a marked landing target for air-dash-to-pound and pound-to-dash practice.
+
+An additional east-edge wall is 170 meters long and 40 meters tall. Seven 5-meter access steps lead to a 35-meter-high launch ledge for wall-friction falls and wall-jump practice.
+
+A west-edge transfer course has two 32-meter-tall walls along a 64-meter route, a 4-meter clear corridor, accessible launch and finish decks, and three transfer markers. Start at the south launch deck, face north, jump beside a wall, then press Space during each run to cross to the opposite wall. Missing a transfer drops you onto the recovery floor; landing resets the counters.
+
+The center avenues stay open for returning to each station. Missed jumps land on the recovery floor; the south edge remains open to test falling and respawning. Course geometry has matching collision, and signs describe the current controls.
 
 ## Requirements
 
@@ -74,18 +87,9 @@ If you already cloned the repository, import the existing folder instead of clon
 
 ### Movement prototype
 
-The first-person controller is an ULTRAKILL-inspired starting point with tunable values, rather than a reproduction of its exact physics. It currently includes:
+The current controller supports momentum-based air steering, directional dashes and grounded dash jumps, steerable slides with persistent ramp/ledge boosts, automatic forward wall runs, opposite-wall transfers, wall jumps, wall friction, and ground pound.
 
-- A 12 m/s ground speed with fast acceleration and braking.
-- Bunny hopping: press **Space** for each hop, timing presses with the 0.12-second jump buffer before landing. Holding Space does not repeat jumps. Immediate landing jumps preserve horizontal momentum before ground braking. Strafe with **A/D** while turning the mouse in the same direction to build speed in the air up to 26 m/s. Faster dash momentum is preserved without further speed gain; landing without jumping returns to normal ground movement. Airborne movement with no input preserves momentum.
-- Stronger gravity and a jump reaching roughly 2 meters on flat ground.
-- A 0.1-second grace period for jumping after leaving an edge and a 0.12-second jump input buffer before landing.
-- Consistent movement speed on ramps and normalized diagonal input.
-- Hold **Ctrl** to slide at 18 m/s, independent of entry speed. Sliding downhill on a ramp holds a fixed 22 m/s; uphill ramp slides slow to 16 m/s, and sideways ramp slides stay at 18 m/s. After leaving the ramp, speed eases back to 18 m/s over 0.8 seconds with a smooth curve while you keep sliding, including in the air. Ending the slide clears the boost. Direction comes from your movement, with no WASD or camera steering. Collision response naturally blocks or redirects motion; if a wall stops you, you remain stationary in the slide pose while Ctrl is held. Starting or resuming a slide requires movement; holding Ctrl at rest does not launch you. There is no separate crouch movement. Release Ctrl to return to normal movement when there is standing clearance. Jumping exits the slide in the air; holding Ctrl resumes sliding on landing using your landing velocity direction.
-
-Tap **Shift** to dash on the ground or in the air. Dashing interrupts an active slide. After any interruption, holding Ctrl automatically resumes sliding whenever the player is grounded, moving, and no longer dashing. WASD selects the dash direction; with no movement input it dashes forward horizontally. Each dash travels at 32 m/s for 0.18 seconds and consumes one of three stored charges. While below capacity, one charge returns every two seconds; spending additional charges does not reset recharge progress. Refilling an empty pool takes six seconds. A small white center dot is surrounded by three cyan radial dash-charge bars with a clear gap around the dot. Empty slots dim, and the next recharging slot fills progressively. Respawning restores all three charges.
-
-Select the Player instance in the test scene to tune its exported movement settings in the Inspector. Wall movement and ground pound remain planned.
+See [the movement reference](docs/MOVEMENT.md) for controls, all speed/timing values, interruption rules, transfer limits, momentum behavior, and testing instructions. The controller's exported settings remain tunable in the Player Inspector.
 
 ### Working on the project
 
@@ -106,6 +110,18 @@ README.md       Setup and development guide
 scenes/testing/ Movement test scene with collision and lighting
 scenes/player/  Reusable first-person player scene
 scripts/player/ First-person movement and mouse look
+docs/           Movement mechanics reference
+tests/          Headless movement regression checks
 ```
 
 Godot generates a local `.godot/` directory for imported assets and editor data. Keep it out of version control; commit source assets, scenes, scripts, and their associated Godot metadata.
+
+### Movement regression checks
+
+Run the wall-running integration checks with Godot:
+
+```sh
+godot --headless --path . --script res://tests/wall_run_test.gd
+```
+
+The suite runs 62 assertions for wall-run activation and limits, slide exclusion, wall jumps and opposite-wall transfers, vertical-momentum cancellation, landing resets, air steering/braking, and the transfer course. See [the movement reference](docs/MOVEMENT.md#testing) for details.
