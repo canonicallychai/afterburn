@@ -1,0 +1,68 @@
+extends SceneTree
+
+var failures := 0
+func _initialize() -> void:
+    run.call_deferred()
+func check(value: bool, description: String) -> void:
+    if value:
+        print("PASS: ", description)
+    else:
+        push_error(description)
+        failures += 1
+func run() -> void:
+    var player = load("res://scenes/player/first_person_player.tscn").instantiate()
+    root.add_child(player)
+    player.set_process(false)
+    player.set_physics_process(false)
+    var gun = player.get_node("Camera3D/WeaponHolder")
+    gun.set_process(false)
+    gun.set_physics_process(false)
+    var dummy = load("res://scenes/combat/training_dummy.tscn").instantiate()
+    dummy.position = Vector3(1.4, 1.6, -12)
+    root.add_child(dummy)
+    dummy.set_process(false)
+    await physics_frame
+    await process_frame
+    check(not gun.is_aiming(), "No rings while gun is idle")
+    gun.start_sequence()
+    var overlay = gun.get_node("TargetOverlay").get_child(0)
+    overlay.set_process(false)
+    overlay._process(0.0)
+    var entry: Dictionary = overlay.targets[0]
+    check(is_equal_approx(overlay.lock_radius(entry), entry["radius"]), "Lock ring starts at main ring size")
+    overlay._process(0.06)
+    check(overlay.lock_radius(entry) < entry["radius"] and overlay.lock_radius(entry) > entry["target_radius"], "Lock ring eases toward enemy size")
+    overlay._process(0.06)
+    check(is_equal_approx(overlay.lock_radius(entry), entry["target_radius"]), "Lock ring reaches enemy size in 0.12 seconds")
+    gun._process(0.999)
+    check(gun.is_aiming() and gun.get_aim_targets().size() == 1, "Target rings available throughout first second")
+    check(is_equal_approx(gun.aim_assist_radius, 3.2), "Main ring is enlarged to a 3.2-meter radius")
+    dummy.position.x = 3.8
+    var nearby = gun.get_aim_targets()
+    var crosshair: Vector2 = player.camera.get_viewport().get_visible_rect().size * 0.5
+    check(nearby.size() == 1 and crosshair.distance_to(nearby[0]["screen"]) > nearby[0]["radius"], "Invisible detection ring reveals main ring before crosshair enters it")
+    dummy.position.x = 5.0
+    check(gun.get_aim_targets().is_empty(), "Main ring disappears outside invisible detection ring")
+    dummy.position.x = 1.4
+    check(overlay.lock_color().g < 0.09, "Lock ring fades to red as aiming ends")
+    gun._process(0.0011)
+    overlay._process(0.0)
+    check(overlay.lock_times.is_empty(), "Lock ring clears when aiming ends")
+    check(not gun.is_aiming(), "Rings end at firing instant")
+    var expected: Vector3 = (dummy.get_aim_point() - gun.pending_shots[0]["origin"]).normalized()
+    check(gun.pending_shots[0]["direction"].is_equal_approx(expected), "Aim inside ring redirects shot toward off-center target")
+    player.camera.rotation.y = 0.6
+    gun._physics_process(0.016)
+    check(is_equal_approx(dummy.health, 100.0), "Assisted shot uses firing-frame snapshot despite later camera motion")
+    gun._process(0.5)
+    gun.start_sequence()
+    gun._process(1.0)
+    check(gun.pending_shots[0]["direction"].is_equal_approx(player.camera.project_ray_normal(player.camera.get_viewport().get_visible_rect().size * 0.5)), "Aim outside ring retains crosshair direction")
+    gun.pending_shots.clear()
+    dummy.health = 0.0
+    check(gun.get_aim_targets().is_empty(), "Destroyed enemies are excluded")
+    dummy.health = 150.0
+    dummy.position.z = 12
+    check(gun.get_aim_targets().is_empty(), "Enemies behind camera are excluded")
+    print("Aim assist failures: ", failures)
+    quit(0 if failures == 0 else 1)

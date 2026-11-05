@@ -1,0 +1,150 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/training_navigation.tscn" id="2_nav"]
+
+[ext_resource type="PackedScene" path="res://scenes/combat/training_dummy.tscn" id="3_dummy"]
+
+[ext_resource type="PackedScene" path="res://scenes/combat/parry_dummy.tscn" id="4_parry"]
+[ext_resource type="Script" path="res://scripts/combat/player_combat.gd" id="5_combat"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.08, 0.15, 0.25, 1)
+sky_horizon_color = Color(0.6, 0.73, 0.84, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.7, 0.8, 0.95, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.18, 0.22, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.28, 0.36, 0.43, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_Floor"]
+material = SubResource("FloorMaterial")
+size = Vector3(100, 1, 100)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor"]
+size = Vector3(100, 1, 100)
+
+[sub_resource type="BoxMesh" id="Mesh_NorthWall"]
+material = SubResource("WallMaterial")
+size = Vector3(102, 40, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_NorthWall"]
+size = Vector3(102, 40, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_SouthWall"]
+material = SubResource("WallMaterial")
+size = Vector3(102, 40, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_SouthWall"]
+size = Vector3(102, 40, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_WestWall"]
+material = SubResource("WallMaterial")
+size = Vector3(2, 40, 102)
+
+[sub_resource type="BoxShape3D" id="Shape_WestWall"]
+size = Vector3(2, 40, 102)
+
+[sub_resource type="BoxMesh" id="Mesh_EastWall"]
+material = SubResource("WallMaterial")
+size = Vector3(2, 40, 102)
+
+[sub_resource type="BoxShape3D" id="Shape_EastWall"]
+size = Vector3(2, 40, 102)
+
+[node name="CombatTraining" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -25, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Floor"]
+mesh = SubResource("Mesh_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Floor"]
+shape = SubResource("Shape_Floor")
+
+[node name="NorthWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 20, -50)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/NorthWall"]
+mesh = SubResource("Mesh_NorthWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/NorthWall"]
+shape = SubResource("Shape_NorthWall")
+
+[node name="SouthWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, 20, 50)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SouthWall"]
+mesh = SubResource("Mesh_SouthWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/SouthWall"]
+shape = SubResource("Shape_SouthWall")
+
+[node name="WestWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-50, 20, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WestWall"]
+mesh = SubResource("Mesh_WestWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/WestWall"]
+shape = SubResource("Shape_WestWall")
+
+[node name="EastWall" type="StaticBody3D" parent="Geometry"]
+position = Vector3(50, 20, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/EastWall"]
+mesh = SubResource("Mesh_EastWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/EastWall"]
+shape = SubResource("Shape_EastWall")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 30)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 0.05, 30)
+
+[node name="TrainingNavigation" parent="." instance=ExtResource("2_nav")]
+
+[node name="ArenaHUD" type="CanvasLayer" parent="."]
+
+[node name="Instructions" type="Label" parent="ArenaHUD"]
+offset_left = 24.0
+offset_top = 20.0
+theme_override_font_sizes/font_size = 18
+text = "COMBAT / FREEPLAY
+F: parry (first 0.4 s) / Blue dummy: slash to toggle fire\nQ: aim then fire at 1 s    Esc: training menu\nBox dummy: 150 HP / 50 damage / respawns after 2 s"
+
+[node name="TrainingDummy" parent="." instance=ExtResource("3_dummy")]
+position = Vector3(0, 1.25, 10)
+
+[node name="CombatReceiver" type="Node" parent="Player"]
+script = ExtResource("5_combat")
+
+[node name="ParryDummy" parent="." instance=ExtResource("4_parry")]
+position = Vector3(8, 1.25, 16)

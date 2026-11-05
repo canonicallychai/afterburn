@@ -1,8 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/first_person_player.gd" id="1_player"]
 
 [ext_resource type="Script" path="res://scripts/ui/dash_reticle.gd" id="2_reticle"]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/revolver_viewmodel.tscn" id="3_weapon"]
+
+[ext_resource type="Script" path="res://scripts/weapons/revolver_sequence.gd" id="4_weapon_sequence"]
+
+[ext_resource type="Script" path="res://scripts/ui/dash_charge_bars.gd" id="5_dash_bars"]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/blade_viewmodel.tscn" id="6_blade"]
+
+[ext_resource type="Script" path="res://scripts/weapons/blade_swing.gd" id="7_blade_swing"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
 radius = 0.35
@@ -18,9 +28,24 @@ position = Vector3(0, 0.9, 0)
 shape = SubResource("PlayerShape")
 
 [node name="Camera3D" type="Camera3D" parent="."]
+physics_interpolation_mode = 2
 position = Vector3(0, 1.65, 0)
 current = true
 fov = 90.0
+
+[node name="BladeHolder" type="Node3D" parent="Camera3D"]
+position = Vector3(0.43, -0.34, -0.55)
+rotation = Vector3(-0.139626, -0.174533, -0.087266)
+script = ExtResource("7_blade_swing")
+
+[node name="Blade" parent="Camera3D/BladeHolder" instance=ExtResource("6_blade")]
+
+[node name="WeaponHolder" type="Node3D" parent="Camera3D"]
+visible = false
+position = Vector3(-0.55, -0.95, -0.18)
+script = ExtResource("4_weapon_sequence")
+
+[node name="Revolver" parent="Camera3D/WeaponHolder" instance=ExtResource("3_weapon")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -32,6 +57,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_reticle")
+
+[node name="DashBars" type="Control" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -68.0
+offset_right = 240.0
+offset_bottom = -24.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("5_dash_bars")
 
 [node name="WallProbeLeft" type="RayCast3D" parent="."]
 position = Vector3(0, 1, 0)

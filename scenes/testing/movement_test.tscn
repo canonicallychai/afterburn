@@ -1,6 +1,8 @@
-[gd_scene load_steps=168 format=3]
+[gd_scene load_steps=169 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/training_navigation.tscn" id="2_navigation"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.08, 0.15, 0.25, 1)
@@ -1088,7 +1090,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "Single jump: ~7.9 m rise\nLand before jumping again\nWASD gradually steers air velocity\nRelease input to retain momentum"
+text = "Single jump: ~1 m rise\nLand before jumping again\nWASD gradually steers air velocity\nRelease input to retain momentum"
 
 [node name="DashHeader" type="Label3D" parent="Signs"]
 position = Vector3(0, 4, 62)
@@ -1191,7 +1193,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "3 bars | 1.5 s recharge per bar\nSmall air push after dash\nLand to reset jump limits"
+text = "3 bars | 1 s recharge per bar\nSmall air push after dash\nLand to reset jump limits"
 
 [node name="SlideHeader" type="Label3D" parent="Signs"]
 position = Vector3(60, 4, 62)
@@ -1397,7 +1399,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "SHIFT then CTRL while grounded\nSlide: 19.8 m/s\nDash-slide: 27.72 m/s (+40%)\nRecharge pauses while sliding\nA/D steer up to 15 degrees\nSPACE during ground dash or 0.2 s after: 25 m/s jump\nBoosted jump costs 1 extra dash bar\nRelease CTRL to stand"
+text = "SHIFT then CTRL while grounded\nMoving + CTRL: momentum slide\nAt rest + CTRL: crouch / entry needs 6 m/s\nStamina recharges while sliding\nA/D steer / hold W to follow view\nSharp turns shed speed / friction stops in 8 s\nHold CTRL + jump to preserve slide momentum\nSPACE during ground dash or 0.2 s after: 25 m/s jump\nBoosted jump costs 1 extra dash bar\nRelease CTRL to stand"
 
 [node name="SlideEnd" type="Label3D" parent="Signs"]
 position = Vector3(60, 3, -14)
@@ -1484,7 +1486,7 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 modulate = Color(0.9, 0.96, 1, 1)
-text = "DOWN 21.78 | UP 15.4 | ACROSS 19.8 m/s\nDash-slide multiplies each by 1.4\nRamp / ledge boost persists until slide ends or stops"
+text = "Downhill / ledge: one +10% boost\nUphill and sharp turns slow your momentum\nGround friction pauses during slide hops"
 
 [node name="SlopeApproach" type="Label3D" parent="Signs"]
 position = Vector3(-79, 3, -37)
@@ -1859,3 +1861,5 @@ font_size = 40
 pixel_size = 0.012
 outline_size = 8
 text = "TRANSFER COURSE / FINISH\nLand to reset wall runs + wall jumps\nMissed? Recovery floor below / retry south"
+
+[node name="TrainingNavigation" parent="." instance=ExtResource("2_navigation")]
