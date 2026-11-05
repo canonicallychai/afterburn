@@ -39,18 +39,21 @@ func reset_player() -> void:
     player.is_ground_pounding = false
     player.is_sliding = false
     player.global_position = Vector3(-10, 15, 0)
+    player._reset_camera_follow()
     player.velocity = Vector3(0, 0, -15)
     await frames(2)
 
 func start_ground_jump() -> void:
     await reset_player()
     player.global_position = Vector3(1.1, 0.01, 0)
+    player._reset_camera_follow()
     player.velocity = Vector3.ZERO
     await frames(4)
     Input.action_press("jump")
     await frames(2)
     # Entry now cancels jump rise; use altitude to isolate timeout and cancel tests.
     player.global_position.y = 15.0
+    player._reset_camera_follow()
 
 func run() -> void:
     var world := Node3D.new()
@@ -85,6 +88,7 @@ func run() -> void:
     await reset_player()
     Input.action_release("move_forward")
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     await frames(3)
     check(player.is_wall_running, "Airborne momentum activates wall run without any input")
     check(player.velocity.z <= -15.0, "Wall run moves along the wall")
@@ -123,6 +127,7 @@ func run() -> void:
     await reset_player()
     player.velocity = Vector3(0, 0, -50)
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     await frames(3)
     check(player.is_wall_running and -player.velocity.z > 30.0, "Wall run preserves fast entry")
 
@@ -131,6 +136,7 @@ func run() -> void:
     Input.action_press("move_right")
     player.velocity = Vector3(15, 0, 0)
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     await frames(3)
     check(not player.is_wall_running, "Head-on approach cannot wall run")
     Input.action_press("jump")
@@ -144,9 +150,9 @@ func run() -> void:
     Input.action_press("slide")
     await frames(1)
     player.is_ground_pounding = false
-    player.is_sliding = true
-    player.slide_direction = Vector3.FORWARD
+    player._begin_slide(Vector3.FORWARD * 15.0, false)
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     await frames(10)
     check(player.is_sliding and not player.is_wall_running and not player.wall_run_used, "Airborne slide blocks wall-run activation")
     Input.action_release("slide")
@@ -156,9 +162,11 @@ func run() -> void:
     await start_ground_jump()
     await frames(5)
     player.global_position.x = -10.0
+    player._reset_camera_follow()
     await frames(2)
     check(not player.is_wall_running, "Losing wall ends run")
     player.global_position.x = -1.1
+    player._reset_camera_follow()
     player.velocity = Vector3(0, 0, -15)
     await frames(5)
     check(not player.is_wall_running and player.wall_run_used, "Changing walls cannot bypass one-run limit")
@@ -166,6 +174,7 @@ func run() -> void:
     await start_ground_jump()
     await frames(5)
     player.global_position.y = 0.01
+    player._reset_camera_follow()
     player.velocity.y = -3.0
     await frames(4)
     check(player.is_on_floor() and not player.is_wall_running, "Landing ends wall run")
@@ -179,6 +188,7 @@ func run() -> void:
     await reset_player()
     Input.action_release("move_forward")
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     player.velocity = Vector3(0, 0, 15)
     await frames(3)
     check(not player.is_wall_running, "Backward momentum cannot start wall running")
@@ -187,6 +197,7 @@ func run() -> void:
     Input.action_release("move_forward")
     Input.action_press("move_right")
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     await frames(3)
     check(not player.is_wall_running, "Sideways input cannot start wall running")
     Input.action_release("move_right")
@@ -220,20 +231,24 @@ func run() -> void:
     await frames(1)
     Input.action_release("jump")
     player.global_position.x = -10.0
+    player._reset_camera_follow()
     await frames(14)
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     player.velocity = Vector3(0, 0, -15)
     await frames(4)
     check(not player.is_wall_running, "Transfer eligibility cannot restart the source wall")
 
     await reset_player()
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     player.velocity = Vector3(0, 22.5, -15)
     await frames(1)
     check(player.is_wall_running and player.velocity.y <= 0.0 and player.velocity.y > -1.0, "Wall-run entry cancels upward jump momentum")
 
     await reset_player()
     player.global_position.x = 1.1
+    player._reset_camera_follow()
     player.velocity = Vector3(0, -30, -15)
     await frames(1)
     check(player.is_wall_running and player.velocity.y <= 0.0 and player.velocity.y > -1.0, "Wall-run entry cancels downward momentum")
@@ -242,6 +257,9 @@ func run() -> void:
     player.is_wall_running = false
     player.is_sliding = true
     player.slide_steer_angle = deg_to_rad(15.0)
+    player.camera_roll = 0.0
+    player.slide_mouse_tilt = 0.0
+    player.slide_mouse_tilt_velocity = 0.0
     player.camera.rotation.z = 0.0
     player._update_movement_camera_tilt(0.1)
     check(is_equal_approx(player.camera.rotation.z, deg_to_rad(3.0)), "Left slide steering adds a subtle 3-degree camera lean")
@@ -286,6 +304,7 @@ func run() -> void:
     Input.action_release("jump")
     Input.action_press("move_forward")
     player.global_position = Vector3(-82.9, 6, 35)
+    player._reset_camera_follow()
     player.velocity = Vector3(0, 0, -15)
     await frames(4)
     check(player.is_wall_running, "Actual transfer course starts a forward wall run")
@@ -299,6 +318,7 @@ func run() -> void:
     Input.action_release("jump")
     Input.action_release("move_forward")
     player.global_position = Vector3(0, 5, 84)
+    player._reset_camera_follow()
     player.velocity = Vector3(0, -81.25, 0)
     player.is_ground_pounding = true
     await frames(6)
@@ -307,30 +327,41 @@ func run() -> void:
     player._update_impact_camera_shake(player.ground_pound_shake_duration)
     check(is_zero_approx(player.camera.h_offset) and is_zero_approx(player.camera.v_offset), "Impact shake decays fully without camera drift")
     player.global_position = Vector3(0, 1, 84)
+    player._reset_camera_follow()
     player.velocity = Vector3(0, -10, 0)
     await frames(30)
     check(player.is_on_floor() and player.ground_pound_shake_remaining <= 0.0, "Ordinary landing does not trigger ground-pound shake")
 
+    Input.action_press("move_forward")
+    await frames(2)
     Input.action_press("slide")
     await frames(2)
-    check(player.is_sliding, "Fresh Ctrl press starts a grounded slide")
+    check(player.is_sliding, "Fresh Ctrl press while moving starts a grounded slide")
+    Input.action_release("move_forward")
     player.dash_charges = 3
     Input.action_press("dash")
     await frames(1)
-    check(not player.is_sliding, "Dashing ends the current slide")
+    check(player.is_sliding and player.dash_remaining <= 0.0 and player.dash_charges == 3, "Dash input during slide is ignored without spending a bar")
     Input.action_release("dash")
-    await frames(20)
-    check(not player.is_sliding, "Holding Ctrl does not resume sliding after dash")
     Input.action_release("slide")
     await frames(1)
+    Input.action_press("dash")
+    await frames(1)
+    check(not player.is_sliding and player.dash_remaining > 0.0, "Dashing is available after releasing slide")
+    Input.action_release("dash")
+    await frames(20)
+    Input.action_release("slide")
+    Input.action_press("move_forward")
+    await frames(2)
     Input.action_press("slide")
     await frames(1)
+    Input.action_release("move_forward")
     player.ground_dash_jump_remaining = 0.0
     Input.action_press("jump")
     await frames(2)
     Input.action_release("jump")
     await frames(110)
-    check(player.is_on_floor() and not player.is_sliding, "Holding Ctrl after a slide jump does not resume sliding on landing")
+    check(player.is_on_floor() and player.is_sliding, "Holding Ctrl preserves a slide hop through landing")
     Input.action_release("slide")
 
     player.set_physics_process(false)

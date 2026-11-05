@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/training_dummy.gd" id="1_dummy"]
+
+[ext_resource type="PackedScene" path="res://scenes/combat/dummy_health_bar.tscn" id="2_bar"]
+
+[sub_resource type="BoxMesh" id="Mesh_dummy"]
+size = Vector3(1.5, 2.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape_dummy"]
+size = Vector3(1.5, 2.5, 1.5)
+
+[node name="TrainingDummy" type="StaticBody3D"]
+script = ExtResource("1_dummy")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_dummy")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_dummy")
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.05, 0)
+billboard = 1
+font_size = 40
+pixel_size = 0.01
+outline_size = 8
+text = "BOX DUMMY"
+
+[node name="HealthBar" parent="." instance=ExtResource("2_bar")]
+position = Vector3(0, 1.65, 0)

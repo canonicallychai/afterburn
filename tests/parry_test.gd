@@ -1,0 +1,114 @@
+extends SceneTree
+var failures := 0
+func _initialize() -> void:
+    run.call_deferred()
+func check(value: bool, description: String) -> void:
+    if value:
+        print("PASS: ", description)
+    else:
+        push_error(description)
+        failures += 1
+func run() -> void:
+    var arena = load("res://scenes/testing/combat_test.tscn").instantiate()
+    root.add_child(arena)
+    var player = arena.get_node("Player")
+    player.set_process(false)
+    player.set_physics_process(false)
+    var blade = player.get_node("Camera3D/BladeHolder")
+    blade.set_process(false)
+    var receiver = player.get_node("CombatReceiver")
+    receiver.set_process(false)
+    var dummy = arena.get_node("ParryDummy")
+    dummy.set_physics_process(false)
+    dummy.set_process(false)
+    await physics_frame
+    await process_frame
+    var front: Vector3 = player.camera.global_position - player.camera.global_basis.z * 10.0
+    var rear: Vector3 = player.camera.global_position + player.camera.global_basis.z * 10.0
+    blade.request_swing()
+    blade.request_parry()
+    check(blade.parry_active and not blade.swing_active, "Parry interrupts swing")
+    check(blade.can_parry(front) and not blade.can_parry(rear), "Immediate parry protects front only")
+    check(receiver.receive_shot(front, 50.0) and receiver.health == 150.0 and receiver.impact.visible, "Front parry blocks damage and triggers impact frame")
+    receiver._process(0.1)
+    check(receiver.impact.visible, "Impact remains visible for at least 0.1 seconds")
+    receiver._process(0.051)
+    check(not receiver.impact.visible, "Impact ends after 0.15 seconds")
+    var sparks = root.get_node("ParrySparks")
+    sparks.set_physics_process(false)
+    check(sparks.particles.size() == 22, "Successful parry emits a burst of physical sparks")
+    var first = sparks.particles[0]
+    var initial: Vector3 = first["node"].global_position
+    var velocity: Vector3 = first["velocity"]
+    sparks._physics_process(0.01)
+    check(not first["node"].global_position.is_equal_approx(initial) and first["velocity"].y < velocity.y, "Sparks scatter with velocity and gravity")
+    receiver.receive_shot(rear, 50.0)
+    check(receiver.health == 100.0, "Rear shot bypasses parry")
+    check(blade.parry_success_active and not blade.parry_active and not blade.can_parry(front), "Success cancels original parry window and starts deflection")
+    var start_hand: Vector3 = blade.position
+    var start_rotation: Vector3 = blade.rotation
+    blade._process(0.249)
+    blade.request_swing()
+    check(not blade.swing_active, "Success blocks swings before 0.25 seconds")
+    blade._process(0.001)
+    check(not blade.position.is_equal_approx(start_hand) and not blade.rotation.is_equal_approx(start_rotation), "Successful parry moves the hand and rotates the blade")
+    blade._process(0.25)
+    check(blade.parry_success_active and is_equal_approx(blade.parry_success_elapsed, 0.5), "Half-second deflection flows into parry recovery")
+    blade._process(0.6)
+    check(not blade.parry_success_active and blade.position.is_equal_approx(blade.REST_POSITION), "Deflection recovery eases back to rest")
+    blade.request_parry()
+    blade._process(0.399)
+    check(blade.can_parry(front), "Window stays open before 0.4 seconds")
+    blade._process(0.002)
+    check(not blade.can_parry(front) and blade.parry_active, "Window closes at 0.4 seconds during recovery")
+    blade.request_swing()
+    check(not blade.swing_active, "Recovery blocks swinging")
+    blade._process(0.599)
+    check(not blade.parry_active and blade.position.is_equal_approx(blade.REST_POSITION), "Parry returns to rest after one second")
+    blade.request_parry()
+    blade._process(0.649)
+    blade.request_swing()
+    check(not blade.swing_active, "Normal recovery blocks cancel before its first 0.25 seconds")
+    blade._process(0.0011)
+    var cancel_pose: Transform3D = blade.transform
+    blade.request_swing()
+    check(blade.swing_active and not blade.parry_active, "Normal recovery allows swing after 0.25 seconds")
+    check(blade.transform.is_equal_approx(cancel_pose), "Cancel blends into swing from current pose without snapping")
+    blade._process(0.5)
+    blade.pending_strikes.clear()
+    blade.request_parry()
+    blade.successful_parry()
+    blade._process(0.25)
+    blade.request_swing()
+    check(blade.swing_active and not blade.parry_success_active, "Success deflection allows swing at 0.25 seconds")
+    blade._process(0.5)
+    blade.pending_strikes.clear()
+    dummy.apply_melee_hit(50.0, Vector3.ZERO, Vector3.UP)
+    check(dummy.firing, "Melee activates firing dummy")
+    dummy._physics_process(1.5)
+    check(dummy.shots_fired == 1 and receiver.health == 50.0, "Active dummy automatically aims and hits player")
+    dummy.apply_melee_hit(50.0, Vector3.ZERO, Vector3.UP)
+    dummy._physics_process(2.0)
+    check(not dummy.firing and dummy.shots_fired == 1, "Second melee hit stops shooting")
+    var strike := Transform3D(Basis.IDENTITY, dummy.global_position + Vector3(0, 0, 4))
+    blade._resolve_strike(strike)
+    check(dummy.firing and dummy.health == 150.0, "Real melee strike toggles dummy without destroying it")
+    blade.request_parry()
+    dummy.fire_at(player)
+    check(receiver.health == 50.0 and receiver.blocked_shots == 2, "Parry blocks the dummy's actual hitscan shot")
+    var edge_mesh = blade.get_node("Blade/Blade")
+    var local_hit: Vector3 = edge_mesh.to_local(receiver.last_parry_point)
+    check(is_equal_approx(local_hit.y, 0.0175) and absf(local_hit.x) <= 0.7251, "Parry contact lies exactly on blade edge")
+    var redirected := false
+    for child in root.get_children():
+        if child.get_script() == preload("res://scripts/weapons/shot_tracer.gd"):
+            if child.end_point.is_equal_approx(receiver.last_parry_point):
+                redirected = true
+    check(redirected, "Enemy tracer terminates at blade impact instead of player body")
+    var gun = player.get_node("Camera3D/WeaponHolder")
+    gun.start_sequence()
+    check(not blade.parry_active and not blade.parry_success_active and not blade.visible, "Drawing gun cancels parry")
+    blade.request_parry()
+    check(not blade.parry_active, "Parry cannot start during gun sequence")
+    print("Parry failures: ", failures)
+    quit(0 if failures == 0 else 1)
