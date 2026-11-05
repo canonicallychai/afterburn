@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/training_navigation.tscn" id="2_nav"]
@@ -7,6 +7,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/combat/parry_dummy.tscn" id="4_parry"]
 [ext_resource type="Script" path="res://scripts/combat/player_combat.gd" id="5_combat"]
+
+[ext_resource type="PackedScene" path="res://scenes/combat/damage_hazard.tscn" id="6_damage_hazard"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.08, 0.15, 0.25, 1)
@@ -129,6 +131,9 @@ position = Vector3(0, 0.05, 30)
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 0.05, 30)
 
+[node name="DamageHazard" parent="." instance=ExtResource("6_damage_hazard")]
+position = Vector3(0, 1, 24)
+
 [node name="TrainingNavigation" parent="." instance=ExtResource("2_nav")]
 
 [node name="ArenaHUD" type="CanvasLayer" parent="."]
@@ -138,7 +143,7 @@ offset_left = 24.0
 offset_top = 20.0
 theme_override_font_sizes/font_size = 18
 text = "COMBAT / FREEPLAY
-F: parry (first 0.4 s) / Blue dummy: slash to toggle fire\nQ: aim then fire at 1 s    Esc: training menu\nBox dummy: 150 HP / 50 damage / respawns after 2 s"
+F: parry (first 0.4 s) / Blue dummy: slash to toggle fire\nQ: aim then fire at 1 s    Esc: training menu\nBox dummy: 150 HP / 50 damage / respawns after 2 s\nRed block: touch for 50 damage; lethal damage resets health"
 
 [node name="TrainingDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector3(0, 1.25, 10)

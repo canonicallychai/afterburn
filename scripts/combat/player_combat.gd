@@ -59,6 +59,12 @@ func receive_shot(source: Vector3, amount: float) -> bool:
         blade.successful_parry()
         shot_blocked.emit()
         return true
+    take_damage(amount)
+    return false
+
+func take_damage(amount: float) -> void:
+    if amount <= 0.0:
+        return
     health = maxf(0.0, health - amount)
     hit_remaining = 0.15
     damaged.emit(amount)
@@ -66,7 +72,6 @@ func receive_shot(source: Vector3, amount: float) -> bool:
         health = 150.0 # Freeplay practice resets health immediately.
     _update_label()
     _update_health_display()
-    return false
 
 func _update_health_display() -> void:
     if is_instance_valid(health_bar) and health_bar.has_method("set_health"):
