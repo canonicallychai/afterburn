@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/first_person_player.gd" id="1_player"]
 
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://scripts/weapons/revolver_sequence.gd" id="4_weapon_sequence"]
 
 [ext_resource type="Script" path="res://scripts/ui/dash_charge_bars.gd" id="5_dash_bars"]
+
+[ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="8_health_bar"]
 
 [ext_resource type="PackedScene" path="res://scenes/weapons/blade_viewmodel.tscn" id="6_blade"]
 
@@ -69,6 +71,18 @@ offset_bottom = -24.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("5_dash_bars")
+
+[node name="HealthBar" type="Control" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -86.0
+offset_right = 240.0
+offset_bottom = -74.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("8_health_bar")
 
 [node name="WallProbeLeft" type="RayCast3D" parent="."]
 position = Vector3(0, 1, 0)

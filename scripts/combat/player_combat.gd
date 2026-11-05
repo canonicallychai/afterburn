@@ -11,11 +11,13 @@ const PARRY_SPARKS := preload("res://scripts/combat/parry_sparks.gd")
 var impact_remaining: float = 0.0
 var last_parry_point: Vector3
 var health_label: Label
+var health_bar: Control
 var hit_tint: ColorRect
 var hit_remaining: float = 0.0
 
 func _ready() -> void:
     get_parent().add_to_group("combat_player")
+    health_bar = get_parent().get_node_or_null("HUD/HealthBar") as Control
     var layer := CanvasLayer.new()
     layer.layer = 50
     add_child(layer)
@@ -39,6 +41,7 @@ func _ready() -> void:
     layer.add_child(health_label)
     layer.move_child(impact, -1)
     _update_label()
+    _update_health_display()
 
 func receive_shot(source: Vector3, amount: float) -> bool:
     var blade = get_parent().get_node("Camera3D/BladeHolder")
@@ -62,7 +65,12 @@ func receive_shot(source: Vector3, amount: float) -> bool:
     if health <= 0.0:
         health = 150.0 # Freeplay practice resets health immediately.
     _update_label()
+    _update_health_display()
     return false
+
+func _update_health_display() -> void:
+    if is_instance_valid(health_bar) and health_bar.has_method("set_health"):
+        health_bar.set_health(health, 150.0)
 
 func _update_label() -> void:
     health_label.text = "HP %d / 150   |   PARRIES %d" % [health, blocked_shots]
