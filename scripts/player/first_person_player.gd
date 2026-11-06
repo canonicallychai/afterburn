@@ -101,6 +101,7 @@ var dash_direction: Vector3 = Vector3.FORWARD
 @onready var collision: CollisionShape3D = $CollisionShape3D
 @onready var wall_probe_left: RayCast3D = $WallProbeLeft
 @onready var wall_probe_right: RayCast3D = $WallProbeRight
+@onready var combat_receiver: Node = get_node_or_null("CombatReceiver")
 
 var is_wall_running: bool = false
 var wall_run_remaining: float = 0.0
@@ -181,6 +182,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_dead():
+		if event.is_action_pressed("jump"):
+			_respawn_from_death()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -192,6 +198,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _is_dead():
+		velocity = Vector3.ZERO
+		return
 	slide_mouse_turn_rate = 0.0
 	ground_dash_jump_remaining = maxf(ground_dash_jump_remaining - delta, 0.0)
 	wall_jump_push_remaining = maxf(wall_jump_push_remaining - delta, 0.0)
@@ -542,6 +551,48 @@ func _can_stand() -> bool:
 
 func _has_movement_control() -> bool:
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+
+func _is_dead() -> bool:
+	return combat_receiver != null and bool(combat_receiver.get("is_dead"))
+
+
+func _respawn_from_death() -> void:
+	global_transform = spawn_transform
+	velocity = Vector3.ZERO
+	camera_pitch = 0.0
+	camera_roll = 0.0
+	revolver_recoil_active = false
+	revolver_recoil_pitch = 0.0
+	revolver_recoil_roll = 0.0
+	revolver_recoil_back = 0.0
+	camera.fov = base_camera_fov
+	camera.h_offset = 0.0
+	camera.v_offset = 0.0
+	airborne_fov_boost = 0.0
+	ground_pound_shake_remaining = 0.0
+	coyote_remaining = 0.0
+	jump_buffer_remaining = 0.0
+	wall_jumps_used = 0
+	wall_jump_push_remaining = 0.0
+	_end_wall_run(false)
+	wall_run_blocked_surface = null
+	wall_run_used = false
+	wall_run_transfer_surface = null
+	wall_run_transfer_normal = Vector3.ZERO
+	slide_wall_elapsed = 0.0
+	slide_requires_release = false
+	slide_wall_head_on = false
+	_end_slide()
+	is_crouching = false
+	is_ground_pounding = false
+	dash_remaining = 0.0
+	ground_dash_jump_remaining = 0.0
+	dash_charges = MAX_DASH_CHARGES
+	dash_recharge_elapsed = 0.0
+	_update_slide_posture(1.0)
+	_reset_camera_follow()
+	combat_receiver.call("respawn")
 
 
 func _find_wall(wish_direction: Vector3, required_surface: Object = null) -> Dictionary:

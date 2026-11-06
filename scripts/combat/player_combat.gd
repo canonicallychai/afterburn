@@ -12,12 +12,15 @@ var impact_remaining: float = 0.0
 var last_parry_point: Vector3
 var health_label: Label
 var health_bar: Control
+var death_screen: Control
+var is_dead: bool = false
 var hit_tint: ColorRect
 var hit_remaining: float = 0.0
 
 func _ready() -> void:
     get_parent().add_to_group("combat_player")
     health_bar = get_parent().get_node_or_null("HUD/HealthBar") as Control
+    death_screen = get_parent().get_node_or_null("HUD/DeathScreen") as Control
     var layer := CanvasLayer.new()
     layer.layer = 50
     add_child(layer)
@@ -63,15 +66,32 @@ func receive_shot(source: Vector3, amount: float) -> bool:
     return false
 
 func take_damage(amount: float) -> void:
-    if amount <= 0.0:
+    if amount <= 0.0 or is_dead:
         return
     health = maxf(0.0, health - amount)
     hit_remaining = 0.15
     damaged.emit(amount)
     if health <= 0.0:
-        health = 150.0 # Freeplay practice resets health immediately.
+        is_dead = true
+        var player := get_parent() as CharacterBody3D
+        if player != null:
+            player.velocity = Vector3.ZERO
+        if is_instance_valid(death_screen):
+            death_screen.show()
+        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     _update_label()
     _update_health_display()
+
+func respawn() -> void:
+    if not is_dead:
+        return
+    health = 150.0
+    is_dead = false
+    if is_instance_valid(death_screen):
+        death_screen.hide()
+    _update_label()
+    _update_health_display()
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _update_health_display() -> void:
     if is_instance_valid(health_bar) and health_bar.has_method("set_health"):

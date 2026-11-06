@@ -84,6 +84,63 @@ grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("8_health_bar")
 
+[node name="HealthLabel" type="Label" parent="HUD"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -106.0
+offset_right = 240.0
+offset_bottom = -88.0
+theme_override_colors/font_color = Color(0.9, 0.93, 0.95, 1)
+theme_override_font_sizes/font_size = 14
+text = "health"
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="DeathScreen" type="Control" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DimBackground" type="ColorRect" parent="HUD/DeathScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.015, 0.02, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="HUD/DeathScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Message" type="VBoxContainer" parent="HUD/DeathScreen/CenterContainer"]
+theme_override_constants/separation = 18
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HUD/DeathScreen/CenterContainer/Message"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.2, 1)
+theme_override_font_sizes/font_size = 42
+text = "YOU DIED"
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="HUD/DeathScreen/CenterContainer/Message"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Press SPACE to respawn"
+horizontal_alignment = 1
+
 [node name="WallProbeLeft" type="RayCast3D" parent="."]
 position = Vector3(0, 1, 0)
 target_position = Vector3(-0.9, 0, 0)
