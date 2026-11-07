@@ -1,863 +1,565 @@
 extends CharacterBody3D
 
-@export_group("Ground movement")
-@export var move_speed: float = 15.0
+@export_group("Dash")
+@export var dash_speed: float = 45.0
+@export var dash_duration: float = 0.15
+@export var dash_recharge_seconds: float = 1.0
+@export var dash_fov_boost: float = 22.0
+var dash_charges: int = 3
+var dash_remaining: float = 0.0
+var dash_recharge_elapsed: float = 0.0
+var dash_direction: Vector3 = Vector3.ZERO
+var dash_display: Control
 
-@export_group("Air movement")
-@export var air_acceleration: float = 90.0
-@export var air_braking: float = 90.0
-@export var gravity: float = 48.0
-@export var terminal_fall_speed: float = 68.75
-
-@export_group("Jump")
-@export var jump_velocity: float = 10.0
-@export var coyote_time: float = 0.1
-@export var jump_buffer_time: float = 0.12
-
-@export_group("Wall friction")
-@export var wall_slide_fall_speed: float = 6.0
-@export var wall_friction_deceleration: float = 90.0
-
-@export_group("Wall run")
-@export var wall_run_speed: float = 16.0
-@export var wall_run_min_entry_speed: float = 8.0
-@export var wall_run_duration: float = 1.5
-@export var wall_run_gravity: float = 5.0
-@export var wall_run_max_fall_speed: float = 3.0
-@export var wall_run_camera_tilt: float = 12.0
-@export var wall_run_camera_tilt_speed: float = 90.0
-
-@export_group("Wall jump")
-@export var wall_jump_push_speed: float = 20.0
-@export var wall_jump_push_duration: float = 0.18
-
-@export_group("Look")
+@export_group("Movement")
+@export var move_speed: float = 15.625
+@export var acceleration_seconds: float = 0.15
+@export var stopping_seconds: float = 0.3
+@export var ground_turn_seconds: float = 0.06
+@export var standing_friction: float = 0.25
+@export var jump_velocity: float = 18.0
+@export var air_acceleration: float = 15.625
+@export var matched_air_strafe_multiplier: float = 3.0
+var air_mouse_yaw: float = 0.0
+@export var gravity: float = 56.0
+@export var terminal_fall_speed: float = 71.614583
 @export var mouse_sensitivity: float = 0.002
-
-@export_group("Dynamic FOV")
-@export var dash_fov_boost: float = 18.0
-@export var dash_jump_fov_boost: float = 18.0
-@export var air_dash_exit_fov_boost: float = 6.0
-@export var slide_fov_boost: float = 9.0
-@export var ramp_slide_fov_boost: float = 14.0
-@export var dash_slide_fov_boost: float = 18.0
-@export var boosted_dash_slide_fov_boost: float = 22.0
-@export var wall_run_fov_boost: float = 14.0
-@export var wall_jump_fov_boost: float = 12.0
-@export var ground_pound_fov_boost: float = 26.0
-@export var fov_transition_speed: float = 12.0
-
-@export_group("Weapon camera recoil")
-@export var revolver_recoil_pitch_degrees: float = 6.0
-@export var revolver_recoil_roll_degrees: float = 1.0
-@export var revolver_recoil_distance: float = 0.045
-@export var revolver_recoil_duration: float = 0.24
+@export_group("Mouse momentum")
+@export var turn_momentum_gain: float = 18.75
+@export var turn_peak_degrees_per_second: float = 720.0
+@export var turn_gain_curve: float = 0.7
+@export var turn_momentum_max_speed: float = 31.25
+@export var turn_speed_smoothing_seconds: float = 0.035
+var pending_mouse_turns: Array[float] = []
+var mouse_turn_speed_degrees: float = 0.0
+var last_mouse_turn_sign: float = 0.0
+var turn_reversal_braking: bool = false
+var last_move_input: Vector2 = Vector2.ZERO
 
 @export_group("Slide")
-@export var slide_min_entry_speed: float = 6.0
-@export var slide_speed: float = 23.76
-@export var slide_friction_seconds: float = 8.0
-@export var slide_turn_friction: float = 0.05
-@export_range(0.0, 90.0) var slide_steer_angle_degrees: float = 15.0
-@export var slide_steer_speed_degrees: float = 120.0
-@export var slide_camera_follow_speed: float = 5.0
-@export var slide_camera_tilt: float = 3.0
-@export var slide_camera_tilt_speed: float = 60.0
-@export var slide_mouse_tilt_degrees: float = 4.0
-@export var slide_mouse_tilt_spring: float = 240.0
-@export var slide_mouse_tilt_damping: float = 22.0
-@export var dash_slide_speed_multiplier: float = 1.4
-@export var slide_wall_cancel_seconds: float = 0.3
-@export var ramp_slide_speed_multiplier: float = 1.1
-@export var uphill_slide_deceleration: float = 18.0
+@export var slide_speed_multiplier: float = 1.617
 @export var slide_height: float = 0.9
-@export var slide_camera_height: float = 0.7
-@export var slide_camera_transition_speed: float = 20.0
+@export var slide_camera_height: float = 0.85
+@export var slide_camera_response: float = 14.0
+@export var slide_pendulum_degrees: float = 8.0
+@export var slide_pendulum_stiffness: float = 100.0
+@export var slide_pendulum_damping: float = 12.0
+@export var slide_head_on_dot: float = 0.9
+@export var slide_side_acceleration_multiplier: float = 4.0
+@export var slide_exit_friction_multiplier: float = 5.0
+@export var slide_sharp_turn_degrees_per_second: float = 1080.0
+var is_sliding: bool = false
+var slide_direction: Vector3 = Vector3.FORWARD
+var slide_pending_yaw: float = 0.0
+var slide_resume_steering: bool = false
+var slide_reversal_braking: bool = false
+var slide_exit_braking: bool = false
+var standing_shape: CapsuleShape3D
+var standing_height: float = 1.8
+var slide_mouse_turn_rate: float = 0.0
+var slide_pendulum_angle: float = 0.0
+var slide_pendulum_velocity: float = 0.0
 
-@export_group("Ground pound")
-@export var ground_pound_speed: float = 81.25
-@export var ground_pound_shake_strength: float = 0.3
-@export var ground_pound_shake_duration: float = 0.22
+@export_group("Walk bob")
+@export var walk_bob_frequency: float = 3.1
+@export var walk_bob_horizontal: float = 0.024
+@export var walk_bob_vertical: float = 0.036
+@export var walk_bob_smoothing: float = 18.0
+var walk_bob_phase: float = 0.0
+var walk_bob_offset: Vector3 = Vector3.ZERO
+var walk_bob_angles: Vector3 = Vector3.ZERO
 
-@export_group("Dash")
-@export var dash_speed: float = 90.0
-@export var dash_duration: float = 0.15
-@export var ground_dash_jump_window: float = 0.2
-@export var ground_dash_jump_speed: float = 25.0
-@export var dash_recharge_seconds: float = 1.0
-@export var air_dash_push_speed: float = 6.0
+@export_group("Weapon camera recoil")
+@export var revolver_recoil_pitch_degrees: float = 10.0
+@export var revolver_recoil_roll_degrees: float = 1.8
+@export var revolver_recoil_distance: float = 0.085
+@export var revolver_recoil_duration: float = 0.32
 
-const MAX_DASH_CHARGES: int = 3
-const MAX_WALL_JUMPS: int = 3
-var dash_charges: int = MAX_DASH_CHARGES
-var dash_recharge_elapsed: float = 0.0
-var dash_remaining: float = 0.0
-var ground_dash_jump_remaining: float = 0.0
-var dash_started_grounded: bool = false
-var dash_direction: Vector3 = Vector3.FORWARD
-
-@onready var dash_display = $HUD/DashBars
 @onready var camera: Camera3D = $Camera3D
 @onready var collision: CollisionShape3D = $CollisionShape3D
-@onready var wall_probe_left: RayCast3D = $WallProbeLeft
-@onready var wall_probe_right: RayCast3D = $WallProbeRight
-
-var is_wall_running: bool = false
-var wall_run_remaining: float = 0.0
-var wall_run_normal: Vector3 = Vector3.ZERO
-var wall_run_direction: Vector3 = Vector3.ZERO
-var wall_run_surface: Object = null
-var wall_run_blocked_surface: Object = null
-var wall_run_used: bool = false
-var wall_run_transfer_surface: Object = null
-var wall_run_transfer_normal: Vector3 = Vector3.ZERO
-var wall_jump_along_velocity: Vector3 = Vector3.ZERO
-
+@onready var speed_display: Label = $HUD/MomentumSpeed
 var spawn_transform: Transform3D
-var coyote_remaining: float = 0.0
-var jump_buffer_remaining: float = 0.0
-var wall_jump_push_remaining: float = 0.0
-var wall_jumps_used: int = 0
-var wall_jump_direction: Vector3 = Vector3.ZERO
-var is_sliding: bool = false
-var is_crouching: bool = false
-var current_slide_speed: float = 0.0
-var slide_friction_elapsed: float = 0.0
-var is_dash_sliding: bool = false
-var slide_wall_elapsed: float = 0.0
-var slide_wall_normal: Vector3 = Vector3.ZERO
-var slide_wall_head_on: bool = false
-var slide_requires_release: bool = false
-var is_ground_pounding: bool = false
-var standing_height: float = 1.8
 var standing_camera_height: float = 1.65
-var standing_shape: CapsuleShape3D
-var slide_direction: Vector3 = Vector3.FORWARD
-var slide_steer_angle: float = 0.0
-var slide_mouse_turn_rate: float = 0.0
-var slide_mouse_tilt: float = 0.0
-var slide_mouse_tilt_velocity: float = 0.0
-var ramp_slide_boost_active: bool = false
-var ground_pound_shake_remaining: float = 0.0
-var base_camera_fov: float = 90.0
 var camera_eye_height: float = 1.65
-var camera_eye_target: float = 1.65
 var camera_pitch: float = 0.0
 var camera_roll: float = 0.0
+var base_camera_fov: float = 90.0
 var revolver_recoil_elapsed: float = 0.0
 var revolver_recoil_active: bool = false
 var revolver_recoil_pitch: float = 0.0
 var revolver_recoil_roll: float = 0.0
 var revolver_recoil_back: float = 0.0
-var airborne_fov_boost: float = 0.0
-
 
 func _ready() -> void:
-	spawn_transform = global_transform
-	# Each player needs its own mutable collider.
-	collision.shape = collision.shape.duplicate()
-	standing_height = collision.shape.height
-	standing_camera_height = camera.position.y
-	camera_eye_height = standing_camera_height
-	camera_eye_target = standing_camera_height
-	camera_pitch = camera.rotation.x
-	camera.top_level = true
-	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	base_camera_fov = camera.fov
-	standing_shape = collision.shape.duplicate()
-	var revolver := camera.get_node_or_null("WeaponHolder")
-	if revolver != null and revolver.has_signal("shot_fired"):
-		revolver.connect("shot_fired", _start_revolver_camera_recoil)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_reset_camera_follow()
-
-
-func _process(delta: float) -> void:
-	_update_revolver_camera_recoil(delta)
-	_update_camera_follow(delta)
-	_update_movement_camera_tilt(delta)
-	_update_impact_camera_shake(delta)
-	_update_dynamic_fov(delta)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity, deg_to_rad(-89.0), deg_to_rad(89.0))
-		_sync_camera_orientation()
-
-
-func _physics_process(delta: float) -> void:
-	slide_mouse_turn_rate = 0.0
-	ground_dash_jump_remaining = maxf(ground_dash_jump_remaining - delta, 0.0)
-	wall_jump_push_remaining = maxf(wall_jump_push_remaining - delta, 0.0)
-	var was_dashing := dash_remaining > 0.0
-	dash_remaining = maxf(dash_remaining - delta, 0.0)
-	if was_dashing and dash_remaining <= 0.0:
-		if dash_started_grounded and is_on_floor():
-			ground_dash_jump_remaining = ground_dash_jump_window
-		if not is_on_floor():
-			airborne_fov_boost = air_dash_exit_fov_boost
-			velocity.x = dash_direction.x * air_dash_push_speed
-			velocity.z = dash_direction.z * air_dash_push_speed
-	var grounded := is_on_floor()
-	if not grounded:
-		ground_dash_jump_remaining = 0.0
-	if grounded:
-		airborne_fov_boost = 0.0
-		wall_run_used = false
-		wall_run_transfer_surface = null
-		wall_run_transfer_normal = Vector3.ZERO
-		wall_jumps_used = 0
-		wall_jump_push_remaining = 0.0
-	coyote_remaining = coyote_time if grounded else maxf(coyote_remaining - delta, 0.0)
-	jump_buffer_remaining = maxf(jump_buffer_remaining - delta, 0.0)
-
-	var input_direction := Vector2.ZERO
-	if _has_movement_control():
-		input_direction = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
-		if Input.is_action_just_pressed("jump"):
-			jump_buffer_remaining = jump_buffer_time
-	else:
-		jump_buffer_remaining = 0.0
-
-	if not Input.is_action_pressed("slide"):
-		slide_requires_release = false
-
-	# Wall jumps use a fresh press; wall running activates automatically.
-	var wall_jump_requested := _has_movement_control() and Input.is_action_just_pressed("jump")
-
-	var direction := global_transform.basis * Vector3(input_direction.x, 0.0, input_direction.y)
-	if _has_movement_control() and Input.is_action_just_pressed("dash") and dash_charges > 0 and not is_sliding:
-		_end_wall_run(true)
-		wall_run_transfer_surface = null
-		dash_direction = direction.normalized() if not direction.is_zero_approx() else -global_transform.basis.z.normalized()
-		wall_jump_push_remaining = 0.0
-		ground_dash_jump_remaining = 0.0
-		dash_started_grounded = grounded
-		airborne_fov_boost = 0.0
-		dash_remaining = dash_duration
-		dash_charges -= 1
-		# Dashing ends the slide; holding Ctrl cannot resume it afterward.
-		_end_slide()
-		is_crouching = false
-		slide_steer_angle = 0.0
-		is_dash_sliding = false
-		slide_wall_elapsed = 0.0
-		slide_wall_head_on = false
-		is_ground_pounding = false
-
-	# A fresh slide press cancels a grounded dash immediately.
-	if _has_movement_control() and grounded and Input.is_action_just_pressed("slide") and dash_remaining > 0.0 and not slide_requires_release:
-		dash_remaining = 0.0
-		ground_dash_jump_remaining = 0.0
-		var dash_entry_speed := Vector2(velocity.x, velocity.z).length()
-		if dash_entry_speed < slide_min_entry_speed:
-			dash_entry_speed = dash_speed
-		_begin_slide(dash_direction * dash_entry_speed, true)
-
-	# start ground pound on fresh midair ctrl press
-	if _has_movement_control() and not grounded and Input.is_action_just_pressed("slide"):
-		dash_remaining = 0.0
-		ground_dash_jump_remaining = 0.0
-		wall_jump_push_remaining = 0.0
-		_end_wall_run(true)
-		wall_run_transfer_surface = null
-		airborne_fov_boost = 0.0
-		is_ground_pounding = true
-		is_sliding = false
-		ramp_slide_boost_active = false
-		coyote_remaining = 0.0
-
-	# prevent buffered jumps during gp
-	if is_ground_pounding:
-		jump_buffer_remaining = 0.0
-
-	var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
-	var slide_requested := _has_movement_control() and Input.is_action_pressed("slide") and not slide_requires_release
-	is_crouching = slide_requested and grounded and dash_remaining <= 0.0 and not is_ground_pounding
-	if not slide_requested:
-		_end_slide()
-	elif grounded and not is_sliding and dash_remaining <= 0.0 and Input.is_action_just_pressed("slide") and horizontal_velocity.length() >= slide_min_entry_speed:
-		_begin_slide(horizontal_velocity, false)
-
-	_update_slide_posture(delta)
-	var wall_contact_normal := get_wall_normal() if is_on_wall() else Vector3.ZERO
-	if is_wall_running:
-		var running_wall := _get_current_wall_hit()
-		if not running_wall.is_empty():
-			wall_contact_normal = running_wall["normal"]
-	var wall_jumping: bool = _has_movement_control() and wall_jumps_used < MAX_WALL_JUMPS and not grounded and not wall_contact_normal.is_zero_approx() and wall_jump_requested and wall_jump_push_remaining <= 0.0 and (collision.shape.height >= standing_height or _can_stand())
-	var ground_dash_jumping: bool = _has_movement_control() and dash_charges > 0 and grounded and dash_started_grounded and (dash_remaining > 0.0 or ground_dash_jump_remaining > 0.0) and Input.is_action_just_pressed("jump") and (collision.shape.height >= standing_height or _can_stand())
-	var jumping: bool = wall_jumping or ground_dash_jumping or dash_remaining <= 0.0 and jump_buffer_remaining > 0.0 and coyote_remaining > 0.0 and (collision.shape.height >= standing_height or _can_stand())
-	if ground_dash_jumping:
-		airborne_fov_boost = dash_jump_fov_boost
-		dash_charges -= 1
-		dash_remaining = 0.0
-		ground_dash_jump_remaining = 0.0
-	if wall_jumping:
-		airborne_fov_boost = 0.0
-		wall_jump_along_velocity = Vector3.ZERO
-		if is_wall_running:
-			# A jump from a run permits one transfer to a genuinely opposite wall.
-			wall_run_transfer_surface = wall_run_surface
-			wall_run_transfer_normal = wall_run_normal
-			wall_jump_along_velocity = wall_run_direction * maxf(wall_run_speed, horizontal_velocity.dot(wall_run_direction))
-		else:
-			wall_run_transfer_surface = null
-		_end_wall_run(true)
-		wall_jumps_used += 1
-		wall_jump_direction = wall_contact_normal.slide(up_direction).normalized()
-		wall_jump_push_remaining = wall_jump_push_duration
-		dash_remaining = 0.0
-		ground_dash_jump_remaining = 0.0
-		is_ground_pounding = false
-	var slide_hopping: bool = jumping and is_sliding and slide_requested and not wall_jumping and not ground_dash_jumping
-	if jumping and not slide_hopping:
-		_end_slide()
-	if jumping:
-		is_crouching = false
-	_update_wall_run_state(grounded, direction, horizontal_velocity, delta, jumping)
-	if not is_sliding:
-		slide_wall_elapsed = 0.0
-		slide_wall_head_on = false
-		is_dash_sliding = false
-		ramp_slide_boost_active = false
-	if dash_remaining > 0.0:
-		# Cubic easing front-loads speed and flattens to a gentle finish.
-		# The normalized curve keeps dash_speed as the average speed.
-		var remaining_fraction := clampf(dash_remaining / dash_duration, 0.0, 1.0)
-		var speed_multiplier := (1.0 + 0.8 * pow(remaining_fraction, 3.0)) / 1.2
-		horizontal_velocity = dash_direction * dash_speed * speed_multiplier
-	elif is_ground_pounding:
-		horizontal_velocity = Vector3.ZERO
-	elif is_wall_running:
-		var along_speed := maxf(wall_run_speed, horizontal_velocity.dot(wall_run_direction))
-		horizontal_velocity = wall_run_direction * along_speed
-	elif is_sliding:
-		var previous_slide_direction := slide_direction
-		var steer_input := Input.get_axis("move_left", "move_right") if _has_movement_control() else 0.0
-		var target_angle := -steer_input * deg_to_rad(slide_steer_angle_degrees)
-		var next_angle := move_toward(slide_steer_angle, target_angle, deg_to_rad(slide_steer_speed_degrees) * delta)
-		# Apply only the steering change, preserving collision deflection and stopped slides.
-		slide_direction = slide_direction.rotated(up_direction, next_angle - slide_steer_angle)
-		slide_steer_angle = next_angle
-		if _has_movement_control() and Input.is_action_pressed("move_forward") and not slide_direction.is_zero_approx():
-			# Follow camera yaw only; retain A/D offset and never restart a stopped slide.
-			var camera_forward := -camera.global_transform.basis.z.slide(up_direction)
-			if not camera_forward.is_zero_approx():
-				var follow_direction := camera_forward.normalized().rotated(up_direction, slide_steer_angle)
-				var turn_angle := slide_direction.signed_angle_to(follow_direction, up_direction)
-				var follow_weight := 1.0 - exp(-slide_camera_follow_speed * delta)
-				var camera_turn := turn_angle * follow_weight
-				slide_mouse_turn_rate = camera_turn / maxf(delta, 0.001)
-				slide_direction = slide_direction.rotated(up_direction, camera_turn).normalized()
-		var turned_angle := 0.0
-		if not previous_slide_direction.is_zero_approx() and not slide_direction.is_zero_approx():
-			turned_angle = absf(previous_slide_direction.signed_angle_to(slide_direction, up_direction))
-		current_slide_speed *= exp(-slide_turn_friction * turned_angle)
-		if grounded and not slide_hopping:
-			current_slide_speed = _apply_slide_friction(current_slide_speed, delta)
-			if get_floor_angle() > deg_to_rad(1.0):
-				var downhill_direction := get_floor_normal().slide(up_direction).normalized()
-				var downhill_alignment := slide_direction.dot(downhill_direction)
-				if downhill_alignment > 0.001 and not ramp_slide_boost_active:
-					current_slide_speed *= ramp_slide_speed_multiplier
-					ramp_slide_boost_active = true
-				elif downhill_alignment < -0.001:
-					current_slide_speed = maxf(current_slide_speed - uphill_slide_deceleration * -downhill_alignment * delta, 0.0)
-		horizontal_velocity = slide_direction * current_slide_speed
-		if grounded:
-			velocity.y = 0.0
-		if current_slide_speed <= 0.1 and not is_on_wall() and slide_wall_elapsed <= 0.0:
-			horizontal_velocity = Vector3.ZERO
-			_end_slide()
-	elif grounded:
-		# Ground input still changes speed immediately, without momentum.
-		horizontal_velocity = Vector3.ZERO if is_crouching or collision.shape.height < standing_height else direction * move_speed
-		velocity.y = 0.0
-	elif not input_direction.is_zero_approx():
-		horizontal_velocity = _steer_in_air(horizontal_velocity, direction, delta)
-
-	if jumping and grounded and dash_remaining <= 0.0 and not slide_hopping:
-		horizontal_velocity = dash_direction * ground_dash_jump_speed if ground_dash_jumping else direction * move_speed
-
-	if wall_jump_push_remaining > 0.0 and not grounded:
-		# Briefly preserve the launch so steering cannot erase the wall boost.
-		horizontal_velocity = wall_jump_direction * wall_jump_push_speed + wall_jump_along_velocity
-
-	velocity.x = horizontal_velocity.x
-	velocity.z = horizontal_velocity.z
-	if dash_remaining > 0.0:
-		# Hold altitude throughout the dash, even when entered while falling.
-		velocity.y = 0.0
-	elif jumping:
-		ground_dash_jump_remaining = 0.0
-		if not slide_hopping:
-			_end_slide()
-		_update_slide_posture(delta)
-		velocity.y = jump_velocity
-		jump_buffer_remaining = 0.0
-		coyote_remaining = 0.0
-	elif is_ground_pounding:
-		velocity.y = -ground_pound_speed
-	elif is_wall_running:
-		velocity.y = maxf(velocity.y - wall_run_gravity * delta, -wall_run_max_fall_speed)
-	elif not grounded:
-		velocity.y = maxf(velocity.y - gravity * delta, -terminal_fall_speed)
-		var wall_friction_active := is_on_wall() and (is_sliding or direction.dot(get_wall_normal()) < -0.1)
-		if wall_friction_active and velocity.y < -wall_slide_fall_speed and wall_jump_push_remaining <= 0.0:
-			# Sliding contact also brakes falling without requiring directional input.
-			velocity.y = move_toward(velocity.y, -wall_slide_fall_speed, wall_friction_deceleration * delta)
-
-	move_and_slide()
-	if is_wall_running and (is_on_floor() or _get_current_wall_hit().is_empty()):
-		_end_wall_run(not is_on_floor())
-	if grounded and not is_on_floor() and is_sliding and not jumping and not ramp_slide_boost_active and dash_remaining <= 0.0:
-		# Earn a ledge boost once; hopping never repeatedly multiplies velocity.
-		ramp_slide_boost_active = true
-		velocity.x *= ramp_slide_speed_multiplier
-		velocity.z *= ramp_slide_speed_multiplier
-		current_slide_speed = Vector2(velocity.x, velocity.z).length()
-	if not grounded and is_on_floor():
-		airborne_fov_boost = 0.0
-		wall_jump_push_remaining = 0.0
-		if dash_remaining <= 0.0 and not is_sliding:
-			# Landing clears airborne momentum before the next ground movement tick.
-			velocity.x = 0.0
-			velocity.z = 0.0
-	# end gp upon colliding with floor
-	if is_ground_pounding and is_on_floor():
-		ground_pound_shake_remaining = ground_pound_shake_duration
-		is_ground_pounding = false
-		# Require a new Ctrl press instead of sliding from the pound input.
-		slide_requires_release = Input.is_action_pressed("slide")
-		velocity.y = 0.0
-	if is_sliding and dash_remaining <= 0.0:
-		# Count only continuous wall contact while horizontal movement is blocked.
-		var remaining_motion := Vector3(velocity.x, 0.0, velocity.z)
-		# Collisions may remove momentum; never restore it to an old target speed.
-		current_slide_speed = minf(current_slide_speed, remaining_motion.length())
-		var actual_motion := get_position_delta().slide(up_direction)
-		if is_on_wall():
-			slide_wall_normal = get_wall_normal()
-			if not slide_direction.is_zero_approx():
-				# Only impacts within roughly 26 degrees of straight into the wall count.
-				slide_wall_head_on = slide_direction.dot(-slide_wall_normal) >= 0.9
-		# Probe retained contact because a stopped slide has no velocity into the wall.
-		var touching_wall := is_on_wall() or (slide_wall_elapsed > 0.0 and test_move(global_transform, -slide_wall_normal * 0.03))
-		var blocked_by_wall := touching_wall and slide_wall_head_on and actual_motion.length() <= 0.1 * delta
-		slide_wall_elapsed = slide_wall_elapsed + delta if blocked_by_wall else 0.0
-		if remaining_motion.length() <= 0.1:
-			# A stopped slide loses its boosts; glancing wall motion retains them.
-			ramp_slide_boost_active = false
-			is_dash_sliding = false
-		slide_direction = remaining_motion.normalized() if remaining_motion.length() > 0.1 else Vector3.ZERO
-		if slide_wall_elapsed >= slide_wall_cancel_seconds:
-			_end_slide()
-			is_crouching = false
-			slide_requires_release = true
-			slide_wall_head_on = false
-			slide_wall_elapsed = 0.0
-			ramp_slide_boost_active = false
-			_update_slide_posture(delta)
-
-	if global_position.y < -20.0:
-		_end_wall_run(false)
-		wall_run_blocked_surface = null
-		wall_run_used = false
-		wall_run_transfer_surface = null
-		wall_run_transfer_normal = Vector3.ZERO
-		global_transform = spawn_transform
-		velocity = Vector3.ZERO
-		camera_pitch = 0.0
-		camera_roll = 0.0
-		revolver_recoil_active = false
-		revolver_recoil_pitch = 0.0
-		revolver_recoil_roll = 0.0
-		revolver_recoil_back = 0.0
-		slide_mouse_turn_rate = 0.0
-		slide_mouse_tilt = 0.0
-		slide_mouse_tilt_velocity = 0.0
-		camera.fov = base_camera_fov
-		airborne_fov_boost = 0.0
-		ground_pound_shake_remaining = 0.0
-		camera.h_offset = 0.0
-		camera.v_offset = 0.0
-		coyote_remaining = 0.0
-		jump_buffer_remaining = 0.0
-		wall_jumps_used = 0
-		wall_jump_push_remaining = 0.0
-		slide_wall_elapsed = 0.0
-		slide_requires_release = false
-		slide_wall_head_on = false
-		_end_slide()
-		is_crouching = false
-		is_ground_pounding = false
-		ramp_slide_boost_active = false
-		dash_remaining = 0.0
-		ground_dash_jump_remaining = 0.0
-		dash_charges = MAX_DASH_CHARGES
-		dash_recharge_elapsed = 0.0
-		_update_slide_posture(1.0)
-		_reset_camera_follow()
-
-	_update_dash_recharge(delta)
-	dash_display.set_dash_state(dash_charges, MAX_DASH_CHARGES, dash_recharge_elapsed / dash_recharge_seconds)
-
-
-func _update_dash_recharge(delta: float) -> void:
-	if dash_charges >= MAX_DASH_CHARGES:
-		dash_recharge_elapsed = 0.0
-		return
-	dash_recharge_elapsed += delta
-	while dash_recharge_elapsed >= dash_recharge_seconds and dash_charges < MAX_DASH_CHARGES:
-		dash_recharge_elapsed -= dash_recharge_seconds
-		dash_charges += 1
-	if dash_charges == MAX_DASH_CHARGES:
-		dash_recharge_elapsed = 0.0
-
-
-func _update_slide_posture(_delta: float) -> void:
-	var stay_low: bool = is_sliding or is_crouching or (collision.shape.height < standing_height and not _can_stand())
-	var height := slide_height if stay_low else standing_height
-	collision.shape.height = height
-	collision.position.y = height * 0.5
-	camera_eye_target = slide_camera_height if stay_low else standing_camera_height
-
-
-func _can_stand() -> bool:
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = standing_shape
-	query.transform = global_transform
-	# Lift the query slightly to avoid counting the floor as an obstruction.
-	query.transform.origin += up_direction * (standing_height * 0.5 + 0.02)
-	query.collision_mask = collision_mask
-	query.exclude = [get_rid()]
-	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+    spawn_transform = global_transform
+    standing_camera_height = camera.position.y
+    camera_eye_height = standing_camera_height
+    collision.shape = collision.shape.duplicate()
+    standing_shape = collision.shape.duplicate()
+    standing_height = standing_shape.height
+    camera_pitch = camera.rotation.x
+    camera.top_level = true
+    camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+    base_camera_fov = camera.fov
+    dash_display = Control.new()
+    dash_display.name = "DashBars"
+    dash_display.set_script(preload("res://scripts/ui/dash_charge_bars.gd"))
+    $HUD.add_child(dash_display)
+    dash_display.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+    dash_display.position = Vector2(24, -40)
+    dash_display.size = Vector2(220, 40)
+    dash_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    camera.get_node("WeaponHolder").shot_fired.connect(_start_revolver_camera_recoil)
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    _reset_camera_follow()
 
 func _has_movement_control() -> bool:
-	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+    return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("ui_cancel"):
+        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    elif event is InputEventMouseMotion and _has_movement_control():
+        var yaw: float = -event.relative.x * mouse_sensitivity
+        pending_mouse_turns.append(yaw)
+        rotate_y(yaw)
+        camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity, deg_to_rad(-89.0), deg_to_rad(89.0))
+        _sync_camera_orientation()
 
-func _find_wall(wish_direction: Vector3, required_surface: Object = null) -> Dictionary:
-	for probe in [wall_probe_left, wall_probe_right]:
-		if not probe.is_colliding():
-			continue
-		var surface: Object = probe.get_collider()
-		if surface == wall_run_blocked_surface:
-			continue
-		if required_surface != null and surface != required_surface:
-			continue
-		var normal: Vector3 = probe.get_collision_normal()
+func _physics_process(delta: float) -> void:
+    _update_dash_recharge(delta)
+    if _has_movement_control() and Input.is_action_just_pressed("dash"):
+        _start_dash()
+    var input_direction := Vector2.ZERO
+    if _has_movement_control():
+        input_direction = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+    var direction := global_basis * Vector3(input_direction.x, 0, input_direction.y)
+    var horizontal := Vector3(velocity.x, 0, velocity.z)
+    var yaw_distance := 0.0
+    var signed_yaw := 0.0
+    var mouse_turn_reversed := false
+    var turn_reversed := _track_move_direction(input_direction)
+    for yaw in pending_mouse_turns:
+        yaw_distance += absf(yaw)
+        signed_yaw += yaw
+        var reversed := _track_mouse_turn_direction(yaw)
+        mouse_turn_reversed = mouse_turn_reversed or reversed
+        turn_reversed = turn_reversed or reversed
+    pending_mouse_turns.clear()
+    if _has_movement_control():
+        _update_mouse_turn_speed(yaw_distance, delta)
+    else:
+        mouse_turn_speed_degrees = 0.0
+    air_mouse_yaw = signed_yaw
+    var grounded := is_on_floor()
+    var slide_requested := _has_movement_control() and Input.is_action_pressed("slide") and dash_remaining <= 0.0
+    if not slide_requested:
+        if is_sliding:
+            slide_exit_braking = true
+        is_sliding = false
+        slide_reversal_braking = false
+    elif grounded and not is_sliding:
+        horizontal = _begin_slide(horizontal)
+    _update_slide_posture()
+    if is_sliding:
+        # Ignore S completely, including in combined keys and pendulum activation.
+        input_direction = Vector2(Input.get_axis("move_left", "move_right"), -Input.get_action_strength("move_forward")).limit_length()
+    slide_mouse_turn_rate = signed_yaw / maxf(delta, 0.001) if is_sliding and not input_direction.is_zero_approx() else 0.0
+    var jumping := grounded and _has_movement_control() and Input.is_action_pressed("jump")
+    if jumping:
+        turn_reversal_braking = false
+    if is_sliding:
+        horizontal = _advance_slide(horizontal, input_direction, mouse_turn_speed_degrees, yaw_distance > 0.00001, mouse_turn_reversed, delta, signed_yaw)
+    elif collision.shape.height < standing_height:
+        horizontal = Vector3.ZERO
+    elif slide_exit_braking and grounded and not jumping:
+        horizontal = _settle_slide_exit(horizontal, direction, delta)
+    elif not jumping:
+        horizontal = _advance_turn_reversal(horizontal, direction, mouse_turn_speed_degrees, yaw_distance > 0.00001, turn_reversed, delta, not grounded)
+    velocity.x = horizontal.x
+    velocity.z = horizontal.z
+    if grounded:
+        velocity.y = jump_velocity if jumping else 0.0
+    else:
+        velocity.y = maxf(velocity.y - gravity * delta, -terminal_fall_speed)
+    if dash_remaining > 0.0:
+        velocity = dash_direction * dash_speed
+        dash_remaining = maxf(0.0, dash_remaining - delta)
+    var incoming := Vector3(velocity.x, 0, velocity.z)
+    move_and_slide()
+    if not grounded and is_on_floor() and not is_sliding and dash_remaining <= 0.0:
+        slide_exit_braking = true
+    if is_sliding:
+        for i in get_slide_collision_count():
+            var normal := get_slide_collision(i).get_normal()
+            if absf(normal.y) < 0.2:
+                var bounced := _resolve_slide_wall(incoming, normal)
+                velocity.x = bounced.x
+                velocity.z = bounced.z
+                if not bounced.is_zero_approx():
+                    slide_direction = bounced.normalized()
+                break
+    if global_position.y < -20.0:
+        _respawn()
+    speed_display.text = "%.1f u/s" % Vector2(velocity.x, velocity.z).length()
+    dash_display.set_dash_state(dash_charges, 3, dash_recharge_elapsed / maxf(dash_recharge_seconds, 0.001))
 
-		#reject floors/ceilings/ramps
-		if absf(normal.y) > 0.2:
-			continue
-		var flat_normal := Vector3(normal.x, 0.0, normal.z).normalized()
-		if flat_normal.is_zero_approx():
-			continue
+func _get_dash_direction() -> Vector3:
+    if Input.is_action_pressed("move_forward"):
+        return (global_basis * Basis(Vector3.RIGHT, camera_pitch) * Vector3.FORWARD).normalized()
+    var lateral := Input.get_axis("move_left", "move_right")
+    var backward := Input.get_action_strength("move_backward")
+    var local := Vector3(lateral, 0.0, backward)
+    if local.is_zero_approx():
+        local = Vector3.FORWARD
+    return (global_basis * local).normalized()
 
-		#project movement onto wall
-		var along_wall := wish_direction.slide(flat_normal)
-		along_wall.y = 0.0
+func _start_dash() -> bool:
+    if dash_charges <= 0 or is_sliding:
+        return false
+    dash_charges -= 1
+    dash_direction = _get_dash_direction()
+    dash_remaining = dash_duration
+    velocity = dash_direction * dash_speed
+    turn_reversal_braking = false
+    slide_exit_braking = false
+    slide_pending_yaw = 0.0
+    return true
 
-		#reject near head on approaches
-		if along_wall.length() < 0.4:
-			continue
+func _update_dash_recharge(delta: float) -> void:
+    if dash_charges >= 3:
+        dash_recharge_elapsed = 0.0
+        return
+    dash_recharge_elapsed += delta
+    while dash_recharge_elapsed >= maxf(dash_recharge_seconds, 0.001) and dash_charges < 3:
+        dash_recharge_elapsed -= maxf(dash_recharge_seconds, 0.001)
+        dash_charges += 1
+    if dash_charges == 3:
+        dash_recharge_elapsed = 0.0
 
-		return {
-			"surface": surface,
-			"normal": flat_normal,
-			"direction": along_wall.normalized()
-		}
-	return {}
+func _slide_speed() -> float:
+    return move_speed * slide_speed_multiplier
 
+func _begin_slide(horizontal: Vector3) -> Vector3:
+    is_sliding = true
+    slide_pending_yaw = 0.0
+    slide_resume_steering = false
+    slide_exit_braking = false
+    slide_reversal_braking = false
+    if horizontal.length() <= 0.1:
+        slide_direction = -global_basis.z
+        return Vector3.ZERO
+    slide_direction = horizontal.normalized()
+    return slide_direction * maxf(horizontal.length(), _slide_speed())
 
-func _get_current_wall_hit() -> Dictionary:
-	if not is_instance_valid(wall_run_surface):
-		return {}
-	if wall_run_normal.is_zero_approx():
-		return {}
+func _settle_slide_exit(horizontal: Vector3, direction: Vector3, delta: float) -> Vector3:
+    var speed := horizontal.length()
+    var target_speed := move_speed if not direction.is_zero_approx() else 0.0
+    if speed <= target_speed + 0.001:
+        slide_exit_braking = false
+        return _advance_horizontal_movement(horizontal, direction, 0.0, false, delta)
+    var reduced := maxf(target_speed, speed - _braking_rate() * slide_exit_friction_multiplier * delta)
+    var result := horizontal.normalized() * reduced
+    if not direction.is_zero_approx():
+        result = _steer_ground_heading(result, direction, delta)
+    if reduced <= target_speed + 0.001:
+        slide_exit_braking = false
+    return result
 
-	var origin := global_position + Vector3.UP * 1.0
-	var endpoint := origin - wall_run_normal * 1.1
-	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, collision_mask, [get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+func _advance_slide(horizontal: Vector3, input_direction: Vector2, rate: float, mouse_active: bool, reversed: bool, delta: float, mouse_yaw: float = 0.0) -> Vector3:
+    var base := _slide_speed()
+    if reversed and horizontal.length() > base:
+        slide_reversal_braking = true
+    var side_input := absf(input_direction.x) > 0.001
+    var steering_key := side_input or input_direction.y < 0.0
+    var measured_turn_rate := maxf(rate, absf(rad_to_deg(mouse_yaw)) / maxf(delta, 0.000001))
+    var sharp_turn := steering_key and mouse_active and measured_turn_rate > slide_sharp_turn_degrees_per_second
+    if steering_key:
+        slide_pending_yaw += mouse_yaw
+    else:
+        slide_pending_yaw = 0.0
+        # After coasting, pressing a steering key re-engages directional control.
+        slide_resume_steering = true
+    var can_steer := steering_key and (mouse_active or absf(slide_pending_yaw) > 0.00001 or (slide_resume_steering and input_direction.y < 0.0))
+    if can_steer and horizontal.length() > 0.1:
+        # Spread camera yaw over a few frames for a small, responsive steering ease.
+        var eased_yaw := slide_pending_yaw * (1.0 - exp(-delta / 0.025))
+        slide_pending_yaw -= eased_yaw
+        horizontal = horizontal.rotated(up_direction, eased_yaw)
+        var speed := horizontal.length()
+        # Movement keys choose a camera-relative push. Mouse yaw rotates that force,
+        # bending existing slide momentum rather than rotating it directly toward the view.
+        var steering_input := Vector3(input_direction.x, 0.0, minf(input_direction.y, 0.0))
+        if not mouse_active and absf(eased_yaw) <= 0.00001:
+            steering_input.x = 0.0
+        var push := global_basis * steering_input * move_speed * slide_side_acceleration_multiplier * delta
+        var steered := horizontal + push
+        if not steered.is_zero_approx():
+            horizontal = steered.normalized() * speed
+        slide_direction = horizontal.normalized()
+        if not slide_reversal_braking and not sharp_turn:
+            horizontal = _apply_turn_momentum(horizontal, horizontal.normalized(), rate, delta, turn_momentum_max_speed * slide_speed_multiplier, slide_speed_multiplier)
+    if sharp_turn:
+        # Excessive flicks scrub speed instead of feeding the normal turn boost.
+        var penalty := clampf(measured_turn_rate / maxf(slide_sharp_turn_degrees_per_second, 1.0), 1.0, 4.0)
+        return _drain_momentum(horizontal, 0.0, delta * penalty)
+    if slide_reversal_braking or not can_steer:
+        horizontal = _drain_momentum(horizontal, base, delta)
+    if horizontal.length() <= base + 0.001:
+        slide_reversal_braking = false
+    return horizontal
 
-	if hit.is_empty():
-		return {}
-	if hit["collider"] != wall_run_surface:
-		return {}
+func _resolve_slide_wall(incoming: Vector3, normal: Vector3) -> Vector3:
+    var speed := incoming.length()
+    if speed <= 0.001:
+        return Vector3.ZERO
+    var wall_normal := normal.slide(up_direction).normalized()
+    if -incoming.normalized().dot(wall_normal) >= slide_head_on_dot:
+        return Vector3.ZERO
+    var along := incoming.slide(wall_normal)
+    return along.normalized() * speed if not along.is_zero_approx() else Vector3.ZERO
 
-	var normal: Vector3 = hit["normal"]
+func _update_slide_posture() -> void:
+    var low := is_sliding
+    if not low and collision.shape.height < standing_height:
+        var query := PhysicsShapeQueryParameters3D.new()
+        query.shape = standing_shape
+        query.transform = global_transform
+        query.transform.origin += up_direction * (standing_height * 0.5 + 0.02)
+        query.collision_mask = collision_mask
+        query.exclude = [get_rid()]
+        low = not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+    collision.shape.height = slide_height if low else standing_height
+    collision.position.y = collision.shape.height * 0.5
 
-	if absf(normal.y) > 0.2:
-		return {}
-	if normal.dot(wall_run_normal) < 0.7:
-		return {}
-	return hit
+func _braking_rate() -> float:
+    return move_speed / maxf(stopping_seconds, 0.001)
 
+func _drain_momentum(horizontal: Vector3, minimum_speed: float, delta: float) -> Vector3:
+    var speed := horizontal.length()
+    var floor_speed := minf(speed, minimum_speed)
+    return horizontal.normalized() * maxf(floor_speed, speed - _braking_rate() * delta)
 
-func _refresh_wall_lockout() -> void:
-	if wall_run_blocked_surface == null:
-		return
-	var still_touching := false
-	for probe in [wall_probe_left, wall_probe_right]:
-		if probe.is_colliding():
-			if probe.get_collider() == wall_run_blocked_surface:
-				still_touching = true
-	if not still_touching:
-		wall_run_blocked_surface = null
+func _track_move_direction(input_direction: Vector2) -> bool:
+    if input_direction.is_zero_approx():
+        return false
+    var next := input_direction.normalized()
+    var changed := not last_move_input.is_zero_approx() and next.dot(last_move_input) < 0.999
+    last_move_input = next
+    return changed
 
-func _end_wall_run(block_same_wall: bool) -> void:
-	if not is_wall_running:
-		return
-	if block_same_wall:
-		wall_run_blocked_surface = wall_run_surface
+func _track_mouse_turn_direction(yaw: float) -> bool:
+    if absf(yaw) < 0.00001:
+        return false
+    var next_sign := signf(yaw)
+    var reversed := last_mouse_turn_sign != 0.0 and next_sign != last_mouse_turn_sign
+    last_mouse_turn_sign = next_sign
+    return reversed
 
-	is_wall_running = false
-	wall_run_remaining = 0.0
-	wall_run_surface = null
-	wall_run_normal = Vector3.ZERO
-	wall_run_direction = Vector3.ZERO
+func _advance_turn_reversal(horizontal: Vector3, direction: Vector3, rate: float, mouse_active: bool, reversed: bool, delta: float, airborne: bool = false) -> Vector3:
+    if airborne:
+        # Alternating strafes and mouse turns must not trigger the standing reversal brake.
+        turn_reversal_braking = false
+        return _advance_air_movement(horizontal, direction, rate, mouse_active, delta)
+    if reversed and horizontal.length() > move_speed:
+        turn_reversal_braking = true
+    var result: Vector3
+    if turn_reversal_braking:
+        result = _drain_momentum(horizontal, 0.0 if direction.is_zero_approx() else move_speed, delta)
+        if not airborne and not direction.is_zero_approx():
+            result = _steer_ground_heading(result, direction, delta)
+    else:
+        result = _advance_air_movement(horizontal, direction, rate, mouse_active, delta) if airborne else _advance_horizontal_movement(horizontal, direction, rate, mouse_active, delta)
+    if result.length() <= move_speed + 0.001:
+        turn_reversal_braking = false
+    return result
 
-func _update_wall_run_state(grounded: bool, wish_direction: Vector3, horizontal_velocity: Vector3, delta: float, skip_start: bool) -> void:
-	wall_probe_left.force_raycast_update()
-	wall_probe_right.force_raycast_update()
-	_refresh_wall_lockout()
+func _advance_air_movement(horizontal: Vector3, direction: Vector3, rate: float, mouse_active: bool, delta: float) -> Vector3:
+    var local_input := global_basis.inverse() * direction
+    if local_input.z > 0.001 or (_has_movement_control() and Input.is_action_pressed("move_backward")):
+        return _drain_momentum(horizontal, 0.0, delta)
+    if not direction.is_zero_approx():
+        if mouse_active:
+            horizontal = horizontal.rotated(up_direction, air_mouse_yaw)
+        var wish := direction.normalized()
+        var add_speed := move_speed * minf(direction.length(), 1.0) - horizontal.dot(wish)
+        if add_speed > 0.0:
+            var matched := mouse_active and absf(local_input.x) > 0.001 and local_input.x * air_mouse_yaw < 0.0
+            var acceleration := air_acceleration * (matched_air_strafe_multiplier if matched else 1.0)
+            horizontal += wish * minf(add_speed, acceleration * delta)
+    # Air momentum coasts freely; strong settling friction begins on landing.
+    return horizontal
 
-	if grounded:
-		_end_wall_run(false)
-		wall_run_blocked_surface = null
-		return
-	if skip_start or dash_remaining > 0.0 or is_ground_pounding or is_sliding or wall_jump_push_remaining > 0.0 or not _has_movement_control():
-		_end_wall_run(true)
-		return
-	var forward := -global_transform.basis.z.slide(up_direction).normalized()
-	var input_is_forward := wish_direction.is_zero_approx() or wish_direction.normalized().dot(forward) > 0.0
-	if not input_is_forward or (is_wall_running and wall_run_direction.dot(forward) < 0.7):
-		_end_wall_run(true)
-		return
-	if is_wall_running:
-		wall_run_remaining -= delta
-		if wall_run_remaining <= 0.0:
-			_end_wall_run(true)
-			return
-		var current_wall := _get_current_wall_hit()
-		if current_wall.is_empty():
-			_end_wall_run(true)
-			return
-		var normal: Vector3 = current_wall["normal"]
-		wall_run_normal = Vector3(normal.x, 0.0, normal.z).normalized()
-		var new_direction := wall_run_direction.slide(wall_run_normal)
-		new_direction.y = 0.0
-		if new_direction.is_zero_approx():
-			_end_wall_run(true)
-			return
-		wall_run_direction = new_direction.normalized()
-		return
+func _advance_horizontal_movement(horizontal: Vector3, direction: Vector3, rate: float, mouse_active: bool, delta: float) -> Vector3:
+    var speed := horizontal.length()
+    if direction.is_zero_approx():
+        return _drain_momentum(horizontal, 0.0, delta)
+    if speed > 0.05 and horizontal.dot(direction) < -0.001:
+        return _steer_ground_heading(_drain_momentum(horizontal, move_speed, delta), direction, delta)
+    horizontal = _steer_mouse_curve(horizontal, direction, rate if mouse_active else 0.0, delta)
+    var accelerated := move_toward(speed, move_speed, move_speed / maxf(acceleration_seconds, 0.001) * delta) if speed < move_speed else speed
+    var heading := _steer_ground_heading(horizontal, direction, delta)
+    horizontal = heading.normalized() * accelerated
+    if not mouse_active:
+        return _drain_momentum(horizontal, move_speed, delta)
+    horizontal = _apply_turn_momentum(horizontal, direction, rate, delta)
+    return _apply_standing_friction(horizontal, true, delta)
 
-	if wall_run_used and not is_instance_valid(wall_run_transfer_surface):
-		return
-	if horizontal_velocity.length() < wall_run_min_entry_speed:
-		return
+func _apply_standing_friction(horizontal: Vector3, moving: bool, delta: float) -> Vector3:
+    if not moving:
+        return _drain_momentum(horizontal, 0.0, delta)
+    var speed := horizontal.length()
+    # Normal walking has enough traction to maintain its baseline; excess speed meets ground drag.
+    var floor_speed := minf(speed, move_speed)
+    var remaining := maxf(floor_speed, speed - move_speed * standing_friction * delta)
+    return horizontal.normalized() * remaining
 
-	if horizontal_velocity.normalized().dot(forward) < 0.7:
-		return
-	var new_wall := _find_wall(forward)
+func _steer_ground_heading(horizontal: Vector3, direction: Vector3, delta: float) -> Vector3:
+    if horizontal.is_zero_approx():
+        return direction.normalized()
+    var turn := horizontal.signed_angle_to(direction.normalized(), up_direction)
+    var allowance := PI / maxf(ground_turn_seconds, 0.001) * delta
+    return horizontal.rotated(up_direction, clampf(turn, -allowance, allowance))
 
-	if new_wall.is_empty() or Vector3(new_wall["direction"]).dot(forward) < 0.7:
-		return
+func _update_mouse_turn_speed(yaw_distance: float, delta: float) -> void:
+    var measured := absf(rad_to_deg(yaw_distance)) / maxf(delta, 0.000001)
+    var blend := 1.0 - exp(-delta / maxf(turn_speed_smoothing_seconds, 0.000001))
+    mouse_turn_speed_degrees = lerpf(mouse_turn_speed_degrees, measured, blend)
 
-	if wall_run_used:
-		var opposite_surface: Object = new_wall["surface"]
-		var opposite_normal: Vector3 = new_wall["normal"]
-		if opposite_surface == wall_run_transfer_surface or opposite_normal.dot(wall_run_transfer_normal) > -0.7:
-			return
-	wall_run_transfer_surface = null
-	wall_run_transfer_normal = Vector3.ZERO
-	is_wall_running = true
-	# Entering a run cancels jump rise or fall before wall-run gravity takes over.
-	velocity.y = 0.0
-	wall_run_used = true
-	wall_run_remaining = wall_run_duration
-	wall_run_surface = new_wall["surface"]
-	wall_run_normal = new_wall["normal"]
-	wall_run_direction = new_wall["direction"]
+func _steer_mouse_curve(horizontal: Vector3, direction: Vector3, rate: float, delta: float) -> Vector3:
+    if horizontal.length() < 1.0 or direction.is_zero_approx() or rate < 1.0:
+        return horizontal
+    # Follow a continuous curve without fighting its lateral acceleration each frame.
+    # A genuine reversal still goes through the normal momentum braking path.
+    if horizontal.normalized().dot(direction.normalized()) < -0.001:
+        return horizontal
+    var angle := horizontal.signed_angle_to(direction.normalized(), up_direction)
+    var allowance := deg_to_rad(maxf(360.0, rate * 1.5)) * delta
+    return horizontal.rotated(up_direction, clampf(angle, -allowance, allowance))
 
-	coyote_remaining = 0.0
+func _apply_turn_momentum(horizontal: Vector3, direction: Vector3, rate: float, delta: float, speed_cap: float = -1.0, gain_scale: float = 1.0) -> Vector3:
+    var speed := horizontal.length()
+    if speed < 1.0 or rate < 1.0 or direction.is_zero_approx():
+        return horizontal
+    var peak := maxf(turn_peak_degrees_per_second, 1.0)
+    var alignment := horizontal.normalized().dot(direction.normalized())
+    if alignment < -0.001:
+        return _drain_momentum(horizontal, 0.0, delta)
+    var cap := maxf(turn_momentum_max_speed if speed_cap < 0.0 else speed_cap, 1.0)
+    if speed >= cap:
+        return horizontal
+    # Tighter continuous curves keep strengthening the gain, including above the reference rate.
+    var control := pow(maxf(rate / peak, 0.0), turn_gain_curve)
+    var next_speed := cap - (cap - speed) * exp(-turn_momentum_gain * gain_scale * control * delta / cap)
+    return horizontal.normalized() * next_speed
 
-func _update_movement_camera_tilt(delta: float) -> void:
-	var target_tilt: float = 0.0
-	var tilt_speed := slide_camera_tilt_speed
-	if is_wall_running:
-		var wall_side: float = wall_run_normal.dot(global_transform.basis.x)
-		target_tilt = -wall_side * deg_to_rad(wall_run_camera_tilt)
-		tilt_speed = wall_run_camera_tilt_speed
-	elif is_sliding:
-		var steer_fraction := slide_steer_angle / maxf(deg_to_rad(slide_steer_angle_degrees), 0.001)
-		target_tilt = clampf(steer_fraction, -1.0, 1.0) * deg_to_rad(slide_camera_tilt)
+func _respawn() -> void:
+    dash_charges = 3
+    dash_remaining = 0.0
+    dash_recharge_elapsed = 0.0
+    global_transform = spawn_transform
+    velocity = Vector3.ZERO
+    pending_mouse_turns.clear()
+    mouse_turn_speed_degrees = 0.0
+    air_mouse_yaw = 0.0
+    last_mouse_turn_sign = 0.0
+    turn_reversal_braking = false
+    last_move_input = Vector2.ZERO
+    is_sliding = false
+    slide_exit_braking = false
+    slide_reversal_braking = false
+    collision.shape.height = standing_height
+    collision.position.y = standing_height * 0.5
+    camera_pitch = 0.0
+    camera_roll = 0.0
+    camera.fov = base_camera_fov
+    revolver_recoil_active = false
+    revolver_recoil_elapsed = 0.0
+    revolver_recoil_pitch = 0.0
+    revolver_recoil_roll = 0.0
+    revolver_recoil_back = 0.0
+    _reset_camera_follow()
 
-	var base_roll := camera_roll - slide_mouse_tilt
-	var mouse_target := 0.0
-	if is_sliding and not is_wall_running:
-		mouse_target = clampf(slide_mouse_turn_rate / deg_to_rad(120.0), -1.0, 1.0) * deg_to_rad(slide_mouse_tilt_degrees)
-	if is_wall_running:
-		slide_mouse_tilt = 0.0
-		slide_mouse_tilt_velocity = 0.0
-	else:
-		# A damped spring supplies inertia and a small settling sway instead of rigid roll.
-		var time_remaining := minf(delta, 0.1)
-		while time_remaining > 0.0:
-			var step := minf(time_remaining, 1.0 / 120.0)
-			var acceleration := (mouse_target - slide_mouse_tilt) * slide_mouse_tilt_spring - slide_mouse_tilt_velocity * slide_mouse_tilt_damping
-			slide_mouse_tilt_velocity += acceleration * step
-			slide_mouse_tilt += slide_mouse_tilt_velocity * step
-			time_remaining -= step
-		if absf(slide_mouse_tilt) < 0.00001 and absf(slide_mouse_tilt_velocity) < 0.00001 and is_zero_approx(mouse_target):
-			slide_mouse_tilt = 0.0
-			slide_mouse_tilt_velocity = 0.0
-	camera_roll = move_toward(base_roll, target_tilt, deg_to_rad(tilt_speed) * delta) + slide_mouse_tilt
-	_sync_camera_orientation()
+func _process(delta: float) -> void:
+    camera.fov = lerpf(camera.fov, base_camera_fov + (dash_fov_boost if dash_remaining > 0.0 else 0.0), 1.0 - exp(-18.0 * delta))
+    _update_revolver_camera_recoil(delta)
+    _update_slide_camera(delta)
+    _update_walk_bob(delta, get_real_velocity(), is_on_floor() and not is_sliding)
+    _update_camera_follow(delta)
 
+func _update_slide_camera(delta: float) -> void:
+    var low: bool = collision.shape.height < standing_height
+    camera_eye_height = lerpf(camera_eye_height, slide_camera_height if low else standing_camera_height, 1.0 - exp(-slide_camera_response * delta))
+    var target := -clampf(slide_mouse_turn_rate / deg_to_rad(720.0), -1.0, 1.0) * deg_to_rad(slide_pendulum_degrees) if is_sliding else 0.0
+    var remaining := minf(delta, 0.1)
+    while remaining > 0.0:
+        var step := minf(remaining, 1.0 / 120.0)
+        slide_pendulum_velocity += ((target - slide_pendulum_angle) * slide_pendulum_stiffness - slide_pendulum_velocity * slide_pendulum_damping) * step
+        slide_pendulum_angle += slide_pendulum_velocity * step
+        remaining -= step
 
-func _steer_in_air(horizontal_velocity: Vector3, direction: Vector3, delta: float) -> Vector3:
-	if direction.is_zero_approx():
-		return horizontal_velocity
-	var speed := horizontal_velocity.length()
-	var wish_direction := direction.normalized()
-	if speed > 0.001 and horizontal_velocity.normalized().dot(wish_direction) < -0.1:
-		# Opposing input gradually brakes through zero before accelerating backward.
-		return horizontal_velocity.move_toward(direction * move_speed, air_braking * delta)
-	if speed > 0.001:
-		# Steering preserves speed; only accelerate when below normal movement speed.
-		# Rotate forward and sideways steering without reducing momentum.
-		var turn_angle := horizontal_velocity.signed_angle_to(wish_direction, up_direction)
-		var max_turn := air_acceleration * delta / speed
-		var target_speed := maxf(speed, move_speed * direction.length())
-		var steered_speed := move_toward(speed, target_speed, air_acceleration * delta)
-		return horizontal_velocity.rotated(up_direction, clampf(turn_angle, -max_turn, max_turn)).normalized() * steered_speed
-	# Normal air movement accelerates toward run speed.
-	return horizontal_velocity.move_toward(direction * move_speed, air_acceleration * delta)
+func _update_walk_bob(delta: float, motion: Vector3, grounded: bool) -> void:
+    var horizontal := Vector3(motion.x, 0.0, motion.z)
+    var speed := horizontal.length()
+    var target_offset := Vector3.ZERO
+    var target_angles := Vector3.ZERO
+    if grounded and speed > 0.1:
+        var ratio := speed / maxf(move_speed, 0.001)
+        var strength := clampf(ratio, 0.0, 1.3)
+        walk_bob_phase = fposmod(walk_bob_phase + TAU * walk_bob_frequency * clampf(ratio, 0.0, 1.5) * delta, TAU)
+        var local_direction := global_basis.inverse() * horizontal.normalized()
+        var sway := sin(walk_bob_phase)
+        var step := sin(walk_bob_phase * 2.0)
+        target_offset = Vector3(sway * walk_bob_horizontal * (0.6 + 0.4 * absf(local_direction.x)) + step * 0.004 * local_direction.x, step * walk_bob_vertical, sway * 0.008 * local_direction.z) * strength
+        target_angles = Vector3(deg_to_rad(0.06) * step * local_direction.z, 0.0, deg_to_rad(0.12) * sway + deg_to_rad(0.2) * local_direction.x) * strength
+    var blend := 1.0 - exp(-walk_bob_smoothing * delta)
+    walk_bob_offset = walk_bob_offset.lerp(target_offset, blend)
+    walk_bob_angles = walk_bob_angles.lerp(target_angles, blend)
 
-
-func _update_impact_camera_shake(delta: float) -> void:
-	ground_pound_shake_remaining = maxf(ground_pound_shake_remaining - delta, 0.0)
-	if ground_pound_shake_remaining <= 0.0 or ground_pound_shake_duration <= 0.0:
-		camera.h_offset = 0.0
-		camera.v_offset = 0.0
-		return
-	var elapsed := ground_pound_shake_duration - ground_pound_shake_remaining
-	var fade := ground_pound_shake_remaining / ground_pound_shake_duration
-	var strength := ground_pound_shake_strength * fade * fade
-	# Projection offsets keep impact shake independent of look, posture, and lean.
-	camera.h_offset = sin(elapsed * 95.0) * strength * 0.6
-	camera.v_offset = sin(elapsed * 125.0) * strength
-
-
-func _update_dynamic_fov(delta: float) -> void:
-	var widening := airborne_fov_boost
-	if is_sliding:
-		widening = slide_fov_boost
-		if ramp_slide_boost_active and is_dash_sliding:
-			widening = boosted_dash_slide_fov_boost
-		elif is_dash_sliding:
-			widening = dash_slide_fov_boost
-		elif ramp_slide_boost_active:
-			widening = ramp_slide_fov_boost
-	if dash_remaining > 0.0:
-		widening = maxf(widening, dash_fov_boost)
-	if is_ground_pounding:
-		widening = maxf(widening, ground_pound_fov_boost)
-	if is_wall_running:
-		widening = maxf(widening, wall_run_fov_boost)
-	if wall_jump_push_remaining > 0.0:
-		widening = maxf(widening, wall_jump_fov_boost)
-	var target_fov := clampf(base_camera_fov + widening, 1.0, 179.0)
-	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-fov_transition_speed * delta))
-
-
-func _begin_slide(entry_velocity: Vector3, from_dash: bool) -> void:
-	is_sliding = true
-	is_crouching = true
-	is_dash_sliding = from_dash
-	ramp_slide_boost_active = false
-	slide_friction_elapsed = 0.0
-	slide_wall_elapsed = 0.0
-	slide_wall_head_on = false
-	slide_direction = entry_velocity.normalized()
-	slide_steer_angle = 0.0
-	current_slide_speed = slide_speed * (dash_slide_speed_multiplier if from_dash else 1.0)
-
-
-func _end_slide() -> void:
-	is_sliding = false
-	is_dash_sliding = false
-	ramp_slide_boost_active = false
-	current_slide_speed = 0.0
-	slide_friction_elapsed = 0.0
-	slide_steer_angle = 0.0
-
-
-func _apply_slide_friction(speed: float, delta: float) -> float:
-	# Ease into friction gently, then reach rest at eight grounded seconds.
-	var duration := maxf(slide_friction_seconds, 0.001)
-	var previous_progress := clampf(slide_friction_elapsed / duration, 0.0, 1.0)
-	slide_friction_elapsed = minf(slide_friction_elapsed + delta, duration)
-	var progress := slide_friction_elapsed / duration
-	if progress >= 1.0:
-		return 0.0
-	var previous_weight := maxf(1.0 - previous_progress * previous_progress, 0.001)
-	return speed * (1.0 - progress * progress) / previous_weight
-
-
-func _update_camera_follow(delta: float) -> void:
-	# Use the rendered body position rather than the last discrete physics step.
-	camera_eye_height = move_toward(camera_eye_height, camera_eye_target, slide_camera_transition_speed * delta)
-	camera.global_position = get_global_transform_interpolated().origin + up_direction * camera_eye_height + global_basis.z * revolver_recoil_back
-	_sync_camera_orientation()
-
+func _update_camera_follow(_delta: float) -> void:
+    camera.global_position = get_global_transform_interpolated().origin + up_direction * camera_eye_height + global_basis.z * revolver_recoil_back + global_basis * (walk_bob_offset + Vector3(slide_pendulum_angle * 0.12, 0, 0))
+    _sync_camera_orientation()
 
 func _sync_camera_orientation() -> void:
-	# Position is interpolated; mouse-driven yaw and pitch remain immediate.
-	camera.global_basis = global_basis * Basis.from_euler(Vector3(camera_pitch + revolver_recoil_pitch, 0.0, camera_roll + revolver_recoil_roll))
-
+    camera.global_basis = global_basis * Basis.from_euler(Vector3(camera_pitch + revolver_recoil_pitch + walk_bob_angles.x, 0, camera_roll + revolver_recoil_roll + walk_bob_angles.z + slide_pendulum_angle))
 
 func _reset_camera_follow() -> void:
-	# Initialize the interpolation pump before resetting spawn/teleport history.
-	get_global_transform_interpolated()
-	reset_physics_interpolation()
-	camera_eye_height = camera_eye_target
-	camera.global_position = global_position + up_direction * camera_eye_height
-	_sync_camera_orientation()
+    walk_bob_phase = 0.0
+    walk_bob_offset = Vector3.ZERO
+    walk_bob_angles = Vector3.ZERO
+    slide_mouse_turn_rate = 0.0
+    slide_pendulum_angle = 0.0
+    slide_pendulum_velocity = 0.0
+    get_global_transform_interpolated()
+    reset_physics_interpolation()
+    camera_eye_height = standing_camera_height
+    camera.global_position = global_position + up_direction * camera_eye_height
+    _sync_camera_orientation()
 
 
 func _start_revolver_camera_recoil() -> void:
-	revolver_recoil_elapsed = 0.0
-	revolver_recoil_active = true
+    revolver_recoil_elapsed = 0.0
+    revolver_recoil_active = true
 
 
 func _update_revolver_camera_recoil(delta: float) -> void:
-	if not revolver_recoil_active:
-		return
-	revolver_recoil_elapsed += delta
-	var duration := maxf(revolver_recoil_duration, 0.001)
-	var kick_seconds := minf(0.04, duration * 0.25)
-	var weight := 0.0
-	if revolver_recoil_elapsed >= duration:
-		revolver_recoil_active = false
-	elif revolver_recoil_elapsed < kick_seconds:
-		var progress := revolver_recoil_elapsed / kick_seconds
-		weight = 1.0 - pow(1.0 - progress, 3.0)
-	else:
-		var recover := (revolver_recoil_elapsed - kick_seconds) / (duration - kick_seconds)
-		weight = 1.0 - smoothstep(0.0, 1.0, recover)
-	# Add visual offsets, never modify the player's underlying mouse-look angles.
-	revolver_recoil_pitch = deg_to_rad(revolver_recoil_pitch_degrees) * weight
-	revolver_recoil_roll = -deg_to_rad(revolver_recoil_roll_degrees) * weight
-	revolver_recoil_back = revolver_recoil_distance * weight
+    if not revolver_recoil_active:
+        return
+    revolver_recoil_elapsed += delta
+    var duration := maxf(revolver_recoil_duration, 0.001)
+    var kick_seconds := minf(0.025, duration * 0.25)
+    var weight := 0.0
+    if revolver_recoil_elapsed >= duration:
+        revolver_recoil_active = false
+    elif revolver_recoil_elapsed < kick_seconds:
+        var progress := revolver_recoil_elapsed / kick_seconds
+        weight = 1.0 - pow(1.0 - progress, 3.0)
+    else:
+        var recover := (revolver_recoil_elapsed - kick_seconds) / (duration - kick_seconds)
+        weight = (1.0 - smoothstep(0.0, 1.0, recover)) * cos(recover * PI * 0.75)
+    # Add visual offsets, never modify the player's underlying mouse-look angles.
+    revolver_recoil_pitch = deg_to_rad(revolver_recoil_pitch_degrees) * weight
+    revolver_recoil_roll = -deg_to_rad(revolver_recoil_roll_degrees) * weight
+    revolver_recoil_back = revolver_recoil_distance * weight

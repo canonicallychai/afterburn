@@ -19,7 +19,6 @@ func set_dash_state(available: int, maximum: int, progress: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
-    draw_string(ThemeDB.fallback_font, Vector2(0, 14), "DASH", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.75, 0.86, 0.9))
     var bar_width := maxf((size.x - bar_gap * (capacity - 1)) / capacity, 1.0)
     for index in range(capacity):
         var bar := Rect2(Vector2(index * (bar_width + bar_gap), 24), Vector2(bar_width, bar_height))

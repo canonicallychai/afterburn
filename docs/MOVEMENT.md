@@ -1,137 +1,96 @@
 # Movement reference
 
-The controller is [first_person_player.gd](../scripts/player/first_person_player.gd). Values below describe the default exported settings; individual player instances can override them in Godot.
+The controller is `scripts/player/first_person_player.gd`. The bottom-left meter displays horizontal speed in u/s. Combat, weapon recoil, first-person overlays and menus remain independent of movement.
 
 ## Controls
 
 | Input | Behavior |
 |---|---|
-| WASD | Move on ground; steer momentum in air |
-| Space | Ground jump; immediate wall jump when airborne against a wall |
-| Shift | Dash; a new press interrupts an existing dash and spends another bar |
-| Ctrl on ground | Crouch at rest; slide from at least 6 m/s; cancels an active dash into a boosted slide |
-| Ctrl in air | Ground pound; interrupts dashes and wall runs |
-| A / D during slide | Steer up to 15 degrees each way; sharper turns shed momentum |
-| W during slide | Ease the slide heading toward camera yaw |
-| Space while sliding with Ctrl held | Hop with retained slide velocity and friction progress |
-| Space during ground dash, or within 0.2 s afterward | Boosted ground dash jump; costs an extra bar |
-| Esc / left click | Release / capture mouse |
+| WASD | Ground movement; gradual directional acceleration in air |
+| Hold Space | Jump on each landing, including while standing still |
+| Mouse yaw while moving | Build momentum; tighter continuous curves build speed faster |
+| Hold Ctrl | Slide in the current movement direction; lower camera and collider |
+| Ctrl at rest | Stationary slide posture; movement keys do not launch it |
+| W / WA / WD + mouse during slide | Steer slide toward camera yaw and apply turn boosting |
+| A / D + mouse yaw during slide | Apply camera-relative sideways steering force |
+| S during slide | No effect |
+| Release Ctrl | End slide and stand when overhead clearance permits |
 
-## Speed and timing values
+## Current defaults
 
-| Setting | Default |
+| Setting | Value |
 |---|---:|
-| Ground movement | 15 m/s |
-| Jump takeoff | 10 m/s upward |
-| Gravity / terminal fall | 48 m/s squared / 68.75 m/s |
-| Air steering / opposing-input braking | 90 m/s squared each |
-| Ground dash jump | 25 m/s horizontally |
-| Dash duration / average speed | 0.15 s / 90 m/s |
-| Dash start / finish speed | 135 / 75 m/s |
-| Dash recharge | 1 bar per 1 s; 3 stored bars |
-| Post-air-dash momentum | 6 m/s |
-| Minimum slide entry | 6 m/s |
-| Normal slide entry speed | Fixed 23.76 m/s, independent of entry momentum |
-| Crouch movement | None; stationary until standing |
-| Grounded slide friction | Stops after 8 cumulative grounded seconds; hops pause the clock |
-| Turn friction | Speed multiplied by exp(-0.05 x radians turned), in addition to ground friction |
-| Ramp / ledge boost | One 1.1 multiplier per slide; does not reset friction |
-| Uphill slide drag | Up to 18 m/s squared, scaled by uphill alignment |
-| Dash-slide entry | 1.4 times normal slide speed: fixed 33.264 m/s |
-| Head-on slide cancellation | 0.3 s blocked within about 26 degrees of head-on |
-| Wall-run entry / minimum speed | 8 / 16 m/s |
-| Wall-run maximum duration | 1.5 s per run |
-| Wall-run gravity / maximum fall | 5 m/s squared / 3 m/s |
-| Wall-run camera lean | 12 degrees |
-| Wall friction fall target | 6 m/s; braking strength 90 m/s squared |
-| Wall-jump outward push | 20 m/s for 0.18 s |
-| Wall-jump limit | 3 before landing |
-| Ground-pound descent | 81.25 m/s |
+| Walk target | 15.625 u/s |
+| Walk boost cap | 31.25 u/s |
+| Start / baseline stop time | 0.15 / 0.3 seconds |
+| Ground 180-degree steering time | 0.06 seconds |
+| Shared intentional speed-loss rate | 52.083 u/s per second |
+| Jump takeoff / gravity | 18 u/s / 28 u/s squared |
+| Jump height / airtime | Approximately 5.79 units / 1.29 seconds |
+| Air acceleration | 15.625 u/s squared |
+| Terminal fall speed | 71.615 u/s |
+| Slide entry multiplier | 92.4 / 40 = 2.31 |
+| Moving slide launch minimum | 36.09375 u/s; faster incoming speed is preserved |
+| Slide turn-boost cap | 72.1875 u/s (walking cap multiplied by 2.31) |
+| Standing / slide collider | 1.8 / 0.9 units |
+| Standing / slide eye height | 1.65 / 0.85 units, eased |
+| Slide pendulum | 8-degree target roll, spring stiffness 100 / damping 12 |
+| Head-on wall classification | Within approximately 26 degrees of directly into the wall |
+| Minimum rebound speed | 7.8125 u/s |
 
-## Rules and interactions
+## Walking, jumping and mouse momentum
 
-The first-person controller is an ULTRAKILL-inspired starting point with tunable values, rather than a reproduction of its exact physics. It currently includes:
+Walking reaches its baseline speed over 0.15 seconds. Ground heading responds independently from acceleration, including while boost decays. All intentional speed drains use the shared fixed countdown rate; higher speed takes proportionally longer to stop. Ground release drains to zero. Stopping mouse turning while moving drains boost toward walking speed.
 
-- A 15 m/s ground speed with instant direction changes and stopping. Dash speed does not carry into normal ground movement.
-- Ordinary grounded jumps start at normal movement speed. Boosted dash jumps and slide hops are explicit exceptions. Grounded WASD movement changes direction and stops instantly at 15 m/s. Landing clears horizontal air momentum immediately (active dashes and slides retain their own movement). Airborne movement retains horizontal velocity when input is released; WASD steers at 90 m/s squared. Forward and sideways air steering preserve speed. Opposing input gradually brakes at 90 m/s squared, then accelerates in the requested direction after slowing through zero. Below boosted speed, air control targets 15 m/s. Active dashes and slides use their own movement rules. Holding Ctrl while hopping an active slide retains its momentum; ordinary landing jumps do not inherit dash speed.
-- A 10 m/s jump under 48 m/s squared gravity reaches roughly 1 meter on flat ground, with about 0.42 seconds of airtime back to the same elevation. There is no double jump. Airborne wall jumps require contact; wall running activates automatically alongside a wall. Press Space while grounded during a ground dash to interrupt it, or within 0.2 seconds after it ends, to launch at 25 m/s horizontally in the dash direction (roughly 1.7 times running speed). This requires and consumes one additional dash bar and preserves momentum in the air; forward and sideways steering preserve its speed, while opposing input gradually slows it. Leaving the ground, jumping, starting another dash, or cancelling into a slide or ground pound clears the window. Holding Space does not repeat jumps.
-- A 0.1-second grace period for jumping after leaving an edge and a 0.12-second jump input buffer before landing.
-- Wall running: automatically activates while airborne alongside a wall at 8 m/s or more, only when traveling forward relative to where you face. Sideways or backward input blocks it, backward/sideways momentum cannot activate it, and turning away from the run direction ends it. Existing forward momentum works without input; no Space hold is required. Slides, dashes, ground pounds, head-on approaches, and wall-jump push-offs block activation. Entering a run cancels vertical momentum, including upward jump velocity. Each run lasts up to 1.5 seconds, moves along the wall at least 16 m/s while retaining faster entry momentum, reduces gravity to 5 m/s squared, and caps falling at 3 m/s. Camera lean indicates the run. Landing, losing wall proximity, dashing, ground pounding, or wall jumping ends it. Space release does not interrupt it. Normally only one wall run is allowed before landing. Exception: wall-jumping from an active run preserves forward momentum and permits a new run on a different wall facing the opposite direction (surface normals within about 46 degrees of opposite). The new run gets its full duration and can be jumped from for another opposite-wall transfer. Returning to the source wall without another run-to-jump transfer does not reset the allowance. Dashes, ground pounds, and ordinary wall jumps clear pending transfers. The three-wall-jump limit still applies, so at most three transfers are possible before landing.
-- Wall friction: while airborne, hold movement toward a contacted wall to brake your fall toward 6 m/s. Airborne slides touching a wall receive the same friction without requiring directional input. Outside a slide, releasing input or moving away restores normal falling. Rising jumps, wall-jump push-off, dashes, and ground pounds are unaffected.
-- Wall jump: press Space while airborne and touching a wall to launch upward at normal jump strength and outward at 20 m/s. The outward push lasts 0.18 seconds before normal air steering resumes. Wall jumps can cancel wall runs (including probe-only wall contact), dashes, and ground pounds, and cost no dash bar. Each requires a fresh press and wall contact. A maximum of three wall jumps is allowed before landing resets the count; dashes do not reset it.
-- Consistent movement speed on ramps and normalized diagonal input.
-- Grounded **Ctrl** crouches at rest, lowering the collider to 0.9 m and the eye height to 0.7 m. Crouching is stationary; WASD cannot move you until you stand. A fresh grounded Ctrl press starts a slide only with at least 6 m/s of existing horizontal velocity; walking normally qualifies. Holding Ctrl at rest never launches a slide, even with WASD pressed.
-- Every normal slide starts at 23.76 m/s, independent of entry speed (the 6 m/s entry threshold still applies). Dash slides start at 33.264 m/s. Speed then decays with a gentle quadratic envelope, retaining about 94% after two grounded seconds and 75% after four, reaching zero after eight cumulative grounded seconds. Turning and collisions can reduce it further. The exhausted slide stays crouched; release Ctrl to stand when there is room. Continued movement input cannot move you afterward; release Ctrl to stand before walking. If overhead clearance prevents standing, you stay stationary and low. Fresh slides reset the friction clock; hops do not.
-- Turning reduces current speed by `exp(-slide_turn_friction * radians_turned)`. A sharper turn loses more momentum, whether made with A/D or W camera-follow. With the default coefficient, a cumulative 90-degree turn retains about 92.4% of speed before other friction. No fixed speed is restored afterward; collisions can reduce momentum further.
-- A/D smoothly steers up to 15 degrees each way at 120 degrees per second and adds a subtle 3-degree camera lean. Holding W smoothly follows camera yaw while retaining the A/D offset. Mouse-follow turning adds a subtle damped-spring roll up to about 4 degrees, with inertia and a quick pendulum-like settling sway (spring stiffness 240, damping 22). Wall-run lean takes priority. Spring stiffness and damping are exported for tuning. Looking up/down does not steer vertically. Camera-follow easing defaults to 5. Releasing W lets you look around without steering.
-- Descending a ramp or sliding off a ledge earns one 10% multiplier per slide; they do not repeatedly stack or reset friction. Uphill travel applies additional deceleration proportional to alignment with the slope. Boosted momentum persists until friction, steering, collision, or an interruption removes it.
-- Pressing Space while sliding and holding Ctrl hops without resetting horizontal velocity. The slide remains active in the air and continues on landing. Ground friction pauses in the air and resumes from its saved progress; steering can still cost speed. Jump presses are still discrete, with the existing coyote time and jump buffer. A hop does not grant another ledge boost, and sliding continues to block wall running, but dash stamina recharges normally.
-- Releasing Ctrl ends the slide. Dash input is ignored during an active slide. Wall jumps and ground pounds interrupt it; only slide hops explicitly preserve the active slide. Ground pounds do not automatically slide on landing. A head-on wall stop still cancels the slide into standing after 0.3 seconds when there is clearance, while glancing contact preserves the remaining collision-resolved momentum.
+Mouse momentum is measured as horizontal camera degrees per second with a 35 ms exponential filter. The reference rate is 720 degrees/second, turn gain is 18.75, and the gain curve exponent is 0.7. Faster aligned turns strengthen acceleration further; 720 is not a braking threshold. Input opposing momentum brakes at the shared rate. Standing mouse motion cannot launch movement, and pitch/recoil do not count.
 
-Tap **Shift** to dash on the ground or in the air. A fresh Shift press can interrupt an active dash, spending another bar and restarting the full dash in the newly selected direction. Dashing is blocked during an active slide, including slide hops, and pressing Shift spends no bar. Release Ctrl to leave the slide before dashing. Cancelling an existing grounded dash into a slide remains allowed. Pressing Ctrl during a grounded dash immediately cancels it into a slide along the dash direction at a fixed 33.264 m/s (1.4 times normal slide entry speed), without refunding the spent dash bar. The multiplier also applies on ramps and lasts until the slide ends; releasing Ctrl, wall jumping, dashing again, or ground pounding clears it; slide hops retain it. Pressing Ctrl while airborne interrupts an active dash and immediately starts a ground pound, without refunding the spent dash bar. After a ground pound lands, holding Ctrl does not start a slide; release and press Ctrl again to slide. After interruptions other than a slide hop, release and press Ctrl again while grounded with sufficient entry speed to slide. WASD selects the dash direction; with no movement input it dashes forward horizontally. Each dash lasts 0.15 seconds, bursting at 135 m/s and easing toward 75 m/s with a gentle finish (averaging 90 m/s for roughly 13.5 meters) and consumes one of three stored charges. An airborne dash ends with 6 m/s horizontal momentum in its direction, which persists without input and can be steered with WASD. Ground movement, ground pounding, and new dashes take over horizontal movement. Vertical velocity is zero throughout the dash, suspending rising, falling, and gravity until it ends. While below capacity, one charge returns every 1 second; spending additional charges does not reset recharge progress. Dash stamina recharges normally while sliding, including boosted slides and airborne slide hops, at one bar per second. Refilling an empty pool takes 3 seconds. A small white aiming dot remains at screen center. Dash charges appear as three horizontal cyan bars in the bottom-left corner, labeled DASH. Empty slots dim, and the next recharging slot fills progressively. Respawning restores all three charges.
+Reversing mouse yaw or changing WASD direction starts a gradual boost countdown toward baseline before a new boost can build. Ground steering remains responsive during that countdown. There is no instant reset.
 
-Select the Player instance in the test scene to tune its exported movement settings in the Inspector. Wall running, wall jumps, wall friction, and ground pound are implemented.
+Jumps preserve takeoff velocity in any horizontal direction. Releasing WASD or mouse movement in the air does not drain this carried velocity. Air input adds gradual projected acceleration. S brakes at the shared rate. Alternating A/D and mouse yaw while airborne bypasses standing reversal braking. Holding Space repeats jumps, but cannot double jump.
 
+## Sliding
 
-## Camera motion smoothing
+A grounded Ctrl press enters slide posture. Moving entry boosts to at least 36.09375 u/s; stationary entry remains at zero speed, even if W is held afterward. A slide coasts in its existing world-space direction while Ctrl remains held, including through a jump. There is no passive countdown below normal slide speed. Releasing Ctrl ends the slide; movement remains stationary under an obstruction until standing clearance is available.
 
-Physics interpolation is enabled project-wide. The first-person camera is a top-level node with automatic interpolation disabled; each render frame follows the body's `get_global_transform_interpolated()` position. Mouse yaw/pitch remain immediate. Eye-height transitions and camera lean/spring effects run at render rate, while collisions and movement remain on physics ticks. Camera shake and FOV stay independent of the interpolation. Spawn and respawn reset interpolation history to prevent a trailing streak. Any external teleport code should call `_reset_camera_follow()` after repositioning the player.
+Only W, WA or WD plus actual mouse yaw can steer a moving slide. A/D alone do not change direction. With actual mouse yaw, A/D applies camera-relative left/right acceleration (4 times walk speed per second), bending the existing slide momentum rather than snapping to camera forward. Mouse orientation rotates this sideways force. Steering preserves speed separately from the turn-speed boost. Sliding uses the same turn-speed gain curve as walking, with the launch multiplier applied to boost cap and gain to retain the same relative response. Mouse reversal drains excess speed toward slide launch speed at the common countdown rate. Stopping eligible mouse steering also drains excess boost toward slide speed. S has no slide braking or steering effect.
 
-This addresses likely camera stepping between physics ticks; visual verification is still needed on the user's display. The approach follows [Godot's manual camera interpolation guidance](https://docs.godotengine.org/en/stable/tutorials/physics/interpolation/advanced_physics_interpolation.html).
+Slide camera height eases down. Mouse yaw drives a strong damped pendulum roll and small lateral offset only when a movement key is held. Stopping mouse input lets the spring settle; releasing Ctrl also eases it back to neutral. Walking bob is suppressed during the slide. Effects combine with weapon recoil without changing stored aim.
+
+Wall responses use pre-collision momentum. A head-on hit above the rebound threshold reflects velocity, retaining 20�75% depending on speed. Low-momentum head-on contact stops instead. Angled contact redirects along the wall while retaining the incoming speed, with no bounce or glancing-contact speed penalty. Physical collision response is separate from intentional braking.
+
+The camera follows interpolated body position with immediate mouse look. Walk bob is speed/direction dependent, with a 3.1 Hz base cadence and 2.4 cm lateral / 3.6 cm vertical amplitudes. Teleports should call `_reset_camera_follow()`; falling below Y=-20 respawns.
+
+## Checks
 
 ```sh
+godot --headless --path . --script res://tests/basic_movement_test.gd
+godot --headless --path . --script res://tests/slide_test.gd
 godot --headless --path . --script res://tests/camera_follow_test.gd
+godot --headless --path . --script res://tests/revolver_camera_recoil_test.gd
 ```
 
-The new camera checks have not been run in Godot.
+Checks cover basic momentum, stationary repeated jumps, airborne carry, shared braking, slide entry/steering, camera lowering and pendulum settling, and actual high-speed/low-speed/glancing wall collisions. Visual tuning remains for in-game testing.
 
-## Dynamic camera effects
+Standing ground friction: whenever standing ground movement is actively turn-boosting, additional ground drag removes excess speed at move_speed * standing_friction (15.625 * 0.25 = 3.90625 u/s squared). Walking traction preserves the normal baseline, and strong turn boosts can still overcome drag. When mouse turning stops or movement is released, the existing stronger 52.083 u/s-per-second braking already settles speed toward baseline or rest and is not stacked with this extra drag. Sliding and airborne carry are exempt from standing friction. Releasing Ctrl while grounded therefore starts standing speed settling immediately.
 
-Movement states use fixed FOV boosts above the base scene FOV (90 degrees by default), with smooth frame-rate-independent transitions. Speed does not scale the effect. Overlapping effects use the strongest active boost rather than adding together; slide combinations have explicit values.
+Releasing Ctrl engages dedicated standing traction at five times the normal drain (260.417 u/s squared). A normal 36.094 u/s slide settles to rest in about 0.14 seconds, or to 15.625 u/s walking speed in about 0.08 seconds with movement held. Faster slides take proportionally longer. Steering stays responsive during the transition, and turn boost cannot restart until it settles. Airborne release preserves carry until grounding.
 
-| Movement | FOV boost | Default target |
-|---|---:|---:|
-| Dash | +18 degrees | 108 |
-| Ground pound | +26 degrees | 116 |
-| Ground dash jump | +18 degrees | 108 |
-| Air-dash exit momentum | +6 degrees | 96 |
-| Normal slide | +9 degrees | 99 |
-| Ramp/ledge-boosted slide | +14 degrees | 104 |
-| Dash slide | +18 degrees | 108 |
-| Ramp/ledge-boosted dash slide | +22 degrees | 112 |
-| Wall run | +14 degrees | 104 |
-| Wall-jump push-off | +12 degrees | 102 |
-
-Dash-jump and air-dash-exit effects persist until landing or another movement ability takes over. Wall-jump widening lasts through its push-off. Each boost has its own exported setting; `fov_transition_speed` controls smoothing. Normal movement returns to base FOV, and respawning restores it immediately. FOV combines with camera lean and ground-pound shake.
+Bunny hopping: takeoff carries horizontal velocity without ground friction. Hold Space to jump on subsequent landings. Airborne movement input changes momentum by projected acceleration rather than replacing it; no-input coasting preserves speed. A plus left mouse yaw and D plus right mouse yaw use a 3x air-acceleration multiplier, so coordinated alternating strafes can build speed naturally. Switching mouse/key direction in air does not trigger the standing boost-drain state. S remains an explicit fixed-rate brake. The airborne turn behavior uses projected acceleration instead of the separate walking mouse-speed bonus. Covered by tests/air_bhop_test.gd, including an actual multi-hop alternating strafe sequence.
 
 
-## Cancels and momentum resets
 
-- Wall runs start automatically only during forward airborne travel. Sliding blocks activation. Entry immediately clears vertical velocity, so a jump cannot keep lifting the player during a run.
-- Wall jumps interrupt wall runs, dashes, and ground pounds. A wall-run jump keeps along-wall momentum in addition to its outward push.
-- A wall jump from an active run grants one opposite-wall transfer. The destination must be a different body with an opposing wall normal (dot product at most -0.7). Successful entry consumes the exception and begins a full new run. The three-wall-jump limit bounds the chain.
-- Dashes, ground pounds, and ordinary wall jumps clear a pending opposite-wall transfer. Simply leaving a wall, changing walls, or waiting out the run does not reset the one-run allowance.
-- Landing resets wall-jump and wall-run allowances and clears ordinary airborne horizontal momentum. Active dash and slide states keep their own movement rules.
-- Ground-pound landings trigger a brief 0.22-second camera shake with 0.3-meter maximum vertical offset, fading smoothly to zero. Projection offsets keep the effect independent of mouse look, camera lean, and slide height. Ordinary landings do not shake. A ground pound stops horizontal movement and does not automatically turn into a slide on landing. Release and press Ctrl again to slide.
-- Ramp and ledge slide boosts do not stack with each other; either can combine with the dash-slide multiplier. The boost survives leaving the ramp; friction and turning reduce it naturally, and ending the slide or stopping horizontal motion clears it.
-- Forward/sideways air steering preserves speed without adding strafe speed. Opposing input brakes over time. Releasing WASD retains momentum. There is no normal double jump or airborne dash jump; slide hopping preserves existing momentum without adding speed.
+Air movement restored to the version before the latest Source-style rewrite: base air acceleration 31.25 u/s squared, up to walking speed in the requested component, with 3x acceleration for matching A/D and mouse yaw. Jump momentum, S braking and held-Space hopping are preserved.
 
-## Testing
+Latest tuning halves all airborne directional acceleration to 15.625 u/s squared (46.875 for matched strafes) and reduces gravity from 40 to 28, with jump takeoff still 18 u/s. Approximate jump height is 5.79 units and airtime 1.29 seconds.
 
-Run from the repository root:
+Slide side steering now requires both A or D and actual mouse yaw. A/D alone has no steering effect. W-only mouse-follow remains available; when A/D is present, the side-force steering takes priority, including WA/WD. S has no effect during slides; head-on/glancing collision rules are unchanged.
 
-```sh
-godot --headless --path . --script res://tests/wall_run_test.gd
-```
+Slide steering is unified as a camera-relative force selected by W/A/D (S ignored): W pushes forward, A left, D right, with diagonal combinations combining forces. It applies only alongside actual mouse yaw and bends existing momentum gradually. With no movement keys, looking around cannot change the slide direction. W no longer directly rotates slide velocity to follow camera heading. Steering preserves magnitude before the separate turn-speed boost is applied.
 
-The suite contains 62 assertions covering automatic forward wall runs, slide exclusion, cancels, one-run limits, opposite-wall transfers, landing resets, vertical-momentum cancellation, air steering/braking, and the actual transfer-course geometry. It uses a test-only movement-control override because headless Godot cannot capture a mouse. A successful run prints `Wall run integration failures: 0`.
+Slide wall bouncing is removed. Head-on wall contact stops horizontal slide motion; glancing contact still redirects along the wall while preserving speed.
 
-For interactive testing, open the main project and press F5. The east edge has the tall friction wall; Course 07 on the west edge has two parallel walls and three transfer markers. Restart an already running game after changing the controller. Automated checks validate physics/state transitions; movement feel and camera presentation still need hands-on playtesting.
+Mouse yaw now immediately rotates existing slide momentum by its raw signed angle while a steering key is held. Direction response is independent of the smoothed mouse-speed bonus. W/A/D still supply their camera-relative steering force, but the mouse component no longer waits for that force to gradually bend momentum. Without movement keys, camera yaw does not redirect the slide.
 
-### Dynamic slide checks
+Simple dash: Shift uses one of three charges and replaces all momentum with a fixed 45 u/s burst for 0.15 seconds. W takes priority and uses camera yaw and pitch; A/D/S select horizontal directions (combined diagonals supported), and no input dashes horizontally forward. Gravity and steering do not modify the active burst. Dashing is blocked while sliding, consumes no charge when blocked, and can replace an ongoing dash. Charges regenerate sequentially, one per second, including while sliding. Three bars appear below the speed meter. FOV eases toward +22 degrees during the burst and returns afterward. Existing movement resumes with the dash's remaining velocity.
 
-```sh
-godot --headless --path . --script res://tests/slide_momentum_test.gd
-```
-
-The slide checks cover stationary crouch, minimum entry behavior, ground friction, retained hop momentum, the friction clock across landing, turn losses, exhaustion into crouch, and standing again. These tests were added for the dynamic slide update but have not been run in Godot; interactive and runtime verification are left to the user.
+Landing friction: airborne momentum coasts without passive friction. Landing while standing engages the same strong settling friction as exiting a slide: no input settles quickly to rest, while movement input settles excess speed toward walking speed. Slides and active dash bursts retain their separate handling. Jumping again preserves takeoff momentum.

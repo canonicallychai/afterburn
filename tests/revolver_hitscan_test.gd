@@ -21,7 +21,7 @@ func fire(weapon: Node3D) -> void:
     weapon.start_sequence()
     weapon._process(1.0)
     weapon._physics_process(1.0 / 60.0)
-    weapon._process(0.5)
+    weapon._process(weapon.total_seconds - weapon.sequence_elapsed)
 
 func run() -> void:
     var world := Node3D.new()
@@ -54,7 +54,7 @@ func run() -> void:
     weapon._physics_process(1.0 / 60.0)
     check(dummy.hit_count == 1, "Queued shot cannot deal duplicate damage")
     check(dummy.flash_remaining > 0.0 and is_equal_approx(dummy.health_bar.fraction, 2.0 / 3.0), "Dummy provides flash and health-bar feedback")
-    weapon._process(0.499)
+    weapon._process(weapon.total_seconds - weapon.sequence_elapsed)
 
     fire(weapon)
     check(is_equal_approx(dummy.health, 100.0), "Aiming away misses the dummy")

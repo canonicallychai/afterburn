@@ -8,32 +8,27 @@ signal sequence_finished
 @export var hitscan_damage: float = 50.0
 @export var hitscan_range: float = 200.0
 @export_flags_3d_physics var hitscan_collision_mask: int = 1
-@export var tracer_lifetime: float = 0.05
-@export var tracer_width: float = 0.012
+@export var tracer_lifetime: float = 0.1
+@export var tracer_width: float = 0.06
 @export var aim_assist_radius: float = 3.2
 @export var aim_detection_radius: float = 4.5
 
 const SHOT_TRACER := preload("res://scripts/weapons/shot_tracer.gd")
 const TARGET_OVERLAY := preload("res://scripts/weapons/revolver_target_overlay.gd")
 
-@onready var muzzle: Marker3D = $Revolver/Muzzle
-@onready var muzzle_flash: CPUParticles3D = $Revolver/Muzzle/MuzzleFlash
+@onready var muzzle: Marker3D = $Revolver.get_muzzle()
+@onready var muzzle_flash: CPUParticles3D = $Revolver.get_muzzle_flash()
 
 const DRAW_SECONDS: float = 0.5
 const HOLD_SECONDS: float = 0.5
-const FIRE_SECONDS: float = 0.5
-const TOTAL_SECONDS: float = DRAW_SECONDS + HOLD_SECONDS + FIRE_SECONDS
-const AIM_POSITION := Vector3(-0.23, -0.2, -0.42)
-const HIDDEN_POSITION := Vector3(-0.55, -0.95, -0.18)
-const AIM_ROTATION := Vector3(-0.05236, -0.139626, 0.20944)
-const HIDDEN_ROTATION := Vector3(-1.134464, -0.436332,  -1.48353)
-
+var total_seconds: float = 1.52
 var sequence_active: bool = false
 var sequence_elapsed: float = 0.0
 var pending_shots: Array[Dictionary] = []
 
 
 func _ready() -> void:
+    total_seconds = $Revolver.get_duration()
     _hide_weapon()
     var layer := CanvasLayer.new()
     layer.name = "TargetOverlay"
@@ -88,14 +83,17 @@ func _process(delta: float) -> void:
     if not sequence_active:
         return
     var previous_elapsed := sequence_elapsed
-    sequence_elapsed = minf(sequence_elapsed + delta, TOTAL_SECONDS)
+    sequence_elapsed = minf(sequence_elapsed + delta, total_seconds)
     if previous_elapsed < DRAW_SECONDS + HOLD_SECONDS and sequence_elapsed >= DRAW_SECONDS + HOLD_SECONDS:
         _apply_pose(DRAW_SECONDS + HOLD_SECONDS)
         _queue_hitscan()
         muzzle_flash.restart()
+        muzzle_flash.lifetime = 0.1
         muzzle_flash.emitting = true
+        get_parent().get_node("ViewmodelRenderer").flash_gunshot()
         shot_fired.emit()
-    if sequence_elapsed >= TOTAL_SECONDS:
+    if sequence_elapsed >= total_seconds:
+        _apply_pose(total_seconds)
         _hide_weapon()
         sequence_finished.emit()
         return
@@ -103,36 +101,15 @@ func _process(delta: float) -> void:
 
 
 func _apply_pose(elapsed: float) -> void:
-    if elapsed < DRAW_SECONDS:
-        var progress := elapsed / DRAW_SECONDS
-        var eased := 1.0 - pow(1.0 - progress, 3.0)
-        position = HIDDEN_POSITION.bezier_interpolate(Vector3(-0.65, -0.45, -0.25), Vector3(-0.16, -0.1, -0.48), AIM_POSITION, eased)
-        rotation = HIDDEN_ROTATION.lerp(AIM_ROTATION, eased)
-        rotation += Vector3(0.12, -0.25, -0.2) * sin(progress * PI)
-    elif elapsed < DRAW_SECONDS + HOLD_SECONDS:
-        position = AIM_POSITION
-        rotation = AIM_ROTATION
-    else:
-        var fire_time := elapsed - DRAW_SECONDS - HOLD_SECONDS
-        if fire_time < 0.06:
-            var kick := sin((fire_time / 0.06) * PI * 0.5)
-            position = AIM_POSITION + Vector3(-0.02, 0.035, 0.13) * kick
-            rotation = AIM_ROTATION + Vector3(0.34, -0.05, 0.1) * kick
-        elif fire_time < 0.2:
-            var recover := smoothstep(0.0, 1.0, (fire_time - 0.06) / 0.14)
-            position = (AIM_POSITION + Vector3(-0.02, 0.035, 0.13)).lerp(AIM_POSITION, recover)
-            rotation = (AIM_ROTATION + Vector3(0.34, -0.05, 0.1)).lerp(AIM_ROTATION, recover)
-        else:
-            var lower := smoothstep(0.0, 1.0, (fire_time - 0.2) / 0.3)
-            position = AIM_POSITION.lerp(HIDDEN_POSITION, lower)
-            rotation = AIM_ROTATION.lerp(HIDDEN_ROTATION, lower)
-
+    position = Vector3.ZERO
+    rotation = Vector3.ZERO
+    $Revolver.sample(elapsed)
 
 func _hide_weapon() -> void:
     sequence_active = false
     visible = false
-    position = HIDDEN_POSITION
-    rotation = HIDDEN_ROTATION
+    position = Vector3.ZERO
+    rotation = Vector3.ZERO
 
 
 func _queue_hitscan() -> void:

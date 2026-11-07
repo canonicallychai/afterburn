@@ -57,8 +57,9 @@ func fire_at(player: Node3D) -> void:
     var tracer := TRACER.new()
     tracer.name = "EnemyShotTracer"
     get_tree().root.add_child(tracer)
-    tracer.setup(origin, endpoint, 0.05, 0.012)
+    tracer.setup(origin, endpoint, 0.05, 0.06)
     var flash := gun.get_node("Muzzle/MuzzleFlash") as CPUParticles3D
+    flash.lifetime = 0.065
     flash.restart()
     flash.emitting = true
     shots_fired += 1

@@ -131,15 +131,6 @@ position = Vector3(0, 0.05, 30)
 
 [node name="TrainingNavigation" parent="." instance=ExtResource("2_nav")]
 
-[node name="ArenaHUD" type="CanvasLayer" parent="."]
-
-[node name="Instructions" type="Label" parent="ArenaHUD"]
-offset_left = 24.0
-offset_top = 20.0
-theme_override_font_sizes/font_size = 18
-text = "COMBAT / FREEPLAY
-F: parry (first 0.4 s) / Blue dummy: slash to toggle fire\nQ: aim then fire at 1 s    Esc: training menu\nBox dummy: 150 HP / 50 damage / respawns after 2 s"
-
 [node name="TrainingDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector3(0, 1.25, 10)
 

@@ -20,6 +20,7 @@ mesh = SubResource("Mesh_dummy")
 shape = SubResource("Shape_dummy")
 
 [node name="StatusLabel" type="Label3D" parent="."]
+visible = false
 position = Vector3(0, 2.05, 0)
 billboard = 1
 font_size = 40

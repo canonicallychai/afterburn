@@ -1,0 +1,125 @@
+extends Node
+
+# Share the world for lighting and transforms, but render viewmodels over its finished image.
+const VIEWMODEL_LAYER: int = 1 << 19
+const IMPACT_EFFECT_LAYER: int = 1 << 18
+var main_camera: Camera3D
+var view_camera: Camera3D
+var view: SubViewport
+var overlay: CanvasLayer
+var effect_view: SubViewport
+var effect_camera: Camera3D
+var effect_overlay: CanvasLayer
+const SHOT_FLASH_SECONDS: float = 0.14
+const SHOT_FLASH_OPACITY: float = 0.65
+var shot_flash_remaining: float = 0.0
+var shot_blackout: CanvasLayer
+var black: ColorRect
+
+func _ready() -> void:
+    main_camera = get_parent() as Camera3D
+    main_camera.cull_mask &= ~(VIEWMODEL_LAYER | IMPACT_EFFECT_LAYER)
+    for path in ["BladeHolder", "WeaponHolder"]:
+        var holder := main_camera.get_node(path)
+        for geometry in holder.find_children("*", "GeometryInstance3D", true, false):
+            geometry.layers = VIEWMODEL_LAYER
+    view = SubViewport.new()
+    view.name = "ViewmodelViewport"
+    view.world_3d = main_camera.get_world_3d()
+    view.transparent_bg = true
+    view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    view.msaa_3d = get_viewport().msaa_3d
+    add_child(view)
+    view_camera = Camera3D.new()
+    view_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+    view_camera.cull_mask = VIEWMODEL_LAYER
+    view_camera.near = 0.005
+    view_camera.current = true
+    var environment := main_camera.get_world_3d().environment
+    view_camera.environment = environment.duplicate() if environment != null else Environment.new()
+    view_camera.environment.background_mode = Environment.BG_CLEAR_COLOR
+    view.add_child(view_camera)
+    overlay = CanvasLayer.new()
+    overlay.name = "ViewmodelOverlay"
+    overlay.layer = 0 # Gameplay HUD and impact effects remain above the weapon image.
+    add_child(overlay)
+    var image := TextureRect.new()
+    image.texture = view.get_texture()
+    image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    image.stretch_mode = TextureRect.STRETCH_SCALE
+    overlay.add_child(image)
+    shot_blackout = CanvasLayer.new()
+    shot_blackout.layer = 95
+    shot_blackout.visible = false
+    add_child(shot_blackout)
+    black = ColorRect.new()
+    black.color = Color(0, 0, 0, 0)
+    black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shot_blackout.add_child(black)
+    effect_view = SubViewport.new()
+    effect_view.name = "ImpactEffectsViewport"
+    effect_view.world_3d = main_camera.get_world_3d()
+    effect_view.transparent_bg = true
+    effect_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+    add_child(effect_view)
+    effect_camera = Camera3D.new()
+    effect_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+    effect_camera.cull_mask = IMPACT_EFFECT_LAYER
+    effect_camera.near = 0.005
+    effect_camera.environment = view_camera.environment
+    effect_view.add_child(effect_camera)
+    effect_camera.current = true
+    effect_overlay = CanvasLayer.new()
+    effect_overlay.layer = 96
+    effect_overlay.visible = false
+    add_child(effect_overlay)
+    var effect_image := TextureRect.new()
+    effect_image.texture = effect_view.get_texture()
+    effect_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    effect_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    effect_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    effect_image.stretch_mode = TextureRect.STRETCH_SCALE
+    effect_overlay.add_child(effect_image)
+    get_viewport().size_changed.connect(_resize)
+    _resize()
+    process_priority = 100 # Follow the player camera after its interpolation and recoil update.
+    _process(0.0)
+
+func _resize() -> void:
+    view.size = Vector2i(get_viewport().get_visible_rect().size).max(Vector2i.ONE)
+    effect_view.size = view.size
+
+func set_impact_active(active: bool) -> void:
+    shot_blackout.visible = active
+    effect_overlay.visible = active
+    effect_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
+
+func flash_gunshot() -> void:
+    shot_flash_remaining = SHOT_FLASH_SECONDS
+    black.color.a = 0.0
+    set_impact_active(true)
+
+func _process(delta: float) -> void:
+    if shot_flash_remaining > 0.0:
+        shot_flash_remaining = maxf(shot_flash_remaining - delta, 0.0)
+        var elapsed := SHOT_FLASH_SECONDS - shot_flash_remaining
+        var fade_in := smoothstep(0.0, 0.045, elapsed)
+        var fade_out := smoothstep(0.0, 0.075, shot_flash_remaining)
+        black.color.a = SHOT_FLASH_OPACITY * fade_in * fade_out
+        if shot_flash_remaining <= 0.0:
+            set_impact_active(false)
+    view_camera.global_transform = main_camera.global_transform
+    view_camera.fov = main_camera.fov
+    view_camera.keep_aspect = main_camera.keep_aspect
+    view_camera.h_offset = main_camera.h_offset
+    view_camera.v_offset = main_camera.v_offset
+    view.msaa_3d = get_viewport().msaa_3d
+    effect_camera.global_transform = view_camera.global_transform
+    effect_camera.fov = view_camera.fov
+    effect_camera.keep_aspect = view_camera.keep_aspect
+    effect_camera.h_offset = view_camera.h_offset
+    effect_camera.v_offset = view_camera.v_offset
+    effect_view.msaa_3d = view.msaa_3d

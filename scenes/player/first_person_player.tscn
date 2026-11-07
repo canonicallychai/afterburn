@@ -4,15 +4,16 @@
 
 [ext_resource type="Script" path="res://scripts/ui/dash_reticle.gd" id="2_reticle"]
 
-[ext_resource type="PackedScene" path="res://scenes/weapons/revolver_viewmodel.tscn" id="3_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/animated_revolver.tscn" id="3_weapon"]
 
 [ext_resource type="Script" path="res://scripts/weapons/revolver_sequence.gd" id="4_weapon_sequence"]
 
-[ext_resource type="Script" path="res://scripts/ui/dash_charge_bars.gd" id="5_dash_bars"]
 
 [ext_resource type="PackedScene" path="res://scenes/weapons/blade_viewmodel.tscn" id="6_blade"]
 
 [ext_resource type="Script" path="res://scripts/weapons/blade_swing.gd" id="7_blade_swing"]
+
+[ext_resource type="Script" path="res://scripts/weapons/viewmodel_renderer.gd" id="8_viewmodel"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
 radius = 0.35
@@ -58,22 +59,20 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_reticle")
 
-[node name="DashBars" type="Control" parent="HUD"]
-anchors_preset = 2
+[node name="ViewmodelRenderer" type="Node" parent="Camera3D"]
+script = ExtResource("8_viewmodel")
+
+[node name="MomentumSpeed" type="Label" parent="HUD"]
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -68.0
-offset_right = 240.0
+offset_top = -55.0
+offset_right = 260.0
 offset_bottom = -24.0
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("5_dash_bars")
-
-[node name="WallProbeLeft" type="RayCast3D" parent="."]
-position = Vector3(0, 1, 0)
-target_position = Vector3(-0.9, 0, 0)
-
-[node name="WallProbeRight" type="RayCast3D" parent="."]
-position = Vector3(0, 1, 0)
-target_position = Vector3(0.9, 0, 0)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 22
+text = "0.0 u/s"

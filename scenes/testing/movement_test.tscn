@@ -980,33 +980,6 @@ rotation = Vector3(0, 0, 0)
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/StartStrip5"]
 mesh = SubResource("Mesh_StartStrip5")
 
-[node name="Welcome" type="Label3D" parent="Signs"]
-position = Vector3(0, 5, 76)
-billboard = 1
-font_size = 64
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "AFTERBURN / MOVEMENT LAB\nWASD move | SPACE jump / wall jump\nSHIFT dash | CTRL slide / airborne ground pound"
-
-[node name="Directory" type="Label3D" parent="Signs"]
-position = Vector3(0, 3, 69)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "SOUTH: jumps / dash transfers / dash-slide\nNORTH: slopes / wall contact / ground pound\n10 m floor grid | open south edge: fall + respawn"
-
-[node name="JumpHeader" type="Label3D" parent="Signs"]
-position = Vector3(-60, 4, 62)
-billboard = 1
-font_size = 64
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "01 / JUMP HEIGHT + AIR CONTROL"
-
 [node name="JumpDeck0" type="StaticBody3D" parent="Geometry"]
 position = Vector3(-60, 0.5, 49)
 rotation = Vector3(0, 0, 0)
@@ -1016,15 +989,6 @@ mesh = SubResource("Mesh_JumpDeck0")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/JumpDeck0"]
 shape = SubResource("Shape_JumpDeck0")
-
-[node name="JumpHeight0" type="Label3D" parent="Signs"]
-position = Vector3(-60, 3, 49)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "TOP 1 m\nStart here"
 
 [node name="JumpDeck1" type="StaticBody3D" parent="Geometry"]
 position = Vector3(-60, 3, 34)
@@ -1036,15 +1000,6 @@ mesh = SubResource("Mesh_JumpDeck1")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/JumpDeck1"]
 shape = SubResource("Shape_JumpDeck1")
 
-[node name="JumpHeight1" type="Label3D" parent="Signs"]
-position = Vector3(-60, 8, 34)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "TOP 6 m\n+5 m: single jump"
-
 [node name="JumpDeck2" type="StaticBody3D" parent="Geometry"]
 position = Vector3(-60, 5.5, 19)
 rotation = Vector3(0, 0, 0)
@@ -1054,15 +1009,6 @@ mesh = SubResource("Mesh_JumpDeck2")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/JumpDeck2"]
 shape = SubResource("Shape_JumpDeck2")
-
-[node name="JumpHeight2" type="Label3D" parent="Signs"]
-position = Vector3(-60, 13, 19)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "TOP 11 m\n+5 m: single jump"
 
 [node name="JumpDeck3" type="StaticBody3D" parent="Geometry"]
 position = Vector3(-60, 8, 3)
@@ -1074,33 +1020,6 @@ mesh = SubResource("Mesh_JumpDeck3")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/JumpDeck3"]
 shape = SubResource("Shape_JumpDeck3")
 
-[node name="JumpHeight3" type="Label3D" parent="Signs"]
-position = Vector3(-60, 18, 3)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "TOP 16 m\n+5 m: single jump"
-
-[node name="JumpInstructions" type="Label3D" parent="Signs"]
-position = Vector3(-76, 3, 41)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "Single jump: ~1 m rise\nLand before jumping again\nWASD gradually steers air velocity\nRelease input to retain momentum"
-
-[node name="DashHeader" type="Label3D" parent="Signs"]
-position = Vector3(0, 4, 62)
-billboard = 1
-font_size = 64
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "02 / AIR DASH TRANSFERS"
-
 [node name="DashDeck0" type="StaticBody3D" parent="Geometry"]
 position = Vector3(0, 2, 49)
 rotation = Vector3(0, 0, 0)
@@ -1110,15 +1029,6 @@ mesh = SubResource("Mesh_DashDeck0")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/DashDeck0"]
 shape = SubResource("Shape_DashDeck0")
-
-[node name="DashDeckLabel0" type="Label3D" parent="Signs"]
-position = Vector3(0, 6, 49)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "START / jump then dash"
 
 [node name="DashDeck1" type="StaticBody3D" parent="Geometry"]
 position = Vector3(0, 2, 31)
@@ -1130,15 +1040,6 @@ mesh = SubResource("Mesh_DashDeck1")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/DashDeck1"]
 shape = SubResource("Shape_DashDeck1")
 
-[node name="DashDeckLabel1" type="Label3D" parent="Signs"]
-position = Vector3(0, 6, 31)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "10 m gap"
-
 [node name="DashDeck2" type="StaticBody3D" parent="Geometry"]
 position = Vector3(0, 2, 11)
 rotation = Vector3(0, 0, 0)
@@ -1149,15 +1050,6 @@ mesh = SubResource("Mesh_DashDeck2")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/DashDeck2"]
 shape = SubResource("Shape_DashDeck2")
 
-[node name="DashDeckLabel2" type="Label3D" parent="Signs"]
-position = Vector3(0, 6, 11)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "12 m gap"
-
 [node name="DashDeck3" type="StaticBody3D" parent="Geometry"]
 position = Vector3(0, 2, -9)
 rotation = Vector3(0, 0, 0)
@@ -1167,42 +1059,6 @@ mesh = SubResource("Mesh_DashDeck3")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/DashDeck3"]
 shape = SubResource("Shape_DashDeck3")
-
-[node name="DashDeckLabel3" type="Label3D" parent="Signs"]
-position = Vector3(0, 6, -9)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "12 m gap / FINISH"
-
-[node name="DashRules" type="Label3D" parent="Signs"]
-position = Vector3(17, 4, 33)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "Jump then dash across the gaps\nDash holds altitude for 0.15 s\nLand before jumping again\nAirborne jumps require a wall"
-
-[node name="DashRecharge" type="Label3D" parent="Signs"]
-position = Vector3(17, 3, 52)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "3 bars | 1 s recharge per bar\nSmall air push after dash\nLand to reset jump limits"
-
-[node name="SlideHeader" type="Label3D" parent="Signs"]
-position = Vector3(60, 4, 62)
-billboard = 1
-font_size = 64
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "03 / DASH TO SLIDE"
 
 [node name="SlideTrack" type="Node3D" parent="Geometry"]
 position = Vector3(60, 0.02, 23)
@@ -1392,33 +1248,6 @@ rotation = Vector3(0, 0, 0)
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/SlideTick12"]
 mesh = SubResource("Mesh_SlideTick12")
 
-[node name="SlideRules" type="Label3D" parent="Signs"]
-position = Vector3(76, 4, 40)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "SHIFT then CTRL while grounded\nMoving + CTRL: momentum slide\nAt rest + CTRL: crouch / entry needs 6 m/s\nStamina recharges while sliding\nA/D steer / hold W to follow view\nSharp turns shed speed / friction stops in 8 s\nHold CTRL + jump to preserve slide momentum\nSPACE during ground dash or 0.2 s after: 25 m/s jump\nBoosted jump costs 1 extra dash bar\nRelease CTRL to stand"
-
-[node name="SlideEnd" type="Label3D" parent="Signs"]
-position = Vector3(60, 3, -14)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "RUNWAY END / open turn-around"
-
-[node name="SlopeHeader" type="Label3D" parent="Signs"]
-position = Vector3(-60, 4, -30)
-billboard = 1
-font_size = 64
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "04 / SLOPE COMPARISON"
-
 [node name="Slope" type="StaticBody3D" parent="Geometry"]
 position = Vector3(-60, 3.75, -62)
 rotation = Vector3(0.260602391747341, 0, 0)
@@ -1479,33 +1308,6 @@ mesh = SubResource("Mesh_SummitStair3")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/SummitStair3"]
 shape = SubResource("Shape_SummitStair3")
 
-[node name="SlopeValues" type="Label3D" parent="Signs"]
-position = Vector3(-60, 11, -82)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "Downhill / ledge: one +10% boost\nUphill and sharp turns slow your momentum\nGround friction pauses during slide hops"
-
-[node name="SlopeApproach" type="Label3D" parent="Signs"]
-position = Vector3(-79, 3, -37)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "2 m steps to summit\nOr jump up the slope"
-
-[node name="WallHeader" type="Label3D" parent="Signs"]
-position = Vector3(0, 4, -30)
-billboard = 1
-font_size = 64
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "05 / WALL CONTACT"
-
 [node name="HeadOnWall" type="StaticBody3D" parent="Geometry"]
 position = Vector3(-12, 3, -62)
 rotation = Vector3(0, 0, 0)
@@ -1523,15 +1325,6 @@ rotation = Vector3(0, 0, 0)
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/HeadOnApproach"]
 mesh = SubResource("Mesh_HeadOnApproach")
 
-[node name="HeadOnLabel" type="Label3D" parent="Signs"]
-position = Vector3(-12, 8, -62)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "HEAD-ON\nSlide straight into wall\nStopped 0.3 seconds: stand\nRelease CTRL before retry"
-
 [node name="GlanceWall" type="StaticBody3D" parent="Geometry"]
 position = Vector3(17, 3, -65)
 rotation = Vector3(0, 0, 0)
@@ -1541,24 +1334,6 @@ mesh = SubResource("Mesh_GlanceWall")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/GlanceWall"]
 shape = SubResource("Shape_GlanceWall")
-
-[node name="GlanceLabel" type="Label3D" parent="Signs"]
-position = Vector3(13, 8, -81)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "ANGLED CONTACT + WALL JUMP\nGlide along wall: no timeout\nAirborne wall contact: press SPACE to wall jump\nForward wall run / once per landing / no slides\nMax 3 wall jumps before landing\nHold toward wall to slow falling"
-
-[node name="PoundHeader" type="Label3D" parent="Signs"]
-position = Vector3(60, 4, -30)
-billboard = 1
-font_size = 64
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "06 / GROUND POUND + CANCELS"
 
 [node name="TowerStep0" type="StaticBody3D" parent="Geometry"]
 position = Vector3(45, 2, -43)
@@ -1570,15 +1345,6 @@ mesh = SubResource("Mesh_TowerStep0")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/TowerStep0"]
 shape = SubResource("Shape_TowerStep0")
 
-[node name="TowerHeight0" type="Label3D" parent="Signs"]
-position = Vector3(45, 6, -43)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "4 m"
-
 [node name="TowerStep1" type="StaticBody3D" parent="Geometry"]
 position = Vector3(45, 4.5, -54)
 rotation = Vector3(0, 0, 0)
@@ -1588,15 +1354,6 @@ mesh = SubResource("Mesh_TowerStep1")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/TowerStep1"]
 shape = SubResource("Shape_TowerStep1")
-
-[node name="TowerHeight1" type="Label3D" parent="Signs"]
-position = Vector3(45, 11, -54)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "9 m"
 
 [node name="TowerStep2" type="StaticBody3D" parent="Geometry"]
 position = Vector3(45, 7, -65)
@@ -1608,15 +1365,6 @@ mesh = SubResource("Mesh_TowerStep2")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/TowerStep2"]
 shape = SubResource("Shape_TowerStep2")
 
-[node name="TowerHeight2" type="Label3D" parent="Signs"]
-position = Vector3(45, 16, -65)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "14 m"
-
 [node name="TowerStep3" type="StaticBody3D" parent="Geometry"]
 position = Vector3(60, 9.5, -77)
 rotation = Vector3(0, 0, 0)
@@ -1626,15 +1374,6 @@ mesh = SubResource("Mesh_TowerStep3")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/TowerStep3"]
 shape = SubResource("Shape_TowerStep3")
-
-[node name="TowerHeight3" type="Label3D" parent="Signs"]
-position = Vector3(60, 21, -77)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "19 m"
 
 [node name="PoundTarget" type="StaticBody3D" parent="Geometry"]
 position = Vector3(65, 0.08, -51)
@@ -1652,33 +1391,6 @@ rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/PoundTargetCore"]
 mesh = SubResource("Mesh_PoundTargetCore")
-
-[node name="PoundRules" type="Label3D" parent="Signs"]
-position = Vector3(75, 4, -39)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "Climb the tower / aim for target\nAir dash then CTRL: immediate pound\nSHIFT cancels pound into dash\nGround pound: 81.25 m/s"
-
-[node name="TowerTop" type="Label3D" parent="Signs"]
-position = Vector3(60, 22, -77)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "19 m / DROP DECK\nJump outward, dash, then CTRL"
-
-[node name="Recovery" type="Label3D" parent="Signs"]
-position = Vector3(0, 3, 91)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-modulate = Color(0.9, 0.96, 1, 1)
-text = "MISSED? WALK BACK AND RETRY\nSouth edge is open for fall / respawn testing"
 
 [node name="WallFrictionTestWall" type="StaticBody3D" parent="Geometry"]
 position = Vector3(89, 20, 0)
@@ -1761,22 +1473,6 @@ mesh = SubResource("Mesh_WallTestLaunch")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/WallTestLaunch"]
 shape = SubResource("Shape_WallTestLaunch")
 
-[node name="WallFrictionTestSign" type="Label3D" parent="Signs"]
-position = Vector3(80, 4, 85)
-billboard = 1
-font_size = 48
-pixel_size = 0.012
-outline_size = 8
-text = "WALL FRICTION / EAST EDGE\n170 m long / 40 m tall\nClimb 5 m steps to the 35 m ledge\nHold toward wall to brake your fall\nPress SPACE: wall jump / max 3 before landing\nForward wall run / 1.5 s / no slides\n1 run before landing / wall-jump to opposite wall to transfer"
-
-[node name="WallFrictionLaunchSign" type="Label3D" parent="Signs"]
-position = Vector3(82, 38, 0)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-text = "35 m DROP / WALL FRICTION\nJump north along wall, hold D toward it\nRelease input to compare normal falling"
-
 [node name="TransferWallLeft" type="StaticBody3D" parent="Geometry"]
 position = Vector3(-87, 16, 10)
 
@@ -1821,45 +1517,5 @@ mesh = SubResource("Mesh_TransferAccessStep")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/TransferAccessStep"]
 shape = SubResource("Shape_TransferAccessStep")
-
-[node name="TransferMarker0" type="Label3D" parent="Signs"]
-position = Vector3(-88, 5, 31)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-text = "TRANSFER 1\nJump across / keep facing north"
-
-[node name="TransferMarker1" type="Label3D" parent="Signs"]
-position = Vector3(-88, 5, 13)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-text = "TRANSFER 2\nJump across / keep facing north"
-
-[node name="TransferMarker2" type="Label3D" parent="Signs"]
-position = Vector3(-88, 5, -5)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-text = "TRANSFER 3\nJump across / keep facing north"
-
-[node name="TransferCourseStart" type="Label3D" parent="Signs"]
-position = Vector3(-84.5, 6, 58)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-text = "07 / OPPOSITE-WALL TRANSFERS\n4 m corridor / 64 m wall run course\nClimb launch deck and face north (-Z)\nJump beside a wall to start running\nSPACE: jump across to opposite wall\nMax 3 wall jumps / land to reset"
-
-[node name="TransferCourseFinish" type="Label3D" parent="Signs"]
-position = Vector3(-84.5, 6, -29)
-billboard = 1
-font_size = 40
-pixel_size = 0.012
-outline_size = 8
-text = "TRANSFER COURSE / FINISH\nLand to reset wall runs + wall jumps\nMissed? Recovery floor below / retry south"
 
 [node name="TrainingNavigation" parent="." instance=ExtResource("2_navigation")]

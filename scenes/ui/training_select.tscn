@@ -58,7 +58,7 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
 text = "MOVEMENT
 
-Courses, slides and wall transfers"
+WASD movement and jumping"
 
 [node name="CombatButton" type="Button" parent="Center/Content/Cards"]
 unique_name_in_owner = true
