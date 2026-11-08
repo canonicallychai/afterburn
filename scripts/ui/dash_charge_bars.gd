@@ -1,9 +1,10 @@
 extends Control
 
-@export var ready_color: Color = Color(0.3, 0.9, 1.0, 1.0)
-@export var empty_color: Color = Color(0.12, 0.17, 0.2, 0.85)
-@export var bar_gap: float = 8.0
-@export var bar_height: float = 12.0
+@export var ready_color: Color = Color.WHITE
+@export var empty_color: Color = Color(1.0, 1.0, 1.0, 0.3)
+@export var radius: float = 44.0
+@export var bar_width: float = 4.0
+@export var arc_degrees: float = 70.0
 
 var charges: int = 3
 var capacity: int = 3
@@ -19,11 +20,12 @@ func set_dash_state(available: int, maximum: int, progress: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
-    var bar_width := maxf((size.x - bar_gap * (capacity - 1)) / capacity, 1.0)
-    for index in range(capacity):
-        var bar := Rect2(Vector2(index * (bar_width + bar_gap), 24), Vector2(bar_width, bar_height))
-        draw_rect(bar.grow(2.0), Color(0.0, 0.0, 0.0, 0.8))
-        draw_rect(bar, empty_color)
-        var fill := 1.0 if index < charges else (recharge_progress if index == charges else 0.0)
-        if fill > 0.0:
-            draw_rect(Rect2(bar.position, Vector2(bar_width * fill, bar_height)), ready_color)
+    var center := size * 0.5
+    var span := deg_to_rad(arc_degrees)
+    var start := PI * 0.5 - span * 0.5
+    var end := PI * 0.5 + span * 0.5
+    draw_arc(center, radius, start, end, 48, empty_color, bar_width, true)
+    var stored := float(charges) + (recharge_progress if charges < capacity else 0.0)
+    var fill := clampf(stored / capacity, 0.0, 1.0)
+    if fill > 0.0:
+        draw_arc(center, radius, end - span * fill, end, maxi(2, ceili(48 * fill)), ready_color, bar_width, true)

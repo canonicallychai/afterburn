@@ -62,6 +62,7 @@ func run() -> void:
     await process_frame
     check(not is_instance_valid(tracer), "Expired tracer cleans itself up")
     weapon._process(weapon.total_seconds - weapon.sequence_elapsed)
+    weapon._process(weapon.get_node("../BladeHolder/Blade").return_clip.length)
     weapon.start_sequence()
     weapon._process(1.0)
     var miss_origin: Vector3 = weapon.pending_shots[0]["origin"]

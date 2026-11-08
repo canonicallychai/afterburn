@@ -1,0 +1,86 @@
+extends Control
+
+const HEALTH_RED := Color("ff3131")
+const HEAL_GREEN := Color("52ff83")
+const CHANGE_DELAY: float = 0.3
+const FOLLOW_RESPONSE: float = 8.0
+const GLOW_SECONDS: float = 0.4
+@export var radius: float = 54.0
+@export var bar_width: float = 6.0
+@export var arc_degrees: float = 85.0
+var maximum: float = 150.0
+var health: float = 150.0
+var displayed_health: float = 150.0
+var leading_health: float = 150.0
+var damage_back_health: float = 150.0
+var visual_target: float = 150.0
+var healing: bool = false
+var visual_active: bool = false
+var delay_remaining: float = 0.0
+var glow_remaining: float = 0.0
+var glow_color := HEALTH_RED
+
+func _ready() -> void:
+    resized.connect(queue_redraw)
+
+func set_health(value: float) -> void:
+    var previous := health
+    health = clampf(value, 0.0, maximum)
+    if is_equal_approx(previous, health):
+        return
+    healing = health > previous
+    if healing:
+        # Healing appears immediately in green; the solid red bar catches up later.
+        leading_health = health
+        damage_back_health = displayed_health
+    else:
+        # Damage appears immediately in solid red; the faint trail holds its old value.
+        damage_back_health = maxf(damage_back_health, maxf(displayed_health, leading_health))
+        displayed_health = health
+        leading_health = health
+    visual_target = health
+    visual_active = true
+    delay_remaining = CHANGE_DELAY
+    glow_color = HEAL_GREEN if healing else HEALTH_RED
+    glow_remaining = GLOW_SECONDS
+    queue_redraw()
+
+func _process(delta: float) -> void:
+    glow_remaining = maxf(0.0, glow_remaining - delta)
+    if visual_active:
+        var ease_delta := maxf(0.0, delta - delay_remaining)
+        delay_remaining = maxf(0.0, delay_remaining - delta)
+        if healing:
+            displayed_health = lerpf(displayed_health, visual_target, 1.0 - exp(-FOLLOW_RESPONSE * ease_delta))
+        else:
+            damage_back_health = lerpf(damage_back_health, visual_target, 1.0 - exp(-FOLLOW_RESPONSE * ease_delta))
+        var settling_value := displayed_health if healing else damage_back_health
+        if absf(settling_value - visual_target) < 0.5:
+            displayed_health = visual_target
+            leading_health = visual_target
+            damage_back_health = visual_target
+            visual_active = false
+    queue_redraw()
+
+func _draw_fill(value: float, color: Color, width: float) -> void:
+    var fill := clampf(value / maximum, 0.0, 1.0)
+    if fill <= 0.0:
+        return
+    var span := deg_to_rad(arc_degrees)
+    var end := PI * 0.5 + span * 0.5
+    draw_arc(size * 0.5, radius, end - span * fill, end, maxi(2, ceili(64 * fill)), color, width, true)
+
+func _draw() -> void:
+    var glow := glow_remaining / GLOW_SECONDS
+    if glow > 0.0:
+        for halo: Vector2 in [Vector2(16, 0.22), Vector2(9, 0.5), Vector2(3, 0.85)]:
+            var color := glow_color
+            color.a = glow * halo.y
+            _draw_fill(maxf(damage_back_health, maxf(displayed_health, leading_health)), color, bar_width + halo.x)
+    _draw_fill(maximum, Color(1, 1, 1, 0.3), bar_width)
+    var damage_color := HEALTH_RED
+    damage_color.a = 0.3
+    _draw_fill(damage_back_health, damage_color, bar_width)
+    if healing and visual_active:
+        _draw_fill(leading_health, HEAL_GREEN, bar_width)
+    _draw_fill(displayed_health, HEALTH_RED, bar_width)

@@ -2,13 +2,22 @@ extends CharacterBody3D
 
 @export_group("Dash")
 @export var dash_speed: float = 45.0
-@export var dash_duration: float = 0.15
+@export var dash_duration: float = 0.25
 @export var dash_recharge_seconds: float = 1.0
 @export var dash_fov_boost: float = 22.0
+@export var air_dash_exit_speed_multiplier: float = 1.2
+@export var side_dash_tilt_degrees: float = 6.0
+@export var side_dash_spring_stiffness: float = 700.0
+@export var side_dash_spring_damping: float = 28.0
+var dash_side: float = 0.0
+var dash_pendulum_angle: float = 0.0
+var dash_pendulum_velocity: float = 0.0
 var dash_charges: int = 3
 var dash_remaining: float = 0.0
 var dash_recharge_elapsed: float = 0.0
 var dash_direction: Vector3 = Vector3.ZERO
+var dash_forward_fov: bool = false
+var dash_backward_fov: bool = false
 var dash_display: Control
 
 @export_group("Movement")
@@ -105,9 +114,7 @@ func _ready() -> void:
     dash_display.name = "DashBars"
     dash_display.set_script(preload("res://scripts/ui/dash_charge_bars.gd"))
     $HUD.add_child(dash_display)
-    dash_display.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-    dash_display.position = Vector2(24, -40)
-    dash_display.size = Vector2(220, 40)
+    dash_display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     dash_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
     camera.get_node("WeaponHolder").shot_fired.connect(_start_revolver_camera_recoil)
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -184,11 +191,20 @@ func _physics_process(delta: float) -> void:
         velocity.y = jump_velocity if jumping else 0.0
     else:
         velocity.y = maxf(velocity.y - gravity * delta, -terminal_fall_speed)
+    var dash_finishing := dash_remaining > 0.0 and dash_remaining <= delta
     if dash_remaining > 0.0:
         velocity = dash_direction * dash_speed
         dash_remaining = maxf(0.0, dash_remaining - delta)
     var incoming := Vector3(velocity.x, 0, velocity.z)
     move_and_slide()
+    if dash_finishing and is_on_floor():
+        var walk_input := Input.get_vector("move_left", "move_right", "move_forward", "move_backward") if _has_movement_control() else Vector2.ZERO
+        var walk_velocity := global_basis * Vector3(walk_input.x, 0.0, walk_input.y) * move_speed
+        velocity.x = walk_velocity.x
+        velocity.z = walk_velocity.z
+        slide_exit_braking = false
+    elif dash_finishing:
+        velocity = velocity.limit_length(move_speed * air_dash_exit_speed_multiplier)
     if not grounded and is_on_floor() and not is_sliding and dash_remaining <= 0.0:
         slide_exit_braking = true
     if is_sliding:
@@ -221,6 +237,10 @@ func _start_dash() -> bool:
         return false
     dash_charges -= 1
     dash_direction = _get_dash_direction()
+    dash_forward_fov = Input.is_action_pressed("move_forward") or (is_zero_approx(Input.get_axis("move_left", "move_right")) and not Input.is_action_pressed("move_backward"))
+    dash_backward_fov = not dash_forward_fov and Input.is_action_pressed("move_backward")
+    dash_side = 0.0 if dash_forward_fov else Input.get_axis("move_left", "move_right")
+    dash_pendulum_velocity -= dash_side * deg_to_rad(45.0)
     dash_remaining = dash_duration
     velocity = dash_direction * dash_speed
     turn_reversal_braking = false
@@ -458,6 +478,8 @@ func _apply_turn_momentum(horizontal: Vector3, direction: Vector3, rate: float, 
 func _respawn() -> void:
     dash_charges = 3
     dash_remaining = 0.0
+    dash_forward_fov = false
+    dash_backward_fov = false
     dash_recharge_elapsed = 0.0
     global_transform = spawn_transform
     velocity = Vector3.ZERO
@@ -483,11 +505,24 @@ func _respawn() -> void:
     _reset_camera_follow()
 
 func _process(delta: float) -> void:
-    camera.fov = lerpf(camera.fov, base_camera_fov + (dash_fov_boost if dash_remaining > 0.0 else 0.0), 1.0 - exp(-18.0 * delta))
+    var dash_fov_offset := 0.0
+    if dash_remaining > 0.0:
+        dash_fov_offset = dash_fov_boost if dash_forward_fov or dash_backward_fov else 0.0
+    camera.fov = lerpf(camera.fov, base_camera_fov + dash_fov_offset, 1.0 - exp(-18.0 * delta))
     _update_revolver_camera_recoil(delta)
     _update_slide_camera(delta)
+    _update_dash_camera(delta)
     _update_walk_bob(delta, get_real_velocity(), is_on_floor() and not is_sliding)
     _update_camera_follow(delta)
+
+func _update_dash_camera(delta: float) -> void:
+    var target := -dash_side * deg_to_rad(side_dash_tilt_degrees) if dash_remaining > 0.0 else 0.0
+    var remaining := minf(delta, 0.1)
+    while remaining > 0.0:
+        var step := minf(remaining, 1.0 / 240.0)
+        dash_pendulum_velocity += ((target - dash_pendulum_angle) * side_dash_spring_stiffness - dash_pendulum_velocity * side_dash_spring_damping) * step
+        dash_pendulum_angle += dash_pendulum_velocity * step
+        remaining -= step
 
 func _update_slide_camera(delta: float) -> void:
     var low: bool = collision.shape.height < standing_height
@@ -519,13 +554,16 @@ func _update_walk_bob(delta: float, motion: Vector3, grounded: bool) -> void:
     walk_bob_angles = walk_bob_angles.lerp(target_angles, blend)
 
 func _update_camera_follow(_delta: float) -> void:
-    camera.global_position = get_global_transform_interpolated().origin + up_direction * camera_eye_height + global_basis.z * revolver_recoil_back + global_basis * (walk_bob_offset + Vector3(slide_pendulum_angle * 0.12, 0, 0))
+    camera.global_position = get_global_transform_interpolated().origin + up_direction * camera_eye_height + global_basis.z * revolver_recoil_back + global_basis * (walk_bob_offset + Vector3(slide_pendulum_angle * 0.12 - dash_pendulum_angle * 0.35, 0, 0))
     _sync_camera_orientation()
 
 func _sync_camera_orientation() -> void:
-    camera.global_basis = global_basis * Basis.from_euler(Vector3(camera_pitch + revolver_recoil_pitch + walk_bob_angles.x, 0, camera_roll + revolver_recoil_roll + walk_bob_angles.z + slide_pendulum_angle))
+    camera.global_basis = global_basis * Basis.from_euler(Vector3(camera_pitch + revolver_recoil_pitch + walk_bob_angles.x, 0, camera_roll + revolver_recoil_roll + walk_bob_angles.z + slide_pendulum_angle + dash_pendulum_angle))
 
 func _reset_camera_follow() -> void:
+    dash_side = 0.0
+    dash_pendulum_angle = 0.0
+    dash_pendulum_velocity = 0.0
     walk_bob_phase = 0.0
     walk_bob_offset = Vector3.ZERO
     walk_bob_angles = Vector3.ZERO

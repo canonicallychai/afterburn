@@ -6,3 +6,5 @@
 [node name="ParryDummy" instance=ExtResource("1_dummy")]
 script = ExtResource("2_script")
 base_color = Color(0.3, 0.65, 0.95, 1)
+enemy_title = "DEADEYE"
+enemy_role = "GUNSLINGER"

@@ -4,6 +4,7 @@ signal shot_fired
 signal shot_resolved(hit: Dictionary)
 signal sequence_started
 signal sequence_finished
+signal enemy_killed
 
 @export var hitscan_damage: float = 50.0
 @export var hitscan_range: float = 200.0
@@ -15,6 +16,10 @@ signal sequence_finished
 
 const SHOT_TRACER := preload("res://scripts/weapons/shot_tracer.gd")
 const TARGET_OVERLAY := preload("res://scripts/weapons/revolver_target_overlay.gd")
+const AMMO_METER := preload("res://scripts/ui/revolver_ammo_meter.gd")
+var ammo_charge: float = 200.0
+var ammo_display: Control
+var shot_cooldown_remaining: float = 0.0
 
 @onready var muzzle: Marker3D = $Revolver.get_muzzle()
 @onready var muzzle_flash: CPUParticles3D = $Revolver.get_muzzle_flash()
@@ -29,6 +34,16 @@ var pending_shots: Array[Dictionary] = []
 
 func _ready() -> void:
     total_seconds = $Revolver.get_duration()
+    ammo_display = Control.new()
+    ammo_display.name = "AmmoMeter"
+    ammo_display.set_script(AMMO_METER)
+    get_parent().get_parent().get_node("HUD").add_child(ammo_display)
+    ammo_display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    ammo_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    ammo_display.set_charge(ammo_charge)
+    var blade := get_node_or_null("../BladeHolder")
+    if blade != null:
+        blade.target_hit.connect(_on_blade_hit)
     _hide_weapon()
     var layer := CanvasLayer.new()
     layer.name = "TargetOverlay"
@@ -70,9 +85,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func start_sequence() -> void:
-    if sequence_active:
+    var blade := get_node_or_null("../BladeHolder")
+    if sequence_active or shot_cooldown_remaining > 0.0 or ammo_charge < 100.0 or (blade != null and blade.swing_active):
         return
     sequence_active = true
+    shot_cooldown_remaining = total_seconds + (blade.get_node("Blade").return_clip.length if blade != null else 0.0)
     sequence_elapsed = 0.0
     sequence_started.emit()
     visible = true
@@ -80,11 +97,13 @@ func start_sequence() -> void:
 
 
 func _process(delta: float) -> void:
+    shot_cooldown_remaining = maxf(0.0, shot_cooldown_remaining - delta)
     if not sequence_active:
         return
     var previous_elapsed := sequence_elapsed
     sequence_elapsed = minf(sequence_elapsed + delta, total_seconds)
     if previous_elapsed < DRAW_SECONDS + HOLD_SECONDS and sequence_elapsed >= DRAW_SECONDS + HOLD_SECONDS:
+        _set_ammo_charge(ammo_charge - 100.0)
         _apply_pose(DRAW_SECONDS + HOLD_SECONDS)
         _queue_hitscan()
         muzzle_flash.restart()
@@ -149,11 +168,35 @@ func _physics_process(_delta: float) -> void:
         if not hit.is_empty():
             var target: Object = hit["collider"]
             if is_instance_valid(target) and target.has_method("apply_damage"):
-                target.call("apply_damage", hitscan_damage, hit["position"], hit["normal"])
+                var damageable: bool = not target.has_method("is_aim_target_active") or target.call("is_aim_target_active")
+                if damageable:
+                    target.call("apply_damage", hitscan_damage, hit["position"], hit["normal"])
+                    _reward_damage(target, 50.0)
         var endpoint: Vector3 = hit["position"] if not hit.is_empty() else origin + direction * hitscan_range
         _spawn_tracer(shot["muzzle"], endpoint)
         shot_resolved.emit(hit)
 
+
+
+func _set_ammo_charge(value: float) -> void:
+    ammo_charge = clampf(value, 0.0, 200.0)
+    if ammo_display != null:
+        ammo_display.set_charge(ammo_charge)
+
+func add_ammo_charge(amount: float) -> void:
+    _set_ammo_charge(ammo_charge + maxf(amount, 0.0))
+
+func _hit_killed_target(target: Object) -> bool:
+    return not is_instance_valid(target) or (target.has_method("is_aim_target_active") and not target.call("is_aim_target_active"))
+
+func _on_blade_hit(target: Node) -> void:
+    _reward_damage(target, 25.0)
+
+func _reward_damage(target: Object, hit_charge: float) -> void:
+    var killed := _hit_killed_target(target)
+    add_ammo_charge(100.0 if killed else hit_charge)
+    if killed:
+        enemy_killed.emit()
 
 func _spawn_tracer(from: Vector3, to: Vector3) -> void:
     var effect := SHOT_TRACER.new()

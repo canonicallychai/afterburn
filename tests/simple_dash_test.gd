@@ -1,5 +1,10 @@
 extends SceneTree
 
+class ControlledPlayer:
+    extends "res://scripts/player/first_person_player.gd"
+    func _has_movement_control() -> bool:
+        return true
+
 var failures := 0
 
 func _initialize() -> void:
@@ -14,6 +19,7 @@ func check(value: bool, message: String) -> void:
 
 func run() -> void:
     var player = load("res://scenes/player/first_person_player.tscn").instantiate()
+    player.set_script(ControlledPlayer)
     root.add_child(player)
     player.set_physics_process(false)
     player.set_process(false)
@@ -55,7 +61,56 @@ func run() -> void:
     player._start_dash()
     player._physics_process(0.05)
     check(is_zero_approx(player.velocity.y) and absf(player.velocity.length() - player.dash_speed) < 0.01, "Dash keeps fixed velocity without gravity during burst")
+    player.dash_remaining = 0.01
+    player._physics_process(0.01)
+    check(absf(player.velocity.length() - player.move_speed * 1.2) < 0.01, "Air dash ends with a small push instead of full dash momentum")
     player._respawn()
     check(player.dash_charges == 3 and player.dash_remaining == 0.0, "Respawn restores charges and clears dash")
+    for action in ["move_left", "move_right", "move_backward"]:
+        player._respawn()
+        Input.action_press(action)
+        player._start_dash()
+        Input.action_release(action)
+        player._process(0.1)
+        if action == "move_backward":
+            check(player.camera.fov > player.base_camera_fov, "Backward dash widens FOV like forward dash")
+        else:
+            check(is_equal_approx(player.camera.fov, player.base_camera_fov), action + " dash leaves FOV unchanged")
+            var side := -1.0 if action == "move_left" else 1.0
+            check(player.dash_pendulum_angle * side < -deg_to_rad(3.0), action + " dash quickly tilts toward its side")
+            player.dash_remaining = 0.0
+            for i in range(60):
+                player._update_dash_camera(1.0 / 60.0)
+            check(absf(player.dash_pendulum_angle) < 0.001, "Side dash pendulum settles back to neutral")
+    player._respawn()
+    Input.action_press("move_forward")
+    player._start_dash()
+    Input.action_release("move_forward")
+    player._process(0.1)
+    check(player.camera.fov > player.base_camera_fov, "Forward dash keeps its FOV boost")
+    var floor_body := StaticBody3D.new()
+    var floor_collision := CollisionShape3D.new()
+    var floor_shape := BoxShape3D.new()
+    floor_shape.size = Vector3(200, 1, 200)
+    floor_collision.shape = floor_shape
+    floor_body.add_child(floor_collision)
+    floor_body.position.y = -0.5
+    root.add_child(floor_body)
+    await physics_frame
+    await process_frame
+    player._respawn()
+    player.position = Vector3(0, 0.01, 0)
+    player._physics_process(0.05)
+    player._physics_process(0.05)
+    player._start_dash()
+    for i in range(16):
+        player._physics_process(1.0 / 60.0)
+    check(player.is_on_floor() and Vector2(player.velocity.x, player.velocity.z).length() < 0.01, "Ground dash ends at rest without leftover dash drift")
+    Input.action_press("move_forward")
+    player._start_dash()
+    for i in range(16):
+        player._physics_process(1.0 / 60.0)
+    Input.action_release("move_forward")
+    check(absf(Vector2(player.velocity.x, player.velocity.z).length() - player.move_speed) < 0.01, "Ground dash returns to walking speed when movement stays held")
     print("Dash failures: ", failures)
     quit(0 if failures == 0 else 1)

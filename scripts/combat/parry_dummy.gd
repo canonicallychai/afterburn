@@ -16,13 +16,14 @@ func _ready() -> void:
     _update_display()
 
 func apply_melee_hit(_amount: float, _point: Vector3, _normal: Vector3) -> void:
+    _show_hit_overlay()
     firing = not firing
     shot_elapsed = 0.0
     _update_display()
 
 func _update_display() -> void:
-    status_label.text = "PARRY DUMMY: " + ("FIRING" if firing else "OFF") + "\nSlash to toggle"
-    health_bar.set_health(health, max_health)
+    super._update_display()
+    role_label.text = "—  GUNSLINGER · " + ("ACTIVE" if firing else "DORMANT") + "  —"
 
 func _physics_process(delta: float) -> void:
     if health <= 0.0:

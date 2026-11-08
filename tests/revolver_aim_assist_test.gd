@@ -55,6 +55,7 @@ func run() -> void:
     gun._physics_process(0.016)
     check(is_equal_approx(dummy.health, 100.0), "Assisted shot uses firing-frame snapshot despite later camera motion")
     gun._process(gun.total_seconds - gun.sequence_elapsed)
+    gun._process(gun.get_node("../BladeHolder/Blade").return_clip.length)
     gun.start_sequence()
     gun._process(1.0)
     check(gun.pending_shots[0]["direction"].is_equal_approx(player.camera.project_ray_normal(player.camera.get_viewport().get_visible_rect().size * 0.5)), "Aim outside ring retains crosshair direction")

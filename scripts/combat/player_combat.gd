@@ -7,7 +7,10 @@ var health: float = 150.0
 var blocked_shots: int = 0
 const PARRY_SPARKS := preload("res://scripts/combat/parry_sparks.gd")
 var last_parry_point: Vector3
-var health_label: Label
+const MAX_HEALTH: float = 150.0
+const KILL_HEAL: float = 75.0
+const HEALTH_METER := preload("res://scripts/ui/player_health_meter.gd")
+var health_meter: Control
 var hit_tint: ColorRect
 var hit_remaining: float = 0.0
 
@@ -19,12 +22,15 @@ func _ready() -> void:
     hit_tint = ColorRect.new()
     hit_tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hit_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    hit_tint.color = Color(1, 0.05, 0.05, 0)
+    hit_tint.color = Color("ff313100")
     layer.add_child(hit_tint)
-    health_label = Label.new()
-    health_label.position = Vector2(24, 110)
-    layer.add_child(health_label)
-    _update_label()
+    health_meter = Control.new()
+    health_meter.name = "HealthMeter"
+    health_meter.set_script(HEALTH_METER)
+    get_parent().get_node("HUD").add_child(health_meter)
+    health_meter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    health_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    get_parent().get_node("Camera3D/WeaponHolder").enemy_killed.connect(_on_enemy_killed)
 
 func receive_shot(source: Vector3, amount: float) -> bool:
     var blade = get_parent().get_node("Camera3D/BladeHolder")
@@ -38,20 +44,25 @@ func receive_shot(source: Vector3, amount: float) -> bool:
         scene.add_child(sparks)
         sparks.setup(last_parry_point, (source - last_parry_point).normalized(), get_parent())
         blade.successful_parry()
+        get_parent().get_node("Camera3D/WeaponHolder").add_ammo_charge(50.0)
         shot_blocked.emit()
         return true
-    health = maxf(0.0, health - amount)
+    health = maxf(0.0, health - maxf(amount, 0.0))
+    health_meter.set_health(health)
     hit_remaining = 0.15
     damaged.emit(amount)
     if health <= 0.0:
-        health = 150.0 # Freeplay practice resets health immediately.
-    _update_label()
+        health = MAX_HEALTH # Freeplay practice resets health immediately.
+        health_meter.set_health(health)
     return false
 
-func _update_label() -> void:
-    health_label.text = "HP %d / 150   |   PARRIES %d" % [health, blocked_shots]
+func heal(amount: float) -> void:
+    health = minf(MAX_HEALTH, health + maxf(amount, 0.0))
+    health_meter.set_health(health)
+
+func _on_enemy_killed() -> void:
+    heal(KILL_HEAL)
 
 func _process(delta: float) -> void:
     hit_remaining = maxf(hit_remaining - delta, 0.0)
     hit_tint.color.a = 0.22 * hit_remaining / 0.15
-    _update_label()

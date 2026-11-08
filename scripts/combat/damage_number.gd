@@ -8,11 +8,11 @@ func _ready() -> void:
     billboard = BaseMaterial3D.BILLBOARD_ENABLED
     font_size = 64
     pixel_size = 0.015
-    outline_size = 8
+    outline_size = 0
     no_depth_test = true
     render_priority = 127
     outline_render_priority = 126
-    modulate = Color(1.0, 0.8, 0.3, 1.0)
+    modulate = Color("ff3131")
     cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 

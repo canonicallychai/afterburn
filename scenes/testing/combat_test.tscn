@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/training_dummy.tscn" id="3_dummy"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/parry_dummy.tscn" id="4_parry"]
-[ext_resource type="Script" path="res://scripts/combat/player_combat.gd" id="5_combat"]
+[ext_resource type="PackedScene" path="res://scenes/combat/melee_dummy.tscn" id="6_melee"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.08, 0.15, 0.25, 1)
@@ -134,8 +134,14 @@ position = Vector3(0, 0.05, 30)
 [node name="TrainingDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector3(0, 1.25, 10)
 
-[node name="CombatReceiver" type="Node" parent="Player"]
-script = ExtResource("5_combat")
-
 [node name="ParryDummy" parent="." instance=ExtResource("4_parry")]
 position = Vector3(8, 1.25, 16)
+
+[node name="LowHealthDummy" parent="." instance=ExtResource("3_dummy")]
+position = Vector3(-8, 1.25, 16)
+max_health = 50.0
+enemy_title = "GLASSHEART"
+enemy_role = "FRAGILE SHELL"
+
+[node name="MeleeDummy" parent="." instance=ExtResource("6_melee")]
+position = Vector3(-12, 1.25, 24)
