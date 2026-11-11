@@ -36,6 +36,13 @@ const SWING_RIG := preload("res://assets/weapons/models/katana swing.glb")
 const RETURN_RIG := preload("res://assets/weapons/models/katana return.glb")
 const PARRY_RIG := preload("res://assets/weapons/models/katana parry.glb")
 const PARRY_SUCCESS_RIG := preload("res://assets/weapons/models/katana parry success.glb")
+const KATANA_MATERIALS := {
+    "blade": preload("res://assets/weapons/materials/katana_blade.tres"),
+    "blade glow": preload("res://assets/weapons/materials/katana_blade_glow.tres"),
+    "primary color": preload("res://assets/weapons/materials/katana_primary.tres"),
+    "handle": preload("res://assets/weapons/materials/katana_handle.tres"),
+    "handle2": preload("res://assets/weapons/materials/katana_handle_secondary.tres"),
+}
 var parry_success_clip: Animation
 var last_impact_edge := PackedVector3Array()
 var parry_clip: Animation
@@ -79,9 +86,16 @@ func _ready() -> void:
             skeleton_in_view = global_transform.affine_inverse() * skeleton.global_transform
             rig.position += arm_center_position - skeleton_in_view * ((left_rest + right_rest) * 0.5)
     for node in rig.find_children("*", "MeshInstance3D", true, false):
+        preload("res://scripts/weapons/arm_materials.gd").apply_to(node)
         node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         if node.name == "Cube":
             blade_mesh = node
+            for surface in node.mesh.get_surface_count():
+                var imported: Material = node.mesh.surface_get_material(surface)
+                if imported != null:
+                    var material_name := imported.resource_name.to_lower().replace("_", " ")
+                    if KATANA_MATERIALS.has(material_name):
+                        node.set_surface_override_material(surface, KATANA_MATERIALS[material_name])
         if node.skin != null:
             node.custom_aabb = AABB(Vector3(-2, -2, -2), Vector3(4, 4, 4))
     rest_transform = rig.transform

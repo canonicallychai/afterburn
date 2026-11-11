@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/weapons/textures/katana_grip_weave.svg" id="1_weave"]
+
+[resource]
+resource_name = "Katana charcoal wrap accents"
+cull_mode = 2
+albedo_color = Color(0.16, 0.18, 0.2, 1)
+albedo_texture = ExtResource("1_weave")
+metallic = 0.0
+roughness = 0.82
+uv1_scale = Vector3(3, 3, 1)

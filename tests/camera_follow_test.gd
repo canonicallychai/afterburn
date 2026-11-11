@@ -55,7 +55,8 @@ func run() -> void:
     player._update_speed_fov(1.0, Vector3.FORWARD * player.move_speed)
     var walking_fov: float = player.camera.fov
     player._update_speed_fov(1.0, Vector3.RIGHT * player.dash_speed)
-    check(player.camera.fov > walking_fov and walking_fov > player.base_camera_fov, "FOV increases with speed in any direction")
+    check(is_equal_approx(walking_fov, player.base_camera_fov), "Normal walking does not widen FOV")
+    check(player.camera.fov > walking_fov, "Speed above walking widens FOV in any direction")
     player._update_speed_fov(1.0, Vector3.DOWN * 1000.0)
     check(absf(player.camera.fov - (player.base_camera_fov + player.speed_fov_max_boost)) < 0.01, "Falling widens FOV with a bounded maximum")
     var fast_fov: float = player.camera.fov

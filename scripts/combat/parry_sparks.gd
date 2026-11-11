@@ -5,7 +5,7 @@ const GRAVITY := Vector3(0, -18, 0)
 var age: float = 0.0
 var particles: Array[Dictionary] = []
 var excluded: Array[RID] = []
-const VIEWMODEL_LAYER: int = 1 << 19
+const VIEWMODEL_LAYER: int = 1 << 16
 var glint: Node3D
 
 func setup(at: Vector3, outward: Vector3, player: CollisionObject3D) -> void:

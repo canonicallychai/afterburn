@@ -530,7 +530,8 @@ func _process(delta: float) -> void:
     _update_camera_follow(delta)
 
 func _update_speed_fov(delta: float, motion: Vector3) -> void:
-    var boost := clampf(motion.length() * maxf(speed_fov_degrees_per_unit, 0.0), 0.0, maxf(speed_fov_max_boost, 0.0))
+    var excess_speed := maxf(motion.length() - move_speed, 0.0)
+    var boost := clampf(excess_speed * maxf(speed_fov_degrees_per_unit, 0.0), 0.0, maxf(speed_fov_max_boost, 0.0))
     var slide_offset := maxf(slide_fov_reduction, 0.0) if is_sliding else 0.0
     var target := clampf(base_camera_fov - slide_offset + boost, 1.0, 179.0)
     camera.fov = lerpf(camera.fov, target, 1.0 - exp(-maxf(speed_fov_response, 0.0) * delta))

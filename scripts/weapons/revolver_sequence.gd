@@ -51,6 +51,7 @@ func _ready() -> void:
     _hide_weapon()
     var layer := CanvasLayer.new()
     layer.name = "TargetOverlay"
+    layer.layer = 20 # Draw targeting UI after the world-only screen filters.
     add_child(layer)
     var overlay := TARGET_OVERLAY.new()
     overlay.weapon = self
@@ -199,7 +200,7 @@ func _reward_damage(target: Object, hit_charge: float) -> void:
     var killed := _hit_killed_target(target)
     add_ammo_charge(100.0 if killed else hit_charge)
     if killed:
-        get_parent().get_node("ViewmodelRenderer").flash_kill()
+        get_parent().get_node("ViewmodelRenderer").flash_kill(target)
         enemy_killed.emit()
 
 func _spawn_tracer(from: Vector3, to: Vector3) -> void:

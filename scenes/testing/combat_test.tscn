@@ -1,7 +1,9 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/training_navigation.tscn" id="2_nav"]
+
+[ext_resource type="Script" path="res://scripts/settings/gameplay_look/world_environment.gd" id="10_look"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/training_dummy.tscn" id="3_dummy"]
 
@@ -70,11 +72,17 @@ size = Vector3(2, 40, 102)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment")
+script = ExtResource("10_look")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, -25, 0)
-light_energy = 1.2
+transform = Transform3D(-0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, 0.75, -0.433013, 0, 0, 0)
+light_color = Color(1, 0.945428, 0.998591, 1)
+light_energy = 1.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 2.0
+light_specular = 0.684
 shadow_enabled = true
+directional_shadow_mode = 0
 
 [node name="Geometry" type="Node3D" parent="."]
 

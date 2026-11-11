@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/first_person_player.gd" id="1_player"]
 
@@ -16,6 +16,10 @@
 [ext_resource type="Script" path="res://scripts/weapons/viewmodel_renderer.gd" id="8_viewmodel"]
 
 [ext_resource type="Script" path="res://scripts/combat/player_combat.gd" id="9_combat"]
+
+[ext_resource type="Script" path="res://scripts/settings/gameplay_look/gameplay_look.gd" id="10_look"]
+
+[ext_resource type="Script" path="res://scripts/settings/gameplay_look/world_ui_renderer.gd" id="11_world_ui"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
 radius = 0.35
@@ -49,6 +53,7 @@ script = ExtResource("4_weapon_sequence")
 [node name="Revolver" parent="Camera3D/WeaponHolder" instance=ExtResource("3_weapon")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
 
 [node name="Reticle" type="Control" parent="HUD"]
 anchors_preset = 15
@@ -61,6 +66,13 @@ script = ExtResource("2_reticle")
 
 [node name="ViewmodelRenderer" type="Node" parent="Camera3D"]
 script = ExtResource("8_viewmodel")
+
+[node name="GameplayLook" type="CanvasLayer" parent="Camera3D"]
+layer = 1
+script = ExtResource("10_look")
+
+[node name="WorldUIRenderer" type="Node" parent="Camera3D"]
+script = ExtResource("11_world_ui")
 
 [node name="MomentumSpeed" type="Label" parent="HUD"]
 anchor_top = 1.0

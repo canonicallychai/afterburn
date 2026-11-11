@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <pattern id="wrap" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#939393"/>
+      <path d="M-16 0L16 32M0 0L32 32M16 0L48 32" stroke="#646464" stroke-width="9"/>
+      <path d="M-16 32L16 0M0 32L32 0M16 32L48 0" stroke="#b2b2b2" stroke-width="6"/>
+      <path d="M0 1L31 32M0 31L31 0" stroke="#d0d0d0" stroke-width="0.7" opacity="0.55"/>
+      <path d="M0 5L27 32M0 27L27 0M5 0L32 27M5 32L32 5" stroke="#777" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="128" height="128" fill="url(#wrap)"/>
+</svg>

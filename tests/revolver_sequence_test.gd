@@ -39,7 +39,7 @@ func run() -> void:
     var grip_offset: Transform3D = model.gun.transform
     var renderer = camera.get_node("ViewmodelRenderer")
     check(renderer.view.transparent_bg and renderer.view.world_3d == camera.get_world_3d(), "Viewmodel has a transparent overlay viewport sharing world lighting")
-    check((camera.cull_mask & renderer.VIEWMODEL_LAYER) == 0 and renderer.view_camera.cull_mask == renderer.VIEWMODEL_LAYER, "World and viewmodel cameras render separate geometry layers")
+    check((camera.cull_mask & renderer.VIEWMODEL_LAYER) == 0 and renderer.view_camera.cull_mask == (renderer.VIEWMODEL_LAYER | renderer.COMBAT_PARTICLE_LAYER), "World and viewmodel cameras render separate geometry layers")
     check(model.gun.layers == renderer.VIEWMODEL_LAYER and (weapon.muzzle_flash.layers & renderer.VIEWMODEL_LAYER) != 0, "Gun and muzzle flash render above world geometry")
     check(player.get_node("Camera3D/BladeHolder/Blade").blade_mesh.layers == renderer.VIEWMODEL_LAYER, "Blade also uses the first-person overlay")
     renderer._process(0.0)

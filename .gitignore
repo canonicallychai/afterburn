@@ -1,3 +1,43 @@
-# Godot 4+ specific ignores
+# Godot generated caches and platform output
 .godot/
 /android/
+.export/
+export_credentials.cfg
+
+# Local research artifacts, captures and logs
+/artifacts/
+/docs/github-*.json
+*.log
+
+# Unused shaders retained locally from earlier visual experiments
+/scripts/settings/vhs_blur.gdshader*
+/scripts/settings/gameplay_look/analog_monitor.gdshader*
+/scripts/settings/gameplay_look/vignette.gdshader*
+
+# Build/export output (keep source models, textures, .import and .uid files)
+/build/
+/builds/
+/dist/
+/exports/
+
+# Local agent/editor state
+/.codex/
+/.agents/
+/.idea/
+/.vs/
+*.code-workspace
+
+# Temporary files and source-tool backup files
+__pycache__/
+*.py[cod]
+*.tmp
+*.temp
+*.bak
+*.blend1
+*.blend2
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

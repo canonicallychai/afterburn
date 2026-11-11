@@ -45,6 +45,7 @@ func _ready() -> void:
     var arm_center := skeleton_in_view * ((left_rest + right_rest) * 0.5)
     rig.position += arm_center_position - arm_center
     for node in rig.find_children("*", "MeshInstance3D", true, false):
+        preload("res://scripts/weapons/arm_materials.gd").apply_to(node)
         node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         if node.skin != null:
             node.custom_aabb = AABB(Vector3(-2, -2, -2), Vector3(4, 4, 4))
