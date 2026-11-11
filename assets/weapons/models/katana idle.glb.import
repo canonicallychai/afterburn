@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://o5of1hpydott"
-path="res://.godot/imported/katana swing.glb-67e82c42335ee2de1dc2300df8ef6fdf.scn"
+uid="uid://dp848v04plgdg"
+path="res://.godot/imported/katana idle.glb-265f11195b69eeb038da30b3a2f3973c.scn"
 
 [deps]
 
-source_file="res://katana swing.glb"
-dest_files=["res://.godot/imported/katana swing.glb-67e82c42335ee2de1dc2300df8ef6fdf.scn"]
+source_file="res://assets/weapons/models/katana idle.glb"
+dest_files=["res://.godot/imported/katana idle.glb-265f11195b69eeb038da30b3a2f3973c.scn"]
 
 [params]
 

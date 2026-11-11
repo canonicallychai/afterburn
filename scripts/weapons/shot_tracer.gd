@@ -5,7 +5,7 @@ var end_point: Vector3
 var lifetime: float = 0.05
 var age: float = 0.0
 var tracer_material: StandardMaterial3D
-var glow_material: StandardMaterial3D
+var glow_material: ShaderMaterial
 const IMPACT_EFFECT_LAYER: int = 1 << 18
 
 func setup(from: Vector3, to: Vector3, duration: float, width: float) -> void:
@@ -48,8 +48,8 @@ func setup(from: Vector3, to: Vector3, duration: float, width: float) -> void:
     add_child(head)
     var glow := MeshInstance3D.new()
     glow.mesh = cylinder
-    glow_material = tracer_material.duplicate()
-    glow_material.albedo_color.a = 0.16
+    glow_material = ShaderMaterial.new()
+    glow_material.shader = preload("res://scripts/weapons/soft_particle_glow.gdshader")
     glow.material_override = glow_material
     glow.scale = Vector3(2.2, 1, 2.2)
     glow.layers = layers
@@ -65,6 +65,6 @@ func _process(delta: float) -> void:
     elif tracer_material != null:
         var remaining := 1.0 - age / lifetime
         tracer_material.albedo_color.a = remaining
-        glow_material.albedo_color.a = remaining * 0.16
+        glow_material.set_shader_parameter("opacity", remaining * 0.16)
         var thickness := lerpf(0.35, 1.15, remaining)
         scale = Vector3(thickness, 1.0, thickness)

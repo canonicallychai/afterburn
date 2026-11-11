@@ -11,7 +11,13 @@ var capacity: int = 3
 var recharge_progress: float = 0.0
 
 func _ready() -> void:
+    modulate.a = 0.9
     resized.connect(queue_redraw)
+    _process(0.0)
+
+func _process(_delta: float) -> void:
+    # Both weapon reticles now display dash charge directly.
+    visible = false
 
 func set_dash_state(available: int, maximum: int, progress: float) -> void:
     capacity = maxi(maximum, 1)

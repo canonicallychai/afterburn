@@ -80,6 +80,7 @@ func run() -> void:
     gun._set_ammo_charge(0.0)
     blade.request_parry()
     enemy._physics_process(0.0)
+    blade._process(0.41)
     enemy._physics_process(0.41)
     check(receiver.health == 125.0 and receiver.blocked_shots == 1 and gun.ammo_charge == 50.0, "Facing parry blocks the claw cut and grants its normal ammo reward")
     enemy.apply_damage(150.0, enemy.global_position, Vector3.UP)

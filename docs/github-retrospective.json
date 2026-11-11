@@ -1,0 +1,733 @@
+{
+  "repository": "canonicallychai/afterburn",
+  "recorded_on": "2026-11-11",
+  "project": {
+    "title": "Afterburn — Development Log",
+    "description": "Retrospective record of implemented prototype features. Dates reflect recording, not historical delivery.",
+    "views": [
+      "Board by Status",
+      "Table grouped by area"
+    ],
+    "statuses": [
+      "Backlog",
+      "Ready",
+      "In Progress",
+      "Review",
+      "Done"
+    ]
+  },
+  "publication": {
+    "deduplicate_by": "record key in issue body marker <!-- afterburn-retrospective:KEY -->",
+    "link_children_to_epics": true,
+    "close_completed_issues": true,
+    "create_sprints": false,
+    "assign_users": false,
+    "notify_users": false
+  },
+  "records": [
+    {
+      "key": "epic-movement",
+      "kind": "epic",
+      "title": "[Epic] Player movement",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:movement"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "movement-1",
+        "movement-2",
+        "movement-3",
+        "movement-4"
+      ],
+      "body": "Retrospective implementation record for player movement.\n\n- [x] First-person controls and ground movement (movement-1)\n- [x] Jumping and airborne movement (movement-2)\n- [x] Mouse-driven momentum (movement-3)\n- [x] Gravity and respawning (movement-4)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "movement-1",
+      "kind": "feature",
+      "epic": "epic-movement",
+      "title": "First-person controls and ground movement",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:movement"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] WASD movement and mouse look\n- [x] Normalized diagonal input\n- [x] Smooth acceleration, stopping, steering, and standing friction\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/basic_movement_test.gd`, `tests/air_bhop_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "movement-2",
+      "kind": "feature",
+      "epic": "epic-movement",
+      "title": "Jumping and airborne movement",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:movement"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Repeated jumping while holding Space\n- [x] Momentum preserved on takeoff\n- [x] Air steering and acceleration\n- [x] Matched strafe and mouse-turn acceleration\n- [x] Backward input brakes airborne movement\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/basic_movement_test.gd`, `tests/air_bhop_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "movement-3",
+      "kind": "feature",
+      "epic": "epic-movement",
+      "title": "Mouse-driven momentum",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:movement"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Turn-rate measurement and smoothing\n- [x] Turn-based speed gains and caps\n- [x] Curve steering preserves momentum\n- [x] Direction changes gradually brake excess ground speed\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/basic_movement_test.gd`, `tests/air_bhop_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "movement-4",
+      "kind": "feature",
+      "epic": "epic-movement",
+      "title": "Gravity and respawning",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:movement"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Gravity and terminal fall speed\n- [x] Out-of-bounds spawn reset\n- [x] Movement and camera state reset on respawn\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/basic_movement_test.gd`, `tests/air_bhop_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "epic-dash",
+      "kind": "epic",
+      "title": "[Epic] Directional dashing",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:dash"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "dash-1",
+        "dash-2"
+      ],
+      "body": "Retrospective implementation record for directional dashing.\n\n- [x] Dash charges and recharge (dash-1)\n- [x] Ground and air dashes (dash-2)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "dash-1",
+      "kind": "feature",
+      "epic": "epic-dash",
+      "title": "Dash charges and recharge",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:dash"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Three available charges\n- [x] Sequential recharge\n- [x] Charges reset on respawn\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/simple_dash_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "dash-2",
+      "kind": "feature",
+      "epic": "epic-dash",
+      "title": "Ground and air dashes",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:dash"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Directional and diagonal dashes\n- [x] Camera-aimed vertical forward dash\n- [x] Fixed burst speed and duration\n- [x] Distinct grounded and airborne exit behavior\n- [x] Sliding prevents dash activation\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/simple_dash_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "epic-slide",
+      "kind": "epic",
+      "title": "[Epic] Sliding and steering",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:slide"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "slide-1",
+        "slide-2",
+        "slide-3"
+      ],
+      "body": "Retrospective implementation record for sliding and steering.\n\n- [x] Slide posture and collision (slide-1)\n- [x] Slide momentum and steering (slide-2)\n- [x] Slide collisions and exits (slide-3)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "slide-1",
+      "kind": "feature",
+      "epic": "epic-slide",
+      "title": "Slide posture and collision",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:slide"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Reduced collider height\n- [x] Smooth camera height change\n- [x] Ceiling clearance before standing\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/slide_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "slide-2",
+      "kind": "feature",
+      "epic": "epic-slide",
+      "title": "Slide momentum and steering",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:slide"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Slide entry speed boost\n- [x] Existing momentum preservation\n- [x] Mouse and movement-key steering\n- [x] Turn acceleration\n- [x] Sharp-turn and reversal braking\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/slide_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "slide-3",
+      "kind": "feature",
+      "epic": "epic-slide",
+      "title": "Slide collisions and exits",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:slide"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Head-on wall stopping\n- [x] Angled wall redirection\n- [x] Grounded slide exit braking\n\nSource: `scripts/player/first_person_player.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/slide_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "epic-katana",
+      "kind": "epic",
+      "title": "[Epic] Katana combat and animation",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:katana"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "katana-1",
+        "katana-2",
+        "katana-3",
+        "katana-4"
+      ],
+      "body": "Retrospective implementation record for katana combat and animation.\n\n- [x] Animated katana and alternating combo (katana-1)\n- [x] Sword hit detection and close coverage (katana-2)\n- [x] Idle return and action interruptions (katana-3)\n- [x] Sword hit feedback (katana-4)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "katana-1",
+      "kind": "feature",
+      "epic": "epic-katana",
+      "title": "Animated katana and alternating combo",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:katana"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Imported idle, swing, and return clips\n- [x] Alternating original and mirrored swings\n- [x] One buffered follow-up\n- [x] Timed strike damage\n- [x] At most one hit per target per strike\n\nSource: `scripts/weapons/blade_swing.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/blade_swing_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "katana-2",
+      "kind": "feature",
+      "epic": "epic-katana",
+      "title": "Sword hit detection and close coverage",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:katana"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Wide horizontal and vertical coverage\n- [x] Additional close-range spherical candidates\n- [x] Point-blank side hits limited by angle\n- [x] Inside-collider rays supported\n- [x] Range and wall checks\n\nSource: `scripts/weapons/blade_swing.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/blade_swing_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "katana-3",
+      "kind": "feature",
+      "epic": "epic-katana",
+      "title": "Idle return and action interruptions",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:katana"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Shared half-second return after swings, parries, and gun use\n- [x] Parry can interrupt return\n- [x] Gun and sword action gates\n- [x] Return supports sliding pose\n\nSource: `scripts/weapons/blade_swing.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/blade_swing_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "katana-4",
+      "kind": "feature",
+      "epic": "epic-katana",
+      "title": "Sword hit feedback",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:katana"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Confirmed-hit slash visuals\n- [x] Damage and target-hit signals\n- [x] Slash fade and cleanup\n\nSource: `scripts/weapons/blade_swing.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/blade_swing_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "epic-parry",
+      "kind": "epic",
+      "title": "[Epic] Parrying and metallic impacts",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:parry"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "parry-1",
+        "parry-2",
+        "parry-3",
+        "parry-4"
+      ],
+      "body": "Retrospective implementation record for parrying and metallic impacts.\n\n- [x] Parry timing and directional defense (parry-1)\n- [x] Parry success and recovery (parry-2)\n- [x] Blade-edge parry contact (parry-3)\n- [x] Metal impact particles (parry-4)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "parry-1",
+      "kind": "feature",
+      "epic": "epic-parry",
+      "title": "Parry timing and directional defense",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:parry"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Four-frame mechanic startup at 60 FPS\n- [x] Active window ends at frame 30\n- [x] Configurable forward viewing cone\n- [x] Enemy shots and melee attacks can be blocked\n- [x] Normal animation recovery retimed from authored frame 26 onward\n\nSource: `scripts/weapons/blade_swing.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/parry_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "parry-2",
+      "kind": "feature",
+      "epic": "epic-parry",
+      "title": "Parry success and recovery",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:parry"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Imported success animation in its authored orientation\n- [x] Success closes the active defensive window\n- [x] Timed swing cancellation\n- [x] Success flows into idle return\n- [x] Return can be interrupted by another parry\n\nSource: `scripts/weapons/blade_swing.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/parry_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "parry-3",
+      "kind": "feature",
+      "epic": "epic-parry",
+      "title": "Blade-edge parry contact",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:parry"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Skinned blade vertices used for impact contact\n- [x] Contact restricted to sharpened rim geometry\n- [x] Enemy tracer ends at contact\n- [x] Spark origin matches contact\n\nSource: `scripts/weapons/blade_swing.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/parry_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "parry-4",
+      "kind": "feature",
+      "epic": "epic-parry",
+      "title": "Metal impact particles",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:parry"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] White tapered feathered spark streaks\n- [x] Varied speed, width, stretch, and lifetime\n- [x] Fast straight burst before gradual gravity\n- [x] Collision bounces and drag\n- [x] Bright crossed impact glint\n- [x] Emission, bloom, fade, and cleanup\n\nSource: `scripts/weapons/blade_swing.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/parry_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "epic-revolver",
+      "kind": "epic",
+      "title": "[Epic] Revolver and ammo economy",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:revolver"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "revolver-1",
+        "revolver-2",
+        "revolver-3",
+        "revolver-4",
+        "revolver-5"
+      ],
+      "body": "Retrospective implementation record for revolver and ammo economy.\n\n- [x] Animated revolver sequence (revolver-1)\n- [x] Revolver hitscan and aim assistance (revolver-2)\n- [x] Animated target-lock overlay (revolver-3)\n- [x] Damage-driven ammo economy (revolver-4)\n- [x] Revolver shot feedback (revolver-5)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "revolver-1",
+      "kind": "feature",
+      "epic": "epic-revolver",
+      "title": "Animated revolver sequence",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:revolver"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Q-triggered draw, aim, fire, and holster\n- [x] Imported skeletal gun and arms animation\n- [x] Hand attachment and animated muzzle\n- [x] Timed shot cue\n- [x] Cooldown, ammo requirements, and repeated-input prevention\n\nSource: `scripts/weapons/revolver_sequence.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/revolver_sequence_test.gd`, `tests/revolver_hitscan_test.gd`, `tests/revolver_aim_assist_test.gd`, `tests/revolver_ammo_test.gd`, `tests/revolver_cooldown_test.gd`, `tests/revolver_effects_test.gd`, `tests/revolver_camera_recoil_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "revolver-2",
+      "kind": "feature",
+      "epic": "epic-revolver",
+      "title": "Revolver hitscan and aim assistance",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:revolver"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Shot-time aim sampling\n- [x] Physics-tick hit resolution\n- [x] Damage, range, self-exclusion, and wall checks\n- [x] Target eligibility and detection regions\n- [x] Aim-assist selection among overlapping rings\n\nSource: `scripts/weapons/revolver_sequence.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/revolver_sequence_test.gd`, `tests/revolver_hitscan_test.gd`, `tests/revolver_aim_assist_test.gd`, `tests/revolver_ammo_test.gd`, `tests/revolver_cooldown_test.gd`, `tests/revolver_effects_test.gd`, `tests/revolver_camera_recoil_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "revolver-3",
+      "kind": "feature",
+      "epic": "epic-revolver",
+      "title": "Animated target-lock overlay",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:revolver"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Projected target rings\n- [x] Lock ring shrinks toward target\n- [x] Color transitions before shot\n- [x] Target tracking and cleanup\n\nSource: `scripts/weapons/revolver_sequence.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/revolver_sequence_test.gd`, `tests/revolver_hitscan_test.gd`, `tests/revolver_aim_assist_test.gd`, `tests/revolver_ammo_test.gd`, `tests/revolver_cooldown_test.gd`, `tests/revolver_effects_test.gd`, `tests/revolver_camera_recoil_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "revolver-4",
+      "kind": "feature",
+      "epic": "epic-revolver",
+      "title": "Damage-driven ammo economy",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:revolver"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Two-shot charge capacity\n- [x] Ammo spending per shot\n- [x] Sword hit and gun hit rewards\n- [x] Kill rewards\n- [x] Successful parry reward\n- [x] Charge clamping\n\nSource: `scripts/weapons/revolver_sequence.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/revolver_sequence_test.gd`, `tests/revolver_hitscan_test.gd`, `tests/revolver_aim_assist_test.gd`, `tests/revolver_ammo_test.gd`, `tests/revolver_cooldown_test.gd`, `tests/revolver_effects_test.gd`, `tests/revolver_camera_recoil_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "revolver-5",
+      "kind": "feature",
+      "epic": "epic-revolver",
+      "title": "Revolver shot feedback",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:revolver"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Animated barrel-mounted muzzle flash\n- [x] World-space fading tracers\n- [x] Soft tracer glow\n- [x] Camera kick and eased recoil recovery\n- [x] Brief eased screen darkening\n- [x] Separate shot-effects compositing\n\nSource: `scripts/weapons/revolver_sequence.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/revolver_sequence_test.gd`, `tests/revolver_hitscan_test.gd`, `tests/revolver_aim_assist_test.gd`, `tests/revolver_ammo_test.gd`, `tests/revolver_cooldown_test.gd`, `tests/revolver_effects_test.gd`, `tests/revolver_camera_recoil_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "epic-enemies",
+      "kind": "epic",
+      "title": "[Epic] Player health and training enemies",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:enemies"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "enemies-1",
+        "enemies-2",
+        "enemies-3",
+        "enemies-4"
+      ],
+      "body": "Retrospective implementation record for player health and training enemies.\n\n- [x] Player damage and kill healing (enemies-1)\n- [x] Damageable practice targets (enemies-2)\n- [x] Ranged parry dummy (enemies-3)\n- [x] Melee claw dummy (enemies-4)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "enemies-1",
+      "kind": "feature",
+      "epic": "epic-enemies",
+      "title": "Player damage and kill healing",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:enemies"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Health and damage reception\n- [x] Damage screen tint\n- [x] Parry damage prevention\n- [x] Confirmed-kill healing\n- [x] Maximum-health cap\n- [x] Freeplay health reset on depletion\n\nSource: `scripts/combat/player_combat.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/player_health_test.gd`, `tests/dummy_feedback_test.gd`, `tests/melee_dummy_test.gd`, `tests/parry_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "enemies-2",
+      "kind": "feature",
+      "epic": "epic-enemies",
+      "title": "Damageable practice targets",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:enemies"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Target health, destruction, and respawn\n- [x] Camera-facing health bars\n- [x] Names and roles\n- [x] Floating damage numbers\n- [x] Red hit overlays and flashes\n- [x] Low-health target variation\n\nSource: `scripts/combat/player_combat.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/player_health_test.gd`, `tests/dummy_feedback_test.gd`, `tests/melee_dummy_test.gd`, `tests/parry_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "enemies-3",
+      "kind": "feature",
+      "epic": "epic-enemies",
+      "title": "Ranged parry dummy",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:enemies"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Tracks player and fires timed hitscan\n- [x] Melee toggles firing without damage\n- [x] Wall-blocked shots\n- [x] Muzzle and tracer effects\n- [x] Can be damaged by the gun\n\nSource: `scripts/combat/player_combat.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/player_health_test.gd`, `tests/dummy_feedback_test.gd`, `tests/melee_dummy_test.gd`, `tests/parry_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "enemies-4",
+      "kind": "feature",
+      "epic": "epic-enemies",
+      "title": "Melee claw dummy",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:enemies"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Nearby player detection\n- [x] Facing and line-of-sight checks\n- [x] Windup, cut, recovery, and cooldown\n- [x] Alternating claw visual effects\n- [x] Parryable attacks\n- [x] Death and respawn reset attack state\n\nSource: `scripts/combat/player_combat.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/player_health_test.gd`, `tests/dummy_feedback_test.gd`, `tests/melee_dummy_test.gd`, `tests/parry_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "epic-presentation",
+      "kind": "epic",
+      "title": "[Epic] Camera, viewmodels, and HUD",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:presentation"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "presentation-1",
+        "presentation-2",
+        "presentation-3",
+        "presentation-4",
+        "presentation-5",
+        "presentation-6"
+      ],
+      "body": "Retrospective implementation record for camera, viewmodels, and hud.\n\n- [x] Camera follow, speed FOV, and bob (presentation-1)\n- [x] Viewmodel motion and sliding pose (presentation-2)\n- [x] Slide friction vibration (presentation-3)\n- [x] Viewmodel and impact rendering (presentation-4)\n- [x] Crosshair and dash indicators (presentation-5)\n- [x] Animated HUD meters and outer glows (presentation-6)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "presentation-1",
+      "kind": "feature",
+      "epic": "epic-presentation",
+      "title": "Camera follow, speed FOV, and bob",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Physics-interpolated following\n- [x] Immediate teleport reset\n- [x] Speed-scaled FOV with a 30-degree boost cap\n- [x] Lower sliding baseline FOV\n- [x] Directional speed-based walk bob\n- [x] Recoil does not overwrite stored mouse aim\n\nSource: `scripts/weapons/viewmodel_renderer.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/camera_follow_test.gd`, `tests/revolver_camera_recoil_test.gd`, `tests/ammo_meter_test.gd`, `tests/player_health_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "presentation-2",
+      "kind": "feature",
+      "epic": "epic-presentation",
+      "title": "Viewmodel motion and sliding pose",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Mouse-driven idle sway\n- [x] Airborne vertical sway\n- [x] Sliding rotation and translation\n- [x] Quarter-second pose transitions\n- [x] Sliding pose during idle return\n\nSource: `scripts/weapons/viewmodel_renderer.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/camera_follow_test.gd`, `tests/revolver_camera_recoil_test.gd`, `tests/ammo_meter_test.gd`, `tests/player_health_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "presentation-3",
+      "kind": "feature",
+      "epic": "epic-presentation",
+      "title": "Slide friction vibration",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Different hand and camera motion patterns\n- [x] Grounded movement requirement\n- [x] Speed-scaled frequency and intensity\n- [x] Lower maximum frequency and strength\n- [x] Slow buildup and eased settling\n\nSource: `scripts/weapons/viewmodel_renderer.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/camera_follow_test.gd`, `tests/revolver_camera_recoil_test.gd`, `tests/ammo_meter_test.gd`, `tests/player_health_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "presentation-4",
+      "kind": "feature",
+      "epic": "epic-presentation",
+      "title": "Viewmodel and impact rendering",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Separate transparent viewmodel viewport\n- [x] Independent weapon depth buffer\n- [x] Weapons remain visible against world geometry\n- [x] View camera follows gameplay pose and FOV\n- [x] Separate impact-effects pass\n\nSource: `scripts/weapons/viewmodel_renderer.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/camera_follow_test.gd`, `tests/revolver_camera_recoil_test.gd`, `tests/ammo_meter_test.gd`, `tests/player_health_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "presentation-5",
+      "kind": "feature",
+      "epic": "epic-presentation",
+      "title": "Crosshair and dash indicators",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Three inward chevrons on each side\n- [x] Each mirrored pair represents a dash charge\n- [x] Ready and spent indicator states\n- [x] Glow only on refill\n- [x] Original gun crosshair and dash arc retained\n\nSource: `scripts/weapons/viewmodel_renderer.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/camera_follow_test.gd`, `tests/revolver_camera_recoil_test.gd`, `tests/ammo_meter_test.gd`, `tests/player_health_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "presentation-6",
+      "kind": "feature",
+      "epic": "epic-presentation",
+      "title": "Animated HUD meters and outer glows",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Ammo meter eases changes and preserves queued spend/refill events\n- [x] Health damage trail and healing feedback\n- [x] Brief completion and health-change glows\n- [x] Shared shader-based outer halos without stacked brightness\n- [x] Speed display\n\nSource: `scripts/weapons/viewmodel_renderer.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/camera_follow_test.gd`, `tests/revolver_camera_recoil_test.gd`, `tests/ammo_meter_test.gd`, `tests/player_health_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "epic-menus",
+      "kind": "epic",
+      "title": "[Epic] Training navigation and graphics settings",
+      "labels": [
+        "retrospective",
+        "epic",
+        "area:menus"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "children": [
+        "menus-1",
+        "menus-2",
+        "menus-3"
+      ],
+      "body": "Retrospective implementation record for training navigation and graphics settings.\n\n- [x] Training selection and practice scenes (menus-1)\n- [x] Pause and menu navigation (menus-2)\n- [x] Graphics controls and persistence (menus-3)\n\nRecorded from the current local Afterburn source on 2026-11-11. This is not an original sprint or delivery date. Child links should be substituted during publication."
+    },
+    {
+      "key": "menus-1",
+      "kind": "feature",
+      "epic": "epic-menus",
+      "title": "Training selection and practice scenes",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:menus"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Movement and combat destinations\n- [x] Movement practice geometry\n- [x] Enclosed combat arena\n- [x] Multiple practice dummy types\n\nSource: `scripts/settings/graphics_settings.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/training_flow_test.gd`, `tests/graphics_settings_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "menus-2",
+      "kind": "feature",
+      "epic": "epic-menus",
+      "title": "Pause and menu navigation",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:menus"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] Pause and resume\n- [x] Return to training selector\n- [x] Mouse capture management\n- [x] Graphics menu from selector and pause\n\nSource: `scripts/settings/graphics_settings.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/training_flow_test.gd`, `tests/graphics_settings_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    },
+    {
+      "key": "menus-3",
+      "kind": "feature",
+      "epic": "epic-menus",
+      "title": "Graphics controls and persistence",
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:menus"
+      ],
+      "state": "closed",
+      "state_reason": "completed",
+      "project_status": "Done",
+      "body": "Implemented behavior recorded retrospectively from the local working tree.\n\nAcceptance checklist:\n- [x] VSync and FPS limits\n- [x] Windowed and fullscreen modes\n- [x] Window resolution\n- [x] Render scale and MSAA\n- [x] Optional live FPS counter\n- [x] Runtime application and settings validation\n- [x] Saved settings restored on startup\n- [x] Defaults and unapplied-edit discard\n\nSource: `scripts/settings/graphics_settings.gd` and related scripts/scenes in the same subsystem.\n\nExisting regression suites: `tests/training_flow_test.gd`, `tests/graphics_settings_test.gd`. These are coverage references, not a claim that all suites were rerun for this inventory. Appearance and game feel require interactive playtesting.\n\nHistorical implementation dates, estimates, and sprint assignments have not been inferred. Local changes may not yet be present on the remote default branch."
+    }
+  ]
+}

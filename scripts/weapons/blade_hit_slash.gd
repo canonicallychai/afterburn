@@ -5,6 +5,7 @@ var age: float = 0.0
 var slash_material: StandardMaterial3D
 
 func setup(view_basis: Basis, hit_center: Vector3, length: float, mirrored: bool) -> void:
+    layers = 1 | (1 << 18)
     length *= 3.0
     physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
     global_transform = Transform3D(view_basis * Basis(Vector3.BACK, deg_to_rad(30.0 if mirrored else -30.0)), hit_center)

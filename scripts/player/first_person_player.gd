@@ -3,8 +3,7 @@ extends CharacterBody3D
 @export_group("Dash")
 @export var dash_speed: float = 45.0
 @export var dash_duration: float = 0.25
-@export var dash_recharge_seconds: float = 1.0
-@export var dash_fov_boost: float = 22.0
+@export var dash_recharge_seconds: float = 1.25
 @export var air_dash_exit_speed_multiplier: float = 1.2
 @export var side_dash_tilt_degrees: float = 6.0
 @export var side_dash_spring_stiffness: float = 700.0
@@ -33,6 +32,11 @@ var air_mouse_yaw: float = 0.0
 @export var gravity: float = 56.0
 @export var terminal_fall_speed: float = 71.614583
 @export var mouse_sensitivity: float = 0.002
+@export_group("Speed FOV")
+@export var speed_fov_degrees_per_unit: float = 0.65
+@export var speed_fov_max_boost: float = 30.0
+@export var speed_fov_response: float = 10.0
+@export var slide_fov_reduction: float = 8.0
 @export_group("Mouse momentum")
 @export var turn_momentum_gain: float = 18.75
 @export var turn_peak_degrees_per_second: float = 720.0
@@ -68,6 +72,18 @@ var standing_height: float = 1.8
 var slide_mouse_turn_rate: float = 0.0
 var slide_pendulum_angle: float = 0.0
 var slide_pendulum_velocity: float = 0.0
+
+@export_group("Slide friction shake")
+@export var slide_shake_frequency: float = 3.5
+@export var slide_shake_max_strength: float = 0.6
+@export var slide_shake_full_speed: float = 50.0
+@export var slide_shake_ramp_response: float = 2.0
+@export var slide_camera_shake_distance := Vector3(0.003, 0.005, 0.002)
+@export var slide_camera_shake_degrees := Vector3(0.12, 0.07, 0.14)
+var slide_shake_phase: float = 0.0
+var slide_shake_strength: float = 0.0
+var slide_shake_speed_ratio: float = 0.0
+var slide_shake_motion := Vector3.ZERO
 
 @export_group("Walk bob")
 @export var walk_bob_frequency: float = 3.1
@@ -505,15 +521,19 @@ func _respawn() -> void:
     _reset_camera_follow()
 
 func _process(delta: float) -> void:
-    var dash_fov_offset := 0.0
-    if dash_remaining > 0.0:
-        dash_fov_offset = dash_fov_boost if dash_forward_fov or dash_backward_fov else 0.0
-    camera.fov = lerpf(camera.fov, base_camera_fov + dash_fov_offset, 1.0 - exp(-18.0 * delta))
+    _update_slide_friction_shake(delta, get_real_velocity(), is_sliding and is_on_floor())
+    _update_speed_fov(delta, get_real_velocity())
     _update_revolver_camera_recoil(delta)
     _update_slide_camera(delta)
     _update_dash_camera(delta)
     _update_walk_bob(delta, get_real_velocity(), is_on_floor() and not is_sliding)
     _update_camera_follow(delta)
+
+func _update_speed_fov(delta: float, motion: Vector3) -> void:
+    var boost := clampf(motion.length() * maxf(speed_fov_degrees_per_unit, 0.0), 0.0, maxf(speed_fov_max_boost, 0.0))
+    var slide_offset := maxf(slide_fov_reduction, 0.0) if is_sliding else 0.0
+    var target := clampf(base_camera_fov - slide_offset + boost, 1.0, 179.0)
+    camera.fov = lerpf(camera.fov, target, 1.0 - exp(-maxf(speed_fov_response, 0.0) * delta))
 
 func _update_dash_camera(delta: float) -> void:
     var target := -dash_side * deg_to_rad(side_dash_tilt_degrees) if dash_remaining > 0.0 else 0.0
@@ -553,14 +573,37 @@ func _update_walk_bob(delta: float, motion: Vector3, grounded: bool) -> void:
     walk_bob_offset = walk_bob_offset.lerp(target_offset, blend)
     walk_bob_angles = walk_bob_angles.lerp(target_angles, blend)
 
+func _update_slide_friction_shake(delta: float, motion: Vector3, floor_contact: bool) -> void:
+    var speed := Vector2(motion.x, motion.z).length()
+    var target := clampf(speed / maxf(slide_shake_full_speed, 0.001), 0.0, 1.0) if floor_contact else 0.0
+    var response := maxf(slide_shake_ramp_response, 0.0) if target > slide_shake_speed_ratio else 8.0
+    slide_shake_speed_ratio = lerpf(slide_shake_speed_ratio, target, 1.0 - exp(-response * delta))
+    if target == 0.0 and slide_shake_speed_ratio < 0.002:
+        slide_shake_speed_ratio = 0.0
+    var ramp := pow(clampf(slide_shake_speed_ratio, 0.0, 1.0), 2.0)
+    slide_shake_strength = ramp * maxf(slide_shake_max_strength, 0.0)
+    var frequency_scale := lerpf(0.04, 1.0, ramp)
+    slide_shake_phase = fposmod(slide_shake_phase + delta * maxf(slide_shake_frequency, 0.0) * frequency_scale, 4096.0)
+    var t := slide_shake_phase * TAU
+    # A slower main motion with soft secondary ripples keeps friction movement organic.
+    slide_shake_motion = Vector3(
+        sin(t) * 0.85 + sin(t * 1.71) * 0.15,
+        sin(t * 1.23 + 1.4) * 0.85 + sin(t * 2.13) * 0.15,
+        sin(t * 0.93 + 2.1) * 0.85 + sin(t * 1.87) * 0.15
+    ) * slide_shake_strength
+
 func _update_camera_follow(_delta: float) -> void:
-    camera.global_position = get_global_transform_interpolated().origin + up_direction * camera_eye_height + global_basis.z * revolver_recoil_back + global_basis * (walk_bob_offset + Vector3(slide_pendulum_angle * 0.12 - dash_pendulum_angle * 0.35, 0, 0))
+    camera.global_position = get_global_transform_interpolated().origin + up_direction * camera_eye_height + global_basis.z * revolver_recoil_back + global_basis * (walk_bob_offset + slide_shake_motion * slide_camera_shake_distance + Vector3(slide_pendulum_angle * 0.12 - dash_pendulum_angle * 0.35, 0, 0))
     _sync_camera_orientation()
 
 func _sync_camera_orientation() -> void:
-    camera.global_basis = global_basis * Basis.from_euler(Vector3(camera_pitch + revolver_recoil_pitch + walk_bob_angles.x, 0, camera_roll + revolver_recoil_roll + walk_bob_angles.z + slide_pendulum_angle + dash_pendulum_angle))
+    camera.global_basis = global_basis * Basis.from_euler(Vector3(camera_pitch + revolver_recoil_pitch + walk_bob_angles.x, 0, camera_roll + revolver_recoil_roll + walk_bob_angles.z + slide_pendulum_angle + dash_pendulum_angle) + slide_shake_motion * slide_camera_shake_degrees * (PI / 180.0))
 
 func _reset_camera_follow() -> void:
+    slide_shake_phase = 0.0
+    slide_shake_strength = 0.0
+    slide_shake_motion = Vector3.ZERO
+    slide_shake_speed_ratio = 0.0
     dash_side = 0.0
     dash_pendulum_angle = 0.0
     dash_pendulum_velocity = 0.0

@@ -1,9 +1,9 @@
 extends Control
+const SOFT_GLOW := preload("res://scripts/ui/soft_glow.gd")
 
-@export var radius: float = 35.0
-@export var bar_width: float = 6.0
-@export var arc_degrees: float = 60.0
-@export var segment_gap_degrees: float = 4.0
+@export var bar_width: float = 16.0
+@export var bar_height: float = 40.0
+@export var bar_gap: float = 8.0
 var charge: float = 200.0
 var displayed_charge: float = 200.0
 var initialized: bool = false
@@ -17,6 +17,7 @@ var visual_active: bool = false
 var pending_changes: Array[float] = []
 
 func _ready() -> void:
+    modulate.a = 0.9
     resized.connect(queue_redraw)
 
 func set_charge(value: float) -> void:
@@ -64,19 +65,13 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
-    var center := size * 0.5
-    var span := deg_to_rad(arc_degrees)
-    var gap := deg_to_rad(segment_gap_degrees)
-    var segment_span := (span - gap) * 0.5
+    SOFT_GLOW.begin(self)
     for segment in range(2):
-        var end := PI * 0.5 + span * 0.5 - segment * (segment_span + gap)
-        var start := end - segment_span
+        var x := segment * (bar_width + bar_gap)
         var glow := glow_remaining[segment] / GLOW_SECONDS
         if glow > 0.0:
-            draw_arc(center, radius, start, end, 24, Color(1, 1, 1, glow * 0.22), bar_width + 16.0, true)
-            draw_arc(center, radius, start, end, 24, Color(1, 1, 1, glow * 0.5), bar_width + 9.0, true)
-            draw_arc(center, radius, start, end, 24, Color(1, 1, 1, glow * 0.85), bar_width + 3.0, true)
-        draw_arc(center, radius, start, end, 24, Color(1, 1, 1, 0.3), bar_width, true)
+            SOFT_GLOW.polyline(self, PackedVector2Array([Vector2(x + bar_width * 0.5, 0), Vector2(x + bar_width * 0.5, bar_height)]), Color(1, 1, 1, glow), bar_width)
+        draw_rect(Rect2(x, 0, bar_width, bar_height), Color(1, 1, 1, 0.3))
         var fill := clampf((displayed_charge - segment * 100.0) / 100.0, 0.0, 1.0)
         if fill > 0.0:
-            draw_arc(center, radius, end - segment_span * fill, end, maxi(2, ceili(24 * fill)), Color.WHITE, bar_width, true)
+            draw_rect(Rect2(x, bar_height * (1.0 - fill), bar_width, bar_height * fill), Color.WHITE)

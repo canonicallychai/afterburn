@@ -1,0 +1,117 @@
+{
+  "repository": "canonicallychai/afterburn",
+  "project_id": "PVT_kwHOEgQMV84BrLH0",
+  "project_number": 1,
+  "records": [
+    {
+      "key": "followup-2026-11-11-cleanup",
+      "title": "Organize game assets and consolidate outdated documentation",
+      "parent": null,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:menus"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] Move six active animation GLBs and import settings into assets/weapons/models\n- [x] Update scene and script resource paths\n- [x] Remove one-off publication utilities while retaining development-log records\n- [x] Consolidate README and movement documentation\n- [x] Verify resource paths and all 20 then-existing regression suites\n\nSource: `README.md`, `docs/MOVEMENT.md`, `assets/weapons/models/`.\n\nValidation: Resource-path audit and 20 suites passed after updating an obsolete parry-startup test.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-dash-meter",
+      "title": "Replace segmented dash crosshair with a masked chevron meter",
+      "parent": 39,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] One sharp-edged inward chevron per side with a wider center gap\n- [x] Horizontal meter masked by the complete chevron shape\n- [x] Each dash consumes one third of visible fill travel\n- [x] Solid white fill and 30-percent white empty sections; no crosshair glow\n- [x] Smooth emptying, including the final charge, and continuous partial recharge\n- [x] Horizontal cuts at the chevron ends\n- [x] Reticle opacity reduced by ten percent\n\nSource: `scripts/ui/dash_reticle.gd`, `scripts/ui/dash_chevron.gdshader`.\n\nValidation: Dash regression suite passed during implementation. Visual proportions remain subject to playtesting.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-dash-refill",
+      "title": "Tune dash recharge to 1.25 seconds per charge",
+      "parent": 11,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:dash"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] Recharge one dash every 1.25 seconds\n- [x] Preserve three-charge capacity and sequential replenishment\n- [x] Update meter, regression expectation, and movement reference\n\nSource: `scripts/player/first_person_player.gd`, `tests/simple_dash_test.gd`, `docs/MOVEMENT.md`.\n\nValidation: Dash suite passed with the 1.25-second recharge expectation.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-health-layout",
+      "title": "Move player health to a horizontal bottom-left meter",
+      "parent": 39,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] Horizontal health bar at the bottom left\n- [x] Preserve red health, green healing, delayed damage trail, easing, and glow\n- [x] Move speed display above the relocated HUD meters\n- [x] Extend glow rendering bounds for a horizontal meter\n\nSource: `scripts/ui/player_health_meter.gd`, `scripts/combat/player_combat.gd`, `scenes/player/first_person_player.tscn`, `scripts/ui/soft_glow.gd`.\n\nValidation: Health suite passed, including damage/heal behavior and bottom-left placement.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-stability",
+      "title": "Add failed-parry stability buildup, decay, and lockout",
+      "parent": 23,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:parry"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] A failed active parry window adds one third stability once\n- [x] Successful parries do not add stability\n- [x] Full stability disables parrying and drains to zero in four seconds\n- [x] Stability cannot refill during the full-bar recovery\n- [x] Partial stability begins decaying after two seconds without a failed parry\n- [x] Passive decay removes ten percentage points per second\n- [x] Another failure resets the passive-decay delay\n- [x] Stability arc fills smoothly outward from its center and hides at zero\n\nSource: `scripts/weapons/blade_swing.gd`, `scripts/ui/stability_meter.gd`, `tests/stability_test.gd`.\n\nValidation: Stability, parry, melee-dummy, and blade suites passed for the new mechanic.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-stability-feedback",
+      "title": "Add stability lockout colors, increment flashes, and rejection shake",
+      "parent": 39,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] Stability arc occupies the former health arc position\n- [x] White fill and 30-percent opacity background normally\n- [x] Both fill and background turn health-red during lockout\n- [x] Each increment triggers the HUD-style white outer glow; the full-bar increment flashes red\n- [x] Parry input during lockout causes a quick damped shake\n- [x] Fade in quickly when nonempty and fade away at zero\n- [x] Reduce reticle-meter opacity by ten percent\n\nSource: `scripts/ui/stability_meter.gd`, `scripts/weapons/blade_swing.gd`, `tests/stability_test.gd`.\n\nValidation: Stability, parry, and health suites passed for color, flash, rejection, and recovery behavior.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-gun-reticle",
+      "title": "Replace gun crosshair with a dot and centered dash arcs",
+      "parent": 39,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] Small central dot with thin side arcs\n- [x] Each arc fills from its midpoint outward based on shared dash charge\n- [x] Smooth charge spending and recharge with dim empty sections\n- [x] Use a 10-pixel arc radius and 2-pixel stroke\n- [x] Hide the obsolete separate gun dash arc\n\nSource: `scripts/ui/dash_reticle.gd`, `scripts/ui/dash_charge_bars.gd`.\n\nValidation: Weapon-sequence suite passed after the gun-reticle change; layout needs visual playtesting.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-ammo-layout",
+      "title": "Display two vertical ammo bars above the health bar",
+      "parent": 39,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:presentation"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] Two thick vertical bars, one per shot\n- [x] Bottom-up fill with dim empty backgrounds\n- [x] Place ammo above health and speed above ammo\n- [x] Preserve queued spend/refund animation, easing, and completion glow\n\nSource: `scripts/ui/revolver_ammo_meter.gd`, `scripts/weapons/revolver_sequence.gd`, `scenes/player/first_person_player.tscn`.\n\nValidation: Ammo-meter and revolver-ammo suites passed.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-kill-flash",
+      "title": "Trigger the black-and-white impact flash only on confirmed kills",
+      "parent": 28,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:revolver"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] Remove screen flash from ordinary gun firing\n- [x] Trigger the shared flash on lethal gunshots and sword strikes\n- [x] Nonlethal hits and misses do not flash\n- [x] Render sword slash effects in the white impact-effects pass\n- [x] Retain existing eased flash timing and kill rewards\n\nSource: `scripts/weapons/revolver_sequence.gd`, `scripts/weapons/viewmodel_renderer.gd`, `scripts/weapons/blade_hit_slash.gd`.\n\nValidation: Weapon-effects and health/kill suites passed, covering both gun and sword kill flashes.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    },
+    {
+      "key": "followup-2026-11-11-swept-melee",
+      "title": "Prevent fast movement from skipping sword hit detection",
+      "parent": 18,
+      "labels": [
+        "retrospective",
+        "feature",
+        "area:katana"
+      ],
+      "body": "Completed follow-up work since the first development-log import.\n\nAcceptance checklist:\n- [x] Check hits throughout a short 0.22-to-0.34-second cutting window\n- [x] Sweep movement and rotation between sampled attack transforms\n- [x] Interpolate samples by travel distance and turning angle\n- [x] Deduplicate damage across every sample in the same swing\n- [x] Preserve wall checks and the correct alternating swing index\n- [x] Add a high-speed test that passes a target between two non-hitting endpoints\n\nSource: `scripts/weapons/blade_swing.gd`, `tests/blade_swing_test.gd`.\n\nValidation: High-speed blade regression passed; blade, parry, and ammo suites passed during implementation.\n\nRecorded retrospectively on 2026-11-11. This is a recording date, not an invented historical sprint date. Reviewed from the local working tree; implementation may not yet be pushed to the remote branch."
+    }
+  ]
+}

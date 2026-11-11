@@ -25,8 +25,9 @@ func run() -> void:
         node.set_process(false)
         node.set_physics_process(false)
     var rear: Vector3 = player.camera.global_position + player.camera.global_basis.z * 10.0
-    check(receiver.health == 150.0 and player.has_node("HUD/HealthMeter"), "Player starts with 150 HP and its radial health meter")
-    check(meter.radius > player.get_node("HUD/DashBars").radius and meter.arc_degrees > player.get_node("HUD/DashBars").arc_degrees, "HP arc is below and longer than the dash arc")
+    check(receiver.health == 150.0 and player.has_node("HUD/HealthMeter"), "Player starts with 150 HP and its health meter")
+    check(meter.anchor_top == 1.0 and meter.size.x > meter.size.y and meter.offset_left == 24.0, "Health is a horizontal bottom-left bar")
+    check(player.has_node("HUD/StabilityMeter"), "Stability arc replaces the previous health arc")
     receiver.receive_shot(rear, 100.0)
     check(receiver.health == 50.0 and meter.damage_back_health == 150.0 and meter.displayed_health == 50.0, "Damage snaps solid HP bar down instantly while faint trail retains previous HP")
     check(meter.glow_color == Color("ff3131") and meter.glow_remaining > 0.0, "Damage triggers FF3131 red glow")
@@ -51,10 +52,15 @@ func run() -> void:
     dummy.set_process(false)
     await physics_frame
     await process_frame
+    var renderer = player.get_node("Camera3D/ViewmodelRenderer")
+    renderer.set_process(false)
     blade._resolve_strike(player.camera.global_transform)
     check(dummy.health == 25.0 and receiver.health == 40.0, "Nonlethal 25-damage slash grants no kill healing")
+    check(not renderer.shot_blackout.visible, "Nonlethal sword hits do not trigger the kill flash")
     blade._resolve_strike(player.camera.global_transform)
     check(receiver.health == 115.0 and dummy.health == 0.0, "Confirmed blade kill restores exactly 75 HP")
+    check(renderer.shot_blackout.visible, "Lethal sword strikes trigger the kill flash")
+    renderer._process(0.2)
     dummy._reset_dummy()
     await physics_frame
     await process_frame
@@ -63,6 +69,7 @@ func run() -> void:
     gun._process(1.0)
     gun._physics_process(1.0 / 60.0)
     check(receiver.health == 105.0 and dummy.health == 0.0, "Confirmed gun kill restores exactly 75 HP")
+    check(renderer.shot_blackout.visible, "Lethal gunshots trigger the kill flash")
     gun._physics_process(1.0 / 60.0)
     check(receiver.health == 105.0, "One kill cannot heal twice")
     receiver.heal(75.0)

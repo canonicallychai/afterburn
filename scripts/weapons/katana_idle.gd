@@ -3,7 +3,17 @@ extends Node3D
 
 @export var rig_scale: float = 6.1875
 @export var arm_center_position := Vector3(0.06, -0.27, 0.20)
+@export var parry_forward_distance: float = 0.75
 @export var slide_tilt_degrees: float = 8.0
+@export var slide_pose_rotation_degrees := Vector3(0.0, 65.0, 0.0)
+@export var slide_pose_position := Vector3(-0.10, 0.0, 0.35)
+@export var slide_pose_seconds: float = 0.25
+@export var slide_hand_shake_distance := Vector3(0.007, 0.011, 0.005)
+@export var slide_hand_shake_degrees := Vector3(0.3, 0.2, 0.4)
+var slide_pose_weight: float = 0.0
+var slide_pose_from: float = 0.0
+var slide_pose_target: float = 0.0
+var slide_pose_elapsed: float = 0.0
 @export var sway_target_response: float = 8.0
 @export var sway_stiffness: float = 65.0
 @export var sway_damping: float = 11.0
@@ -21,9 +31,14 @@ var sway_velocity: float = 0.0
 @onready var rig: Node3D = $Rig
 var animation: AnimationPlayer
 var blade_mesh: MeshInstance3D
-const IDLE_RIG := preload("res://katana idle.glb")
-const SWING_RIG := preload("res://katana swing.glb")
-const RETURN_RIG := preload("res://katana return.glb")
+const IDLE_RIG := preload("res://assets/weapons/models/katana idle.glb")
+const SWING_RIG := preload("res://assets/weapons/models/katana swing.glb")
+const RETURN_RIG := preload("res://assets/weapons/models/katana return.glb")
+const PARRY_RIG := preload("res://assets/weapons/models/katana parry.glb")
+const PARRY_SUCCESS_RIG := preload("res://assets/weapons/models/katana parry success.glb")
+var parry_success_clip: Animation
+var last_impact_edge := PackedVector3Array()
+var parry_clip: Animation
 var idle_clip: StringName
 var rest_transform: Transform3D
 var swing_clip: Animation
@@ -78,17 +93,25 @@ func _ready() -> void:
     var return_library := AnimationLibrary.new()
     return_library.add_animation("recover", return_clip)
     animation.add_animation_library("return", return_library)
+    parry_clip = _load_rig_clip(PARRY_RIG)
+    parry_clip.loop_mode = Animation.LOOP_NONE
+    var parry_library := AnimationLibrary.new()
+    parry_library.add_animation("block", parry_clip)
+    animation.add_animation_library("parry", parry_library)
+    parry_success_clip = _load_rig_clip(PARRY_SUCCESS_RIG)
+    parry_success_clip.loop_mode = Animation.LOOP_NONE
+    parry_library.add_animation("success", parry_success_clip)
     animation.animation_finished.connect(_on_animation_finished)
 
 func play_return() -> void:
     swinging = false
     return_active = true
-    _reset_idle_sway()
+    _reset_idle_sway(true)
     rig.transform = rest_transform
     animation.stop()
     _restore_imported_bone_poses()
     animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
-    animation.play("return/recover", 0.0)
+    animation.play("return/recover", 0.0, return_clip.length / 0.5)
     animation.advance(0.0)
 
 func _on_animation_finished(clip: StringName) -> void:
@@ -140,8 +163,40 @@ func _process(delta: float) -> void:
     if idle:
         _advance_idle_sway(target, delta)
         _advance_vertical_sway(player.velocity.y, player.is_on_floor(), delta)
+        _advance_slide_pose(player.is_sliding, delta)
+    elif return_active and not holder.gun_active and not holder.parry_active and not holder.parry_success_active:
+        _advance_slide_pose(player.is_sliding, delta)
     else:
         _reset_idle_sway()
+    if not holder.gun_active:
+        # Independent frequencies and phases keep the hands from tracking the camera shake.
+        var t: float = player.slide_shake_phase * TAU
+        var hand_motion: Vector3 = Vector3(
+            sin(t * 0.79 + 2.3) * 0.85 + sin(t * 1.43 + 0.6) * 0.15,
+            sin(t * 1.07 + 0.4) * 0.85 + sin(t * 1.81 + 2.7) * 0.15,
+            sin(t * 0.67 + 1.8) * 0.85 + sin(t * 1.57 + 1.1) * 0.15
+        ) * player.slide_shake_strength
+        var hand_twist: Vector3 = Vector3(
+            sin(t * 0.89 + 1.2), sin(t * 0.73 + 2.8), sin(t * 1.13 + 0.8)
+        ) * player.slide_shake_strength
+        position += hand_motion * slide_hand_shake_distance
+        rotation += hand_twist * slide_hand_shake_degrees * (PI / 180.0)
+
+func _advance_slide_pose(sliding: bool, delta: float) -> void:
+    var target := 1.0 if sliding else 0.0
+    if target != slide_pose_target:
+        slide_pose_from = slide_pose_weight
+        slide_pose_target = target
+        slide_pose_elapsed = 0.0
+    slide_pose_elapsed = minf(slide_pose_elapsed + delta, maxf(slide_pose_seconds, 0.001))
+    var progress := smoothstep(0.0, maxf(slide_pose_seconds, 0.001), slide_pose_elapsed)
+    slide_pose_weight = lerpf(slide_pose_from, slide_pose_target, progress)
+    _apply_slide_pose()
+
+func _apply_slide_pose() -> void:
+    var pose := slide_pose_rotation_degrees * (PI / 180.0) * slide_pose_weight
+    rotation = Vector3(pose.x, pose.y, sway_angle + pose.z)
+    position = Vector3(sway_angle * 0.18, vertical_offset, 0.0) + slide_pose_position * slide_pose_weight
 
 func _advance_idle_sway(target: float, delta: float) -> void:
     # A softer spring than the camera's (100/12) trails it, then settles naturally.
@@ -167,15 +222,21 @@ func _advance_vertical_sway(upward_speed: float, grounded: bool, delta: float) -
         remaining -= step
     position.y = vertical_offset
 
-func _reset_idle_sway() -> void:
+func _reset_idle_sway(preserve_slide_pose: bool = false) -> void:
+    if not preserve_slide_pose:
+        slide_pose_weight = 0.0
+        slide_pose_from = 0.0
+        slide_pose_target = 0.0
+        slide_pose_elapsed = 0.0
     sway_angle = 0.0
     sway_velocity = 0.0
     sway_target = 0.0
-    rotation.z = 0.0
+    rotation = Vector3.ZERO
     position.x = 0.0
     vertical_offset = 0.0
     vertical_velocity = 0.0
     position.y = 0.0
+    _apply_slide_pose()
 
 func play_swing(index: int) -> void:
     return_active = false
@@ -191,6 +252,43 @@ func play_swing(index: int) -> void:
     animation.play("swing/cut", 0.0)
     sample_swing(0.0)
 
+func play_parry() -> void:
+    swinging = false
+    return_active = false
+    _reset_idle_sway()
+    rig.transform = rest_transform
+    animation.stop()
+    _restore_imported_bone_poses()
+    animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+    animation.play("parry/block", 0.0)
+    sample_parry(0.0)
+
+func play_parry_success() -> void:
+    swinging = false
+    return_active = false
+    _reset_idle_sway()
+    rig.transform = rest_transform
+    animation.stop()
+    _restore_imported_bone_poses()
+    animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+    animation.play("parry/success", 0.0)
+    sample_parry_success(0.0)
+
+func sample_parry_success(progress: float) -> void:
+    animation.seek(clampf(progress, 0.0, 1.0) * parry_success_clip.length, true)
+    rig.transform = rest_transform
+    rig.position.z -= parry_forward_distance * (1.0 - smoothstep(0.7, 1.0, progress))
+
+func sample_parry(progress: float) -> void:
+    var holder := get_parent()
+    var elapsed: float = clampf(progress, 0.0, 1.0) * holder.PARRY_SECONDS
+    var recovery_start := 26.0 / 60.0
+    var clip_time := elapsed if elapsed <= recovery_start else recovery_start + (elapsed - recovery_start) * 2.0
+    animation.seek(minf(clip_time, parry_clip.length), true)
+    var reach := smoothstep(0.0, holder.PARRY_STARTUP / holder.PARRY_SECONDS, progress) * (1.0 - smoothstep(holder.PARRY_WINDOW / holder.PARRY_SECONDS, 1.0, progress))
+    rig.transform = rest_transform
+    rig.position.z -= parry_forward_distance * reach
+
 func sample_swing(elapsed: float) -> void:
     animation.seek(clampf(elapsed, 0.0, 0.5) / 0.5 * swing_clip.length, true)
 
@@ -198,7 +296,7 @@ func sample_swing(elapsed: float) -> void:
 func play_idle() -> void:
     return_active = false
     swinging = false
-    _reset_idle_sway()
+    _reset_idle_sway(true)
     rig.transform = rest_transform
     animation.stop()
     _restore_imported_bone_poses()
@@ -217,12 +315,46 @@ func _restore_imported_bone_poses() -> void:
 func get_impact_point(source: Vector3) -> Vector3:
     if blade_mesh == null:
         return global_position
-    var bounds := blade_mesh.get_aabb()
-    var axis := bounds.get_longest_axis_index()
-    var start := bounds.get_center()
-    var end := start
-    start[axis] = bounds.position[axis]
-    end[axis] = bounds.end[axis]
     var camera := get_viewport().get_camera_3d()
     var destination := camera.global_position if camera != null else global_position
-    return Geometry3D.get_closest_points_between_segments(source, destination, blade_mesh.to_global(start), blade_mesh.to_global(end))[1]
+    # Surface 1 is the steel blade; the other surfaces include the grip and guard.
+    var arrays := blade_mesh.mesh.surface_get_arrays(1)
+    var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+    var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+    var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+    var skeleton := blade_mesh.get_node(blade_mesh.skeleton) as Skeleton3D
+    skeleton.force_update_all_bone_transforms()
+    var skin := blade_mesh.skin
+    var poses: Array[Transform3D] = []
+    for bind in skin.get_bind_count():
+        var bone := skin.get_bind_bone(bind)
+        if bone < 0:
+            bone = skeleton.find_bone(skin.get_bind_name(bind))
+        poses.append(skeleton.global_transform * skeleton.get_bone_global_pose(bone) * skin.get_bind_pose(bind))
+    var posed := PackedVector3Array()
+    var influences := bones.size() / vertices.size()
+    for vertex in vertices.size():
+        var point := Vector3.ZERO
+        for influence in influences:
+            var offset: int = vertex * influences + influence
+            point += (poses[bones[offset]] * vertices[vertex]) * weights[offset]
+        posed.append(point)
+    var nearest := global_position
+    var distance := INF
+    for triangle in range(0, indices.size(), 3):
+        for edge in 3:
+            var ia := indices[triangle + edge]
+            var ib := indices[triangle + (edge + 1) % 3]
+            # The sharpened rim converges at local X=0; exclude broad faces and spine.
+            if absf(vertices[ia].x) > 0.00001 or absf(vertices[ib].x) > 0.00001:
+                continue
+            var a := posed[ia]
+            var b := posed[ib]
+            var points := Geometry3D.get_closest_points_between_segments(source, destination, a, b)
+            var separation := points[0].distance_squared_to(points[1])
+            if separation < distance:
+                distance = separation
+                nearest = points[1]
+                last_impact_edge = PackedVector3Array([a, b])
+    return nearest

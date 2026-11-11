@@ -38,6 +38,9 @@ func _ready() -> void:
     var environment := main_camera.get_world_3d().environment
     view_camera.environment = environment.duplicate() if environment != null else Environment.new()
     view_camera.environment.background_mode = Environment.BG_CLEAR_COLOR
+    view_camera.environment.glow_enabled = true
+    view_camera.environment.glow_intensity = 1.2
+    view_camera.environment.glow_bloom = 0.15
     view.add_child(view_camera)
     overlay = CanvasLayer.new()
     overlay.name = "ViewmodelOverlay"
@@ -97,7 +100,7 @@ func set_impact_active(active: bool) -> void:
     effect_overlay.visible = active
     effect_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
 
-func flash_gunshot() -> void:
+func flash_kill() -> void:
     shot_flash_remaining = SHOT_FLASH_SECONDS
     black.color.a = 0.0
     set_impact_active(true)

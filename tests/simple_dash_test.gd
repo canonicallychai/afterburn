@@ -47,9 +47,12 @@ func run() -> void:
     player._update_dash_recharge(0.5)
     check(player.dash_charges == 0, "Partial recharge does not grant a charge")
     player._update_dash_recharge(0.5)
-    check(player.dash_charges == 1, "One charge restores after one second")
+    check(player.dash_charges == 0, "One second is insufficient to restore a charge")
+    player._update_dash_recharge(0.25)
+    check(player.dash_charges == 1, "One charge restores after 1.25 seconds")
     player._update_dash_recharge(5.0)
     check(player.dash_charges == 3, "Recharge caps at three charges")
+    player._update_speed_fov(0.1, player.velocity)
     player._process(0.1)
     check(player.camera.fov > player.base_camera_fov, "Dash widens FOV")
     player.dash_remaining = 0.0
@@ -71,11 +74,12 @@ func run() -> void:
         Input.action_press(action)
         player._start_dash()
         Input.action_release(action)
+        player._update_speed_fov(0.1, player.velocity)
         player._process(0.1)
         if action == "move_backward":
             check(player.camera.fov > player.base_camera_fov, "Backward dash widens FOV like forward dash")
         else:
-            check(is_equal_approx(player.camera.fov, player.base_camera_fov), action + " dash leaves FOV unchanged")
+            check(player.camera.fov > player.base_camera_fov, action + " dash widens FOV with speed")
             var side := -1.0 if action == "move_left" else 1.0
             check(player.dash_pendulum_angle * side < -deg_to_rad(3.0), action + " dash quickly tilts toward its side")
             player.dash_remaining = 0.0
@@ -86,6 +90,7 @@ func run() -> void:
     Input.action_press("move_forward")
     player._start_dash()
     Input.action_release("move_forward")
+    player._update_speed_fov(0.1, player.velocity)
     player._process(0.1)
     check(player.camera.fov > player.base_camera_fov, "Forward dash keeps its FOV boost")
     var floor_body := StaticBody3D.new()

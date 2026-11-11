@@ -1,13 +1,12 @@
 extends Control
+const SOFT_GLOW := preload("res://scripts/ui/soft_glow.gd")
 
 const HEALTH_RED := Color("ff3131")
 const HEAL_GREEN := Color("52ff83")
 const CHANGE_DELAY: float = 0.3
 const FOLLOW_RESPONSE: float = 8.0
 const GLOW_SECONDS: float = 0.4
-@export var radius: float = 54.0
 @export var bar_width: float = 6.0
-@export var arc_degrees: float = 85.0
 var maximum: float = 150.0
 var health: float = 150.0
 var displayed_health: float = 150.0
@@ -66,17 +65,19 @@ func _draw_fill(value: float, color: Color, width: float) -> void:
     var fill := clampf(value / maximum, 0.0, 1.0)
     if fill <= 0.0:
         return
-    var span := deg_to_rad(arc_degrees)
-    var end := PI * 0.5 + span * 0.5
-    draw_arc(size * 0.5, radius, end - span * fill, end, maxi(2, ceili(64 * fill)), color, width, true)
+    var y := size.y * 0.5
+    draw_line(Vector2(0, y), Vector2(size.x * fill, y), color, width, true)
 
 func _draw() -> void:
+    SOFT_GLOW.begin(self)
     var glow := glow_remaining / GLOW_SECONDS
     if glow > 0.0:
-        for halo: Vector2 in [Vector2(16, 0.22), Vector2(9, 0.5), Vector2(3, 0.85)]:
-            var color := glow_color
-            color.a = glow * halo.y
-            _draw_fill(maxf(damage_back_health, maxf(displayed_health, leading_health)), color, bar_width + halo.x)
+        var color := glow_color
+        color.a = glow
+        var fill := clampf(maxf(damage_back_health, maxf(displayed_health, leading_health)) / maximum, 0.0, 1.0)
+        if fill > 0.0:
+            var y := size.y * 0.5
+            SOFT_GLOW.polyline(self, PackedVector2Array([Vector2(0, y), Vector2(size.x * fill, y)]), color, bar_width)
     _draw_fill(maximum, Color(1, 1, 1, 0.3), bar_width)
     var damage_color := HEALTH_RED
     damage_color.a = 0.3

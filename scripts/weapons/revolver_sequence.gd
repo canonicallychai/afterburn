@@ -38,7 +38,11 @@ func _ready() -> void:
     ammo_display.name = "AmmoMeter"
     ammo_display.set_script(AMMO_METER)
     get_parent().get_parent().get_node("HUD").add_child(ammo_display)
-    ammo_display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    ammo_display.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+    ammo_display.offset_left = 24.0
+    ammo_display.offset_right = 64.0
+    ammo_display.offset_top = -90.0
+    ammo_display.offset_bottom = -50.0
     ammo_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ammo_display.set_charge(ammo_charge)
     var blade := get_node_or_null("../BladeHolder")
@@ -109,7 +113,6 @@ func _process(delta: float) -> void:
         muzzle_flash.restart()
         muzzle_flash.lifetime = 0.1
         muzzle_flash.emitting = true
-        get_parent().get_node("ViewmodelRenderer").flash_gunshot()
         shot_fired.emit()
     if sequence_elapsed >= total_seconds:
         _apply_pose(total_seconds)
@@ -196,6 +199,7 @@ func _reward_damage(target: Object, hit_charge: float) -> void:
     var killed := _hit_killed_target(target)
     add_ammo_charge(100.0 if killed else hit_charge)
     if killed:
+        get_parent().get_node("ViewmodelRenderer").flash_kill()
         enemy_killed.emit()
 
 func _spawn_tracer(from: Vector3, to: Vector3) -> void:

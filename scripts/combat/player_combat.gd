@@ -28,7 +28,11 @@ func _ready() -> void:
     health_meter.name = "HealthMeter"
     health_meter.set_script(HEALTH_METER)
     get_parent().get_node("HUD").add_child(health_meter)
-    health_meter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    health_meter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+    health_meter.offset_left = 24.0
+    health_meter.offset_right = 284.0
+    health_meter.offset_top = -44.0
+    health_meter.offset_bottom = -24.0
     health_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
     get_parent().get_node("Camera3D/WeaponHolder").enemy_killed.connect(_on_enemy_killed)
 
@@ -36,6 +40,7 @@ func receive_shot(source: Vector3, amount: float) -> bool:
     var blade = get_parent().get_node("Camera3D/BladeHolder")
     if blade.can_parry(source):
         blocked_shots += 1
+        blade.successful_parry()
         last_parry_point = blade.get_parry_impact_point(source)
         var sparks := PARRY_SPARKS.new()
         var scene: Node = get_tree().current_scene
@@ -43,7 +48,6 @@ func receive_shot(source: Vector3, amount: float) -> bool:
             scene = get_tree().root
         scene.add_child(sparks)
         sparks.setup(last_parry_point, (source - last_parry_point).normalized(), get_parent())
-        blade.successful_parry()
         get_parent().get_node("Camera3D/WeaponHolder").add_ammo_charge(50.0)
         shot_blocked.emit()
         return true

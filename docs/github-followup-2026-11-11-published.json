@@ -1,0 +1,52 @@
+{
+  "followup-2026-11-11-cleanup": {
+    "number": 50,
+    "url": "https://github.com/canonicallychai/afterburn/issues/50",
+    "node_id": "I_kwDOVSykBc8AAAABeXtw7A"
+  },
+  "followup-2026-11-11-dash-meter": {
+    "number": 51,
+    "url": "https://github.com/canonicallychai/afterburn/issues/51",
+    "node_id": "I_kwDOVSykBc8AAAABeXt2oQ"
+  },
+  "followup-2026-11-11-dash-refill": {
+    "number": 52,
+    "url": "https://github.com/canonicallychai/afterburn/issues/52",
+    "node_id": "I_kwDOVSykBc8AAAABeXuAfw"
+  },
+  "followup-2026-11-11-health-layout": {
+    "number": 53,
+    "url": "https://github.com/canonicallychai/afterburn/issues/53",
+    "node_id": "I_kwDOVSykBc8AAAABeXuJJQ"
+  },
+  "followup-2026-11-11-stability": {
+    "number": 54,
+    "url": "https://github.com/canonicallychai/afterburn/issues/54",
+    "node_id": "I_kwDOVSykBc8AAAABeXuSHg"
+  },
+  "followup-2026-11-11-stability-feedback": {
+    "number": 55,
+    "url": "https://github.com/canonicallychai/afterburn/issues/55",
+    "node_id": "I_kwDOVSykBc8AAAABeXubOw"
+  },
+  "followup-2026-11-11-gun-reticle": {
+    "number": 56,
+    "url": "https://github.com/canonicallychai/afterburn/issues/56",
+    "node_id": "I_kwDOVSykBc8AAAABeXuliw"
+  },
+  "followup-2026-11-11-ammo-layout": {
+    "number": 57,
+    "url": "https://github.com/canonicallychai/afterburn/issues/57",
+    "node_id": "I_kwDOVSykBc8AAAABeXuubw"
+  },
+  "followup-2026-11-11-kill-flash": {
+    "number": 58,
+    "url": "https://github.com/canonicallychai/afterburn/issues/58",
+    "node_id": "I_kwDOVSykBc8AAAABeXu30g"
+  },
+  "followup-2026-11-11-swept-melee": {
+    "number": 59,
+    "url": "https://github.com/canonicallychai/afterburn/issues/59",
+    "node_id": "I_kwDOVSykBc8AAAABeXvBGw"
+  }
+}

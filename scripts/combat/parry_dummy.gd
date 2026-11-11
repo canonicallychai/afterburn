@@ -51,14 +51,21 @@ func fire_at(player: Node3D) -> void:
     var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 200.0, 1, [get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     var endpoint: Vector3 = hit["position"] if not hit.is_empty() else origin + direction * 200.0
+    var blocked := false
     if not hit.is_empty() and hit["collider"] == player:
         var receiver := player.get_node("CombatReceiver")
         if receiver.receive_shot(origin, 50.0):
+            blocked = true
             endpoint = receiver.last_parry_point
     var tracer := TRACER.new()
     tracer.name = "EnemyShotTracer"
     get_tree().root.add_child(tracer)
     tracer.setup(origin, endpoint, 0.05, 0.06)
+    if blocked:
+        # Render the deflected shot with the blade so its endpoint is not hidden by the arms.
+        tracer.layers = 1 << 19
+        for geometry in tracer.find_children("*", "GeometryInstance3D", true, false):
+            geometry.layers = 1 << 19
     var flash := gun.get_node("Muzzle/MuzzleFlash") as CPUParticles3D
     flash.lifetime = 0.065
     flash.restart()

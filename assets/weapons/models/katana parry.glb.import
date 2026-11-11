@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://vy27tmfoi8tw"
-path="res://.godot/imported/shoot animation.glb-4ffdf785076e38b5010c077bbc23c24e.scn"
+uid="uid://bc3ffxwilwkce"
+path="res://.godot/imported/katana parry.glb-aaeb252a65a461b4afd4c4c074aca9aa.scn"
 
 [deps]
 
-source_file="res://shoot animation.glb"
-dest_files=["res://.godot/imported/shoot animation.glb-4ffdf785076e38b5010c077bbc23c24e.scn"]
+source_file="res://assets/weapons/models/katana parry.glb"
+dest_files=["res://.godot/imported/katana parry.glb-aaeb252a65a461b4afd4c4c074aca9aa.scn"]
 
 [params]
 
