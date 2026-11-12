@@ -2,7 +2,9 @@ extends RefCounted
 
 const GLOW_SHADER := preload("res://scripts/ui/outer_glow.gdshader")
 
-static func begin(canvas: Control) -> void:
+static func begin(canvas: Control, center: Vector2 = Vector2.INF, content_size: Vector2 = Vector2.ZERO) -> void:
+    if center == Vector2.INF:
+        center = canvas.size * 0.5
     var glow := canvas.get_node_or_null("OuterGlow") as ColorRect
     if glow == null:
         glow = ColorRect.new()
@@ -14,7 +16,9 @@ static func begin(canvas: Control) -> void:
         glow.material = shader
         canvas.add_child(glow)
     var extent := Vector2(maxf(192.0, canvas.size.x + 64.0), maxf(192.0, canvas.size.y + 64.0)) if canvas.size.x < 400.0 else Vector2(192, 192)
-    glow.position = canvas.size * 0.5 - extent * 0.5
+    extent = extent.max(content_size + Vector2.ONE * 64.0)
+    glow.position = center - extent * 0.5
+    glow.set_meta("draw_center", center)
     glow.size = extent
     glow.material.set_shader_parameter("rect_size", extent)
     glow.visible = false
@@ -40,7 +44,7 @@ static func arc(canvas: Control, center: Vector2, radius: float, start: float, e
     glow.material.set_shader_parameter("arcs", arcs)
     glow.material.set_shader_parameter("arc_strength", strengths)
     glow.material.set_shader_parameter("glow_color", Color(color.r, color.g, color.b))
-    glow.material.set_shader_parameter("arc_center", center - canvas.size * 0.5)
+    glow.material.set_shader_parameter("arc_center", center - Vector2(glow.get_meta("draw_center")))
     glow.visible = true
 
 static func polyline(canvas: Control, points: PackedVector2Array, color: Color, width: float) -> void:
@@ -48,8 +52,8 @@ static func polyline(canvas: Control, points: PackedVector2Array, color: Color, 
     var lines: Array = glow.get_meta("lines")
     var info: Array = glow.get_meta("line_info")
     for index in points.size() - 1:
-        var a := points[index] - canvas.size * 0.5
-        var b := points[index + 1] - canvas.size * 0.5
+        var a := points[index] - Vector2(glow.get_meta("draw_center"))
+        var b := points[index + 1] - Vector2(glow.get_meta("draw_center"))
         lines.append(Vector4(a.x, a.y, b.x, b.y))
         info.append(Vector2(width, color.a))
     glow.set_meta("lines", lines.duplicate())

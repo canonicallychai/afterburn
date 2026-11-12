@@ -30,7 +30,7 @@ func run() -> void:
     reticle._process(0.075)
     check(reticle.chevrons[0].position.x > reticle.chevrons[1].position.x and reticle.chevrons[0].scale == Vector2.ONE, "Brackets exchange sides in .15 seconds, keeping their original shapes")
     check(absf(reticle.chevrons[0].position.x - reticle.chevrons[1].position.x) < absf(initial_left.x - initial_right.x), "Gun spacing is tighter than sword spacing")
-    check(reticle.chevron_shadows[0].position == reticle.chevrons[0].position - Vector2(reticle.chevron_shadow_offset, 0), "Sharp black shadows follow the moving brackets")
+    check(reticle.get_child_count() == 2, "Reticle contains only the two brackets without shadow nodes")
     if DisplayServer.get_name() != "headless":
         for i in range(4):
             await process_frame

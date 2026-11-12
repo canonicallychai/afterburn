@@ -1,7 +1,8 @@
 extends Control
+const PIXEL_FILL := preload("res://scripts/ui/pixel_bar_fill.gd")
 const SOFT_GLOW := preload("res://scripts/ui/soft_glow.gd")
 
-const HEALTH_RED := Color("ff3131")
+const HEALTH_RED := Color("c42b47")
 const HEAL_GREEN := Color("52ff83")
 const CHANGE_DELAY: float = 0.3
 const FOLLOW_RESPONSE: float = 8.0
@@ -66,7 +67,7 @@ func _draw_fill(value: float, color: Color, width: float) -> void:
     if fill <= 0.0:
         return
     var y := size.y * 0.5
-    draw_line(Vector2(0, y), Vector2(size.x * fill, y), color, width, true)
+    PIXEL_FILL.draw(self, Rect2(0, y - width * 0.5, size.x, width), fill, color, PIXEL_FILL.seed_for(self))
 
 func _draw() -> void:
     SOFT_GLOW.begin(self)

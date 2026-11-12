@@ -11,7 +11,6 @@ signal destroyed
 
 @onready var body_mesh: MeshInstance3D = $Mesh
 @onready var body_collision: CollisionShape3D = $Collision
-const DAMAGE_NUMBER := preload("res://scripts/combat/damage_number.gd")
 const HIT_OVERLAY := preload("res://scripts/combat/enemy_hit_overlay.gd")
 var hit_overlay: MeshInstance3D
 
@@ -55,16 +54,12 @@ func apply_damage(amount: float, hit_position: Vector3, hit_normal: Vector3) -> 
         return
     var dealt := minf(amount, health)
     health = maxf(health - dealt, 0.0)
-    _spawn_damage_number(dealt, hit_position + hit_normal * 0.08 + Vector3.UP * 0.15)
     health_bar.set_health(health, max_health)
     hit_count += 1
+    hit_overlay.set_health(health / maxf(max_health, 0.001))
     if health > 0.0:
         _show_hit_overlay()
-    elif is_instance_valid(hit_overlay):
-        hit_overlay.hide()
-        hit_overlay.queue_free()
     flash_remaining = 0.12
-    body_material.albedo_color = HIT_OVERLAY.HIT_COLOR
     damaged.emit(dealt, health)
     if health <= 0.0:
         body_mesh.hide()
@@ -96,6 +91,8 @@ func _reset_dummy() -> void:
     body_mesh.show()
     body_collision.set_deferred("disabled", false)
     body_material.albedo_color = base_color
+    _show_hit_overlay(false)
+    hit_overlay.set_health(health / maxf(max_health, 0.001))
     _update_display()
 
 
@@ -107,23 +104,14 @@ func _update_display() -> void:
     health_bar.set_health(health, max_health)
 
 
-func _spawn_damage_number(amount: float, at: Vector3) -> void:
-    var number := DAMAGE_NUMBER.new()
-    number.name = "DamageNumber"
-    var scene: Node = get_tree().current_scene
-    if scene == null:
-        scene = get_tree().root
-    scene.add_child(number)
-    number.setup(amount, at)
-
-func _show_hit_overlay() -> void:
-    if is_instance_valid(hit_overlay) and not hit_overlay.is_queued_for_deletion():
-        hit_overlay.age = 0.0
-        hit_overlay.hit_material.albedo_color = HIT_OVERLAY.HIT_COLOR
-        return
-    hit_overlay = MeshInstance3D.new()
-    hit_overlay.name = "EnemyHitOverlay"
-    hit_overlay.set_script(HIT_OVERLAY)
-    # A sibling of the body remains visible for the hit flash even on a lethal hit.
-    add_child(hit_overlay)
-    hit_overlay.setup(body_mesh)
+func _show_hit_overlay(flash: bool = true) -> void:
+    if not is_instance_valid(hit_overlay) or hit_overlay.is_queued_for_deletion():
+        hit_overlay = MeshInstance3D.new()
+        hit_overlay.name = "EnemyHitOverlay"
+        hit_overlay.set_script(HIT_OVERLAY)
+        add_child(hit_overlay)
+        hit_overlay.setup(body_mesh)
+    if flash:
+        hit_overlay.flash()
+    else:
+        hit_overlay.clear()

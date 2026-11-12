@@ -1,4 +1,5 @@
 extends Control
+const PIXEL_FILL := preload("res://scripts/ui/pixel_bar_fill.gd")
 const SOFT_GLOW := preload("res://scripts/ui/soft_glow.gd")
 
 @export var bar_width: float = 16.0
@@ -74,4 +75,4 @@ func _draw() -> void:
         draw_rect(Rect2(x, 0, bar_width, bar_height), Color(1, 1, 1, 0.3))
         var fill := clampf((displayed_charge - segment * 100.0) / 100.0, 0.0, 1.0)
         if fill > 0.0:
-            draw_rect(Rect2(x, bar_height * (1.0 - fill), bar_width, bar_height * fill), Color.WHITE)
+            PIXEL_FILL.draw(self, Rect2(x, 0, bar_width, bar_height), fill, Color.WHITE, PIXEL_FILL.seed_for(self) + segment, false, true)

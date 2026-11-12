@@ -44,7 +44,7 @@ func run() -> void:
     dummy.position.x = 5.0
     check(gun.get_aim_targets().is_empty(), "Main ring disappears outside invisible detection ring")
     dummy.position.x = 1.4
-    check(overlay.lock_color().g < 0.09, "Lock ring fades to red as aiming ends")
+    check(overlay.lock_color().is_equal_approx(Color.WHITE.lerp(Color("c42b47"), smoothstep(gun.DRAW_SECONDS + gun.HOLD_SECONDS - overlay.RED_FADE_SECONDS, gun.DRAW_SECONDS + gun.HOLD_SECONDS, gun.sequence_elapsed))), "Lock ring fades to C42B47 as aiming ends")
     gun._process(0.0011)
     overlay._process(0.0)
     check(overlay.lock_times.is_empty(), "Lock ring clears when aiming ends")

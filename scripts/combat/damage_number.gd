@@ -12,7 +12,7 @@ func _ready() -> void:
     no_depth_test = true
     render_priority = 127
     outline_render_priority = 126
-    modulate = Color("ff3131")
+    modulate = Color("c42b47")
     cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 

@@ -30,7 +30,7 @@ func run() -> void:
     check(player.has_node("HUD/StabilityMeter"), "Stability arc replaces the previous health arc")
     receiver.receive_shot(rear, 100.0)
     check(receiver.health == 50.0 and meter.damage_back_health == 150.0 and meter.displayed_health == 50.0, "Damage snaps solid HP bar down instantly while faint trail retains previous HP")
-    check(meter.glow_color == Color("ff3131") and meter.glow_remaining > 0.0, "Damage triggers FF3131 red glow")
+    check(meter.glow_color == Color("c42b47") and meter.glow_remaining > 0.0, "Damage triggers C42B47 red glow")
     meter._process(0.2)
     check(meter.displayed_health == 50.0 and meter.damage_back_health == 150.0, "Faint damage trail holds its old percentage during the visible delay")
     meter._process(0.2)

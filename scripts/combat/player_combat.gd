@@ -10,6 +10,8 @@ var last_parry_point: Vector3
 const MAX_HEALTH: float = 150.0
 const KILL_HEAL: float = 75.0
 const HEALTH_METER := preload("res://scripts/ui/player_health_meter.gd")
+const DAMAGE_INDICATOR := preload("res://scripts/ui/damage_direction_indicator.gd")
+var damage_indicator: Control
 var health_meter: Control
 var hit_tint: ColorRect
 var hit_remaining: float = 0.0
@@ -22,8 +24,15 @@ func _ready() -> void:
     hit_tint = ColorRect.new()
     hit_tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hit_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    hit_tint.color = Color("ff313100")
+    hit_tint.color = Color("c42b4700")
     layer.add_child(hit_tint)
+    damage_indicator = Control.new()
+    damage_indicator.name = "DamageDirectionIndicator"
+    damage_indicator.set_script(DAMAGE_INDICATOR)
+    damage_indicator.camera = get_parent().get_node("Camera3D")
+    damage_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    layer.add_child(damage_indicator)
+    damage_indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     health_meter = Control.new()
     health_meter.name = "HealthMeter"
     health_meter.set_script(HEALTH_METER)
@@ -36,7 +45,7 @@ func _ready() -> void:
     health_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
     get_parent().get_node("Camera3D/WeaponHolder").enemy_killed.connect(_on_enemy_killed)
 
-func receive_shot(source: Vector3, amount: float) -> bool:
+func receive_shot(source: Vector3, amount: float, attacker: Node3D = null) -> bool:
     var blade = get_parent().get_node("Camera3D/BladeHolder")
     if blade.can_parry(source):
         blocked_shots += 1
@@ -51,6 +60,8 @@ func receive_shot(source: Vector3, amount: float) -> bool:
         get_parent().get_node("Camera3D/WeaponHolder").add_ammo_charge(50.0)
         shot_blocked.emit()
         return true
+    if amount > 0.0:
+        damage_indicator.add_hit(source, attacker)
     health = maxf(0.0, health - maxf(amount, 0.0))
     health_meter.set_health(health)
     hit_remaining = 0.15

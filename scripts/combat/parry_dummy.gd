@@ -54,7 +54,7 @@ func fire_at(player: Node3D) -> void:
     var blocked := false
     if not hit.is_empty() and hit["collider"] == player:
         var receiver := player.get_node("CombatReceiver")
-        if receiver.receive_shot(origin, 50.0):
+        if receiver.receive_shot(origin, 50.0, self):
             blocked = true
             endpoint = receiver.last_parry_point
     var tracer := TRACER.new()

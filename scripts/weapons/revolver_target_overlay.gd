@@ -1,5 +1,7 @@
 extends Control
 
+const PIXEL_ARCS := preload("res://scripts/ui/pixel_arcs.gd")
+
 var weapon: Node3D
 const LOCK_SECONDS: float = 0.12
 const RED_FADE_SECONDS: float = 0.15
@@ -38,7 +40,7 @@ func lock_radius(entry: Dictionary) -> float:
 func lock_color() -> Color:
     var shot_time: float = weapon.DRAW_SECONDS + weapon.HOLD_SECONDS
     var progress := smoothstep(shot_time - RED_FADE_SECONDS, shot_time, weapon.sequence_elapsed)
-    return Color.WHITE.lerp(Color(1.0, 0.08, 0.08, 1.0), progress)
+    return Color.WHITE.lerp(Color("c42b47"), progress)
 
 func _draw() -> void:
     if weapon == null or not weapon.is_aiming():
@@ -49,6 +51,6 @@ func _draw() -> void:
         var radius: float = entry["radius"]
         var selected := center.distance_to(crosshair) <= radius
         var color := Color(1, 1, 1, 0.4 if selected else 0.25)
-        draw_arc(center, radius, 0, TAU, 96, color, 0.75, true)
+        PIXEL_ARCS.draw_circle_outline(self, center, radius, color, 0.75)
         if selected and lock_times.has(entry["id"]):
-            draw_arc(center, lock_radius(entry), 0, TAU, 96, lock_color(), 1.25, true)
+            PIXEL_ARCS.draw_circle_outline(self, center, lock_radius(entry), lock_color(), 1.25)

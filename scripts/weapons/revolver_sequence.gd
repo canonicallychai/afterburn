@@ -5,6 +5,7 @@ signal shot_resolved(hit: Dictionary)
 signal sequence_started
 signal sequence_finished
 signal enemy_killed
+signal successful_hit(is_gun: bool)
 
 @export var hitscan_damage: float = 50.0
 @export var hitscan_range: float = 200.0
@@ -175,7 +176,7 @@ func _physics_process(_delta: float) -> void:
                 var damageable: bool = not target.has_method("is_aim_target_active") or target.call("is_aim_target_active")
                 if damageable:
                     target.call("apply_damage", hitscan_damage, hit["position"], hit["normal"])
-                    _reward_damage(target, 50.0)
+                    _reward_damage(target, 50.0, true)
         var endpoint: Vector3 = hit["position"] if not hit.is_empty() else origin + direction * hitscan_range
         _spawn_tracer(shot["muzzle"], endpoint)
         shot_resolved.emit(hit)
@@ -196,7 +197,8 @@ func _hit_killed_target(target: Object) -> bool:
 func _on_blade_hit(target: Node) -> void:
     _reward_damage(target, 25.0)
 
-func _reward_damage(target: Object, hit_charge: float) -> void:
+func _reward_damage(target: Object, hit_charge: float, is_gun: bool = false) -> void:
+    successful_hit.emit(is_gun)
     var killed := _hit_killed_target(target)
     add_ammo_charge(100.0 if killed else hit_charge)
     if killed:

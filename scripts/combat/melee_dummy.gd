@@ -68,7 +68,7 @@ func _try_hit(player: Node3D) -> void:
     if (-global_basis.z).dot(direction) < 0.35:
         return
     # Use the same directional parry, damage feedback and HP handling as enemy gunfire.
-    player.get_node("CombatReceiver").receive_shot(global_position + Vector3.UP * 0.25 - global_basis.z * 0.6, attack_damage)
+    player.get_node("CombatReceiver").receive_shot(global_position + Vector3.UP * 0.25 - global_basis.z * 0.6, attack_damage, self)
 
 func _spawn_claw_slash() -> void:
     if is_instance_valid(claw_effect):
