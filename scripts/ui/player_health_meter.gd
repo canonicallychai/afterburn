@@ -7,7 +7,9 @@ const HEAL_GREEN := Color("52ff83")
 const CHANGE_DELAY: float = 0.3
 const FOLLOW_RESPONSE: float = 8.0
 const GLOW_SECONDS: float = 0.4
-@export var bar_width: float = 6.0
+@export var bar_width: float = 19.0
+@export var bar_radius: float = 170.0
+const ARC_SPAN: float = PI * 0.5
 var maximum: float = 150.0
 var health: float = 150.0
 var displayed_health: float = 150.0
@@ -62,12 +64,21 @@ func _process(delta: float) -> void:
             visual_active = false
     queue_redraw()
 
+func circle_center() -> Vector2:
+    var inset := bar_width * 0.5 + 1.0
+    return Vector2(inset, size.y - inset)
+
+func circle_radius() -> float:
+    return minf(bar_radius, maxf(0.0, minf(size.x, size.y) - bar_width - 2.0))
+
 func _draw_fill(value: float, color: Color, width: float) -> void:
     var fill := clampf(value / maximum, 0.0, 1.0)
     if fill <= 0.0:
         return
-    var y := size.y * 0.5
-    PIXEL_FILL.draw(self, Rect2(0, y - width * 0.5, size.x, width), fill, color, PIXEL_FILL.seed_for(self))
+    # Fill upward from the bottom endpoint, leaving the other three quadrants empty.
+    var spans: Array[Dictionary] = [{"angle": -ARC_SPAN * fill * 0.5, "half_span": ARC_SPAN * fill * 0.5, "opacity": 1.0}]
+    var edge_cells := 0.0 if is_equal_approx(fill, 1.0) else 3.0
+    PIXEL_FILL.draw_circular_bar(self, circle_center(), circle_radius(), width, color, spans, PIXEL_FILL.seed_for(self), 0.0, 3.0, 0.0, false, edge_cells, Vector2(-ARC_SPAN, 0.0))
 
 func _draw() -> void:
     SOFT_GLOW.begin(self)
@@ -77,8 +88,7 @@ func _draw() -> void:
         color.a = glow
         var fill := clampf(maxf(damage_back_health, maxf(displayed_health, leading_health)) / maximum, 0.0, 1.0)
         if fill > 0.0:
-            var y := size.y * 0.5
-            SOFT_GLOW.polyline(self, PackedVector2Array([Vector2(0, y), Vector2(size.x * fill, y)]), color, bar_width)
+            SOFT_GLOW.arc(self, circle_center(), circle_radius(), -ARC_SPAN * fill, 0.0, 32, color, bar_width)
     _draw_fill(maximum, Color(1, 1, 1, 0.3), bar_width)
     var damage_color := HEALTH_RED
     damage_color.a = 0.3
@@ -86,3 +96,15 @@ func _draw() -> void:
     if healing and visual_active:
         _draw_fill(leading_health, HEAL_GREEN, bar_width)
     _draw_fill(displayed_health, HEALTH_RED, bar_width)
+
+func reset_health(value: float) -> void:
+    health = clampf(value, 0.0, maximum)
+    displayed_health = health
+    leading_health = health
+    damage_back_health = health
+    visual_target = health
+    healing = false
+    visual_active = false
+    delay_remaining = 0.0
+    glow_remaining = 0.0
+    queue_redraw()

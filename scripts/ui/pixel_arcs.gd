@@ -8,7 +8,7 @@ static func draw_circle_outline(canvas: Control, center: Vector2, radius: float,
     if radius <= 0.0:
         return
     # A fixed 33-by-33 pixel-art circle. Only its overall display scale changes.
-    # Both target rings use this same pattern, including during lock-on animation.
+    # Target circles share this pattern, including during lock-on animation.
     var cell_radius := 16
     var cell_width := 1
     var cell_size := radius / float(cell_radius)
@@ -34,6 +34,26 @@ static func draw_circle_outline(canvas: Control, center: Vector2, radius: float,
         circle_cells[key] = cells.keys()
     for point: Vector2i in circle_cells[key]:
         canvas.draw_rect(Rect2(center + Vector2(point) * cell_size - Vector2.ONE * cell_size * 0.5, Vector2.ONE * cell_size), color)
+
+static func draw_lock_outline(canvas: Control, center: Vector2, radius: float, color: Color, rotation: float = 0.0) -> void:
+    if radius <= 0.0:
+        return
+    # Rasterize the rotating shape onto square screen-aligned cells. Rotating
+    # polygons would turn pixels into diamonds and lose the stepped silhouette.
+    var cell_size := radius / 16.0
+    var inner_radius := 12.0
+    var tick_end := 24.0
+    for row in range(-25, 26):
+        for column in range(-25, 26):
+            var cell := Vector2(column, row)
+            var distance := cell.length()
+            var ring := distance >= inner_radius and distance <= 16.0
+            var local := cell.rotated(-rotation)
+            var along := maxf(absf(local.x), absf(local.y))
+            var across := minf(absf(local.x), absf(local.y))
+            var tick := along >= 14.0 and along <= tick_end and across <= 2.0
+            if ring or tick:
+                canvas.draw_rect(Rect2(center + cell * cell_size - Vector2.ONE * cell_size * 0.5, Vector2.ONE * cell_size), color)
 
 static func draw(canvas: Control, center: Vector2, radius: float, start: float, end: float, _segments: int, color: Color, width: float, _antialiased: bool = false, taper: bool = false, reveal: float = 1.14) -> void:
     var span := end - start

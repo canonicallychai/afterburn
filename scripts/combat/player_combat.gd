@@ -12,6 +12,7 @@ const KILL_HEAL: float = 75.0
 const HEALTH_METER := preload("res://scripts/ui/player_health_meter.gd")
 const DAMAGE_INDICATOR := preload("res://scripts/ui/damage_direction_indicator.gd")
 var damage_indicator: Control
+var gun_sequence_indicator: Control
 var health_meter: Control
 var hit_tint: ColorRect
 var hit_remaining: float = 0.0
@@ -33,19 +34,28 @@ func _ready() -> void:
     damage_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
     layer.add_child(damage_indicator)
     damage_indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    gun_sequence_indicator = preload("res://scripts/ui/gun_sequence_indicator.gd").new()
+    gun_sequence_indicator.name = "GunSequenceIndicator"
+    gun_sequence_indicator.camera = damage_indicator.camera
+    gun_sequence_indicator.observer = get_parent()
+    gun_sequence_indicator.damage_indicator = damage_indicator
+    gun_sequence_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    layer.add_child(gun_sequence_indicator)
+    gun_sequence_indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     health_meter = Control.new()
     health_meter.name = "HealthMeter"
     health_meter.set_script(HEALTH_METER)
     get_parent().get_node("HUD").add_child(health_meter)
     health_meter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
     health_meter.offset_left = 24.0
-    health_meter.offset_right = 284.0
-    health_meter.offset_top = -44.0
+    health_meter.offset_right = 224.0
+    health_meter.offset_top = -224.0
     health_meter.offset_bottom = -24.0
     health_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
     get_parent().get_node("Camera3D/WeaponHolder").enemy_killed.connect(_on_enemy_killed)
 
 func receive_shot(source: Vector3, amount: float, attacker: Node3D = null) -> bool:
+    if health <= 0.0: return false
     var blade = get_parent().get_node("Camera3D/BladeHolder")
     if blade.can_parry(source):
         blocked_shots += 1
@@ -66,12 +76,11 @@ func receive_shot(source: Vector3, amount: float, attacker: Node3D = null) -> bo
     health_meter.set_health(health)
     hit_remaining = 0.15
     damaged.emit(amount)
-    if health <= 0.0:
-        health = MAX_HEALTH # Freeplay practice resets health immediately.
-        health_meter.set_health(health)
     return false
 
 func heal(amount: float) -> void:
+    if health <= 0.0:
+        return
     health = minf(MAX_HEALTH, health + maxf(amount, 0.0))
     health_meter.set_health(health)
 
@@ -81,3 +90,4 @@ func _on_enemy_killed() -> void:
 func _process(delta: float) -> void:
     hit_remaining = maxf(hit_remaining - delta, 0.0)
     hit_tint.color.a = 0.22 * hit_remaining / 0.15
+
