@@ -4,6 +4,7 @@ extends Control
 
 const MOVEMENT_SCENE := "res://scenes/testing/movement_test.tscn"
 const COMBAT_SCENE := "res://scenes/testing/combat_test.tscn"
+const MULTIPLAYER_TEST_SCENE := "res://scenes/testing/multiplayer_test.tscn"
 
 @onready var movement_button: Button = %MovementButton
 @onready var combat_button: Button = %CombatButton
@@ -13,6 +14,7 @@ func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     movement_button.pressed.connect(_open_training.bind(MOVEMENT_SCENE))
     combat_button.pressed.connect(_open_training.bind(COMBAT_SCENE))
+    multiplayer_button.pressed.connect(_open_training.bind(MULTIPLAYER_TEST_SCENE))
     for button in [movement_button, combat_button, multiplayer_button]:
         button.add_theme_stylebox_override("normal", _card_style(Color(0.075, 0.1, 0.14), Color(0.22, 0.3, 0.39)))
         button.add_theme_stylebox_override("hover", _card_style(Color(0.11, 0.16, 0.21), Color(0.3, 0.85, 0.9)))
