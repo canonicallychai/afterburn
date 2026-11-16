@@ -7,7 +7,7 @@ const MENU_SCENE := "res://scenes/ui/training_select.tscn"
 @onready var players_label: Label = %PlayersLabel
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	call_deferred("_force_mouse_visible")
 	
 	%HostButton.pressed.connect(_on_host_pressed)
 	%JoinButton.pressed.connect(_on_join_pressed)
@@ -19,6 +19,9 @@ func _ready() -> void:
 	
 	_refresh_ui()
 
+func _force_mouse_visible() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 func _on_host_pressed() -> void:
 	var result: Error = NetworkManager.host_game()
 	if result != OK:
@@ -26,7 +29,7 @@ func _on_host_pressed() -> void:
 	_refresh_ui()
 
 func _on_join_pressed() -> void:
-	var result: Error = NetworkManager.join_game(ip_input.test)
+	var result: Error = NetworkManager.join_game(ip_input.text)
 	if result != OK:
 		status_label.text = "Could not join. Error: %d" % result
 	_refresh_ui()
