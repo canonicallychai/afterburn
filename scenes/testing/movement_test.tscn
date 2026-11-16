@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/training_navigation.tscn" id="2_navigation"]
-[ext_resource type="PackedScene" uid="uid://eym65ybdtn04" path="res://scenes/multiplayer/lobby.tscn" id="4_8rjut"]
 [ext_resource type="Script" uid="uid://dnub6xrffdjt3" path="res://scripts/settings/gameplay_look/world_environment.gd" id="10_look"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
@@ -1431,5 +1430,3 @@ shape = SubResource("Shape_TransferAccessStep")
 [node name="Signs" type="Node3D" parent="." unique_id=776790072]
 
 [node name="TrainingNavigation" parent="." unique_id=1385092393 instance=ExtResource("2_navigation")]
-
-[node name="MultiplayerLobby" parent="." unique_id=1987615267 instance=ExtResource("4_8rjut")]
