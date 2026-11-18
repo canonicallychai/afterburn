@@ -2,8 +2,8 @@ extends Control
 const PIXEL_FILL := preload("res://scripts/ui/pixel_bar_fill.gd")
 const SOFT_GLOW := preload("res://scripts/ui/soft_glow.gd")
 
-@export var bar_width: float = 16.0
-@export var bar_height: float = 40.0
+@export var bar_width: float = 28.0
+@export var bar_height: float = 60.0
 @export var bar_gap: float = 8.0
 var charge: float = 200.0
 var displayed_charge: float = 200.0
@@ -72,7 +72,31 @@ func _draw() -> void:
         var glow := glow_remaining[segment] / GLOW_SECONDS
         if glow > 0.0:
             SOFT_GLOW.polyline(self, PackedVector2Array([Vector2(x + bar_width * 0.5, 0), Vector2(x + bar_width * 0.5, bar_height)]), Color(1, 1, 1, glow), bar_width)
-        draw_rect(Rect2(x, 0, bar_width, bar_height), Color(1, 1, 1, 0.3))
         var fill := clampf((displayed_charge - segment * 100.0) / 100.0, 0.0, 1.0)
-        if fill > 0.0:
-            PIXEL_FILL.draw(self, Rect2(x, 0, bar_width, bar_height), fill, Color.WHITE, PIXEL_FILL.seed_for(self) + segment, false, true)
+        draw_set_transform(Vector2(x + bar_width, 0.0), PI * 0.5)
+        _draw_segment(0.0, fill, PIXEL_FILL.seed_for(self) + segment)
+        draw_set_transform(Vector2.ZERO)
+
+func _draw_segment(x: float, fill: float, seed: float) -> void:
+    const PIXEL: float = 4.0
+    var begin := bar_height * (1.0 - fill)
+    for row in range(ceili(bar_width / PIXEL)):
+        var y := row * PIXEL
+        var height := minf(PIXEL, bar_width - y)
+        var edge_distance := minf(y, bar_width - y - height)
+        var radius := minf(8.0, bar_width * 0.5)
+        var curve_y := maxf(0.0, radius - edge_distance - height * 0.5)
+        var inset := snappedf(radius - sqrt(maxf(0.0, radius * radius - curve_y * curve_y)), PIXEL)
+        draw_rect(Rect2(x + inset, y, bar_height - inset, height), Color(1, 1, 1, 0.3))
+        if fill <= 0.0:
+            continue
+        var solid_start := maxf(inset, begin)
+        if solid_start < bar_height:
+            draw_rect(Rect2(x + solid_start, y, bar_height - solid_start, height), Color.WHITE)
+        # The pixel fringe leads upward while the rounded silhouette stays fixed.
+        for column in range(maxi(0, floori(begin / PIXEL) - 3), ceili(begin / PIXEL)):
+            var left := maxf(inset, column * PIXEL)
+            var right := minf(begin, (column + 1) * PIXEL)
+            var distance := (begin - right) / PIXEL
+            if right > left and distance < 3.0 and PIXEL_FILL.cell_noise(column, row, seed) < 0.85 * (1.0 - distance / 3.0):
+                draw_rect(Rect2(x + left, y, right - left, height), Color.WHITE)

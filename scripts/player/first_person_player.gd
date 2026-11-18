@@ -1,5 +1,22 @@
 extends CharacterBody3D
 
+@export_group("Death")
+@export var death_state_seconds: float = 5.0
+@export var automatic_respawn: bool = true
+var death_state: Node
+var avatar: Node3D
+var combat_enabled: bool = true
+var ragdoll: Node:
+	get: return death_state.ragdoll if is_instance_valid(death_state) else null
+var death_overlay: CanvasLayer:
+	get: return death_state.overlay if is_instance_valid(death_state) else null
+var death_tint: ColorRect:
+	get: return death_state.tint if is_instance_valid(death_state) else null
+var respawn_remaining: float:
+	get: return death_state.remaining if is_instance_valid(death_state) else 0.0
+	set(value):
+		if is_instance_valid(death_state): death_state.remaining = value
+
 @export_group("Dash")
 @export var dash_speed: float = 45.0
 @export var dash_duration: float = 0.25
@@ -102,7 +119,6 @@ var walk_bob_angles: Vector3 = Vector3.ZERO
 
 @onready var camera: Camera3D = $Camera3D
 @onready var collision: CollisionShape3D = $CollisionShape3D
-@onready var speed_display: Label = $HUD/MomentumSpeed
 var spawn_transform: Transform3D
 var standing_camera_height: float = 1.65
 var camera_eye_height: float = 1.65
@@ -135,16 +151,40 @@ func _ready() -> void:
 	camera.get_node("WeaponHolder").shot_fired.connect(_start_revolver_camera_recoil)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_reset_camera_follow()
+	death_state = preload("res://scripts/player/player_death_state.gd").new()
+	death_state.name = "PlayerDeathState"
+	add_child(death_state)
+	death_state.setup(self)
+
+# Input providers can override these without duplicating movement simulation.
+func _action_pressed(action: StringName) -> bool:
+	return Input.is_action_pressed(action)
+
+func _action_just_pressed(action: StringName) -> bool:
+	return Input.is_action_just_pressed(action)
+
+func _action_strength(action: StringName) -> float:
+	return Input.get_action_strength(action)
+
+func _input_axis(negative: StringName, positive: StringName) -> float:
+	return Input.get_axis(negative, positive)
+
+func _movement_input() -> Vector2:
+	return Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 
 func _has_movement_control() -> bool:
-	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return combat_enabled and (not is_instance_valid(death_state) or not death_state.active) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(death_state) and death_state.active: return
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and _has_movement_control():
+		var receiver := get_node("CombatReceiver")
+		if is_instance_valid(receiver.hud_motion):
+			receiver.hud_motion.add_look(-event.relative * mouse_sensitivity * 60.0)
 		var yaw: float = -event.relative.x * mouse_sensitivity
 		pending_mouse_turns.append(yaw)
 		rotate_y(yaw)
@@ -152,12 +192,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_sync_camera_orientation()
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(death_state) and death_state.active: return
 	_update_dash_recharge(delta)
-	if _has_movement_control() and Input.is_action_just_pressed("dash"):
+	if _has_movement_control() and _action_just_pressed("dash"):
 		_start_dash()
 	var input_direction := Vector2.ZERO
 	if _has_movement_control():
-		input_direction = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+		input_direction = _movement_input()
 	var direction := global_basis * Vector3(input_direction.x, 0, input_direction.y)
 	var horizontal := Vector3(velocity.x, 0, velocity.z)
 	var yaw_distance := 0.0
@@ -177,7 +218,7 @@ func _physics_process(delta: float) -> void:
 		mouse_turn_speed_degrees = 0.0
 	air_mouse_yaw = signed_yaw
 	var grounded := is_on_floor()
-	var slide_requested := _has_movement_control() and Input.is_action_pressed("slide") and dash_remaining <= 0.0
+	var slide_requested := _has_movement_control() and _action_pressed("slide") and dash_remaining <= 0.0
 	if not slide_requested:
 		if is_sliding:
 			slide_exit_braking = true
@@ -188,9 +229,9 @@ func _physics_process(delta: float) -> void:
 	_update_slide_posture()
 	if is_sliding:
 		# Ignore S completely, including in combined keys and pendulum activation.
-		input_direction = Vector2(Input.get_axis("move_left", "move_right"), -Input.get_action_strength("move_forward")).limit_length()
+		input_direction = Vector2(_input_axis("move_left", "move_right"), -_action_strength("move_forward")).limit_length()
 	slide_mouse_turn_rate = signed_yaw / maxf(delta, 0.001) if is_sliding and not input_direction.is_zero_approx() else 0.0
-	var jumping := grounded and _has_movement_control() and Input.is_action_pressed("jump")
+	var jumping := grounded and _has_movement_control() and _action_pressed("jump")
 	if jumping:
 		turn_reversal_braking = false
 	if is_sliding:
@@ -214,7 +255,7 @@ func _physics_process(delta: float) -> void:
 	var incoming := Vector3(velocity.x, 0, velocity.z)
 	move_and_slide()
 	if dash_finishing and is_on_floor():
-		var walk_input := Input.get_vector("move_left", "move_right", "move_forward", "move_backward") if _has_movement_control() else Vector2.ZERO
+		var walk_input := _movement_input() if _has_movement_control() else Vector2.ZERO
 		var walk_velocity := global_basis * Vector3(walk_input.x, 0.0, walk_input.y) * move_speed
 		velocity.x = walk_velocity.x
 		velocity.z = walk_velocity.z
@@ -235,14 +276,13 @@ func _physics_process(delta: float) -> void:
 				break
 	if global_position.y < -20.0:
 		_respawn()
-	speed_display.text = "%.1f u/s" % Vector2(velocity.x, velocity.z).length()
 	dash_display.set_dash_state(dash_charges, 3, dash_recharge_elapsed / maxf(dash_recharge_seconds, 0.001))
 
 func _get_dash_direction() -> Vector3:
-	if Input.is_action_pressed("move_forward"):
+	if _action_pressed("move_forward"):
 		return (global_basis * Basis(Vector3.RIGHT, camera_pitch) * Vector3.FORWARD).normalized()
-	var lateral := Input.get_axis("move_left", "move_right")
-	var backward := Input.get_action_strength("move_backward")
+	var lateral := _input_axis("move_left", "move_right")
+	var backward := _action_strength("move_backward")
 	var local := Vector3(lateral, 0.0, backward)
 	if local.is_zero_approx():
 		local = Vector3.FORWARD
@@ -253,9 +293,9 @@ func _start_dash() -> bool:
 		return false
 	dash_charges -= 1
 	dash_direction = _get_dash_direction()
-	dash_forward_fov = Input.is_action_pressed("move_forward") or (is_zero_approx(Input.get_axis("move_left", "move_right")) and not Input.is_action_pressed("move_backward"))
-	dash_backward_fov = not dash_forward_fov and Input.is_action_pressed("move_backward")
-	dash_side = 0.0 if dash_forward_fov else Input.get_axis("move_left", "move_right")
+	dash_forward_fov = _action_pressed("move_forward") or (is_zero_approx(_input_axis("move_left", "move_right")) and not _action_pressed("move_backward"))
+	dash_backward_fov = not dash_forward_fov and _action_pressed("move_backward")
+	dash_side = 0.0 if dash_forward_fov else _input_axis("move_left", "move_right")
 	dash_pendulum_velocity -= dash_side * deg_to_rad(45.0)
 	dash_remaining = dash_duration
 	velocity = dash_direction * dash_speed
@@ -414,7 +454,7 @@ func _advance_turn_reversal(horizontal: Vector3, direction: Vector3, rate: float
 
 func _advance_air_movement(horizontal: Vector3, direction: Vector3, rate: float, mouse_active: bool, delta: float) -> Vector3:
 	var local_input := global_basis.inverse() * direction
-	if local_input.z > 0.001 or (_has_movement_control() and Input.is_action_pressed("move_backward")):
+	if local_input.z > 0.001 or (_has_movement_control() and _action_pressed("move_backward")):
 		return _drain_momentum(horizontal, 0.0, delta)
 	if not direction.is_zero_approx():
 		if mouse_active:
@@ -491,6 +531,32 @@ func _apply_turn_momentum(horizontal: Vector3, direction: Vector3, rate: float, 
 	var next_speed := cap - (cap - speed) * exp(-turn_momentum_gain * gain_scale * control * delta / cap)
 	return horizontal.normalized() * next_speed
 
+func _ensure_death_avatar() -> void:
+	if is_instance_valid(avatar): return
+	avatar = preload("res://scripts/player/animation/world_character.gd").new()
+	avatar.eye_height = standing_camera_height
+	add_child(avatar)
+	avatar.set_body_layer(1 << 12)
+	camera.cull_mask &= ~(1 << 12)
+
+func _revive() -> void:
+	death_state.reset()
+	var combat := get_node("CombatReceiver")
+	combat.health = combat.MAX_HEALTH
+	combat.health_meter.reset_health(combat.health)
+	combat.hit_remaining = 0.0
+	combat.hit_tint.color.a = 0.0
+	combat.damage_indicator.hits.clear()
+	combat.damage_indicator.queue_redraw()
+	get_node("Camera3D/WeaponHolder").reset_combat_state()
+	get_node("Camera3D/BladeHolder").reset_combat_state()
+	_respawn()
+	if is_instance_valid(avatar):
+		avatar.reset_turn_in_place(global_rotation.y)
+		avatar.update_gun_sequence(false,0.0,1.52,0.0)
+		avatar.show()
+	reset_physics_interpolation()
+
 func _respawn() -> void:
 	dash_charges = 3
 	dash_remaining = 0.0
@@ -521,6 +587,9 @@ func _respawn() -> void:
 	_reset_camera_follow()
 
 func _process(delta: float) -> void:
+	if is_instance_valid(death_state) and death_state.active:
+		death_state.update_view()
+		return
 	_update_slide_friction_shake(delta, get_real_velocity(), is_sliding and is_on_floor())
 	_update_speed_fov(delta, get_real_velocity())
 	_update_revolver_camera_recoil(delta)
@@ -528,6 +597,23 @@ func _process(delta: float) -> void:
 	_update_dash_camera(delta)
 	_update_walk_bob(delta, get_real_velocity(), is_on_floor() and not is_sliding)
 	_update_camera_follow(delta)
+	_update_world_character(delta)
+
+func _update_world_character(delta: float) -> void:
+	if not is_instance_valid(avatar): return
+	var health: float = get_node("CombatReceiver").health
+	var local_motion := global_basis.inverse() * get_real_velocity()
+	avatar.update_turn_in_place(global_rotation.y, Vector2(local_motion.x, local_motion.z).length(), is_on_floor(), is_sliding or dash_remaining > 0.0, health > 0.0 and combat_enabled, delta)
+	local_motion = avatar.global_basis.inverse() * get_real_velocity()
+	avatar.update_locomotion(local_motion, is_on_floor(), is_sliding, delta, health > 0.0 and combat_enabled, dash_remaining > 0.0, avatar.global_basis.inverse() * dash_direction)
+	var blade := $Camera3D/BladeHolder
+	avatar.update_sword_swing(blade.swing_active and health > 0.0 and combat_enabled, blade.swing_elapsed, blade.swing_index, delta)
+	var animation_enabled := health > 0.0 and combat_enabled
+	avatar.update_sword_parry(blade.parry_active and animation_enabled, blade.parry_success_active and animation_enabled, blade.parry_success_elapsed if blade.parry_success_active else blade.parry_elapsed, delta)
+	var gun := $Camera3D/WeaponHolder
+	avatar.update_gun_sequence(gun.sequence_active and animation_enabled, gun.sequence_elapsed, gun.total_seconds, delta)
+	avatar.update_aim(camera_pitch, global_basis.x, delta)
+
 
 func _update_speed_fov(delta: float, motion: Vector3) -> void:
 	var excess_speed := maxf(motion.length() - move_speed, 0.0)

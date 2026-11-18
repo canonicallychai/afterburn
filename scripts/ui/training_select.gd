@@ -3,6 +3,7 @@ extends Control
 @onready var graphics: Node = get_node("/root/GraphicsSettings")
 
 const MOVEMENT_SCENE := "res://scenes/testing/movement_test.tscn"
+const DUEL_SCENE := "res://scenes/testing/duel_test.tscn"
 const COMBAT_SCENE := "res://scenes/testing/combat_test.tscn"
 const MULTIPLAYER_TEST_SCENE := "res://scenes/testing/multiplayer_test.tscn"
 
@@ -15,7 +16,10 @@ func _ready() -> void:
     movement_button.pressed.connect(_open_training.bind(MOVEMENT_SCENE))
     combat_button.pressed.connect(_open_training.bind(COMBAT_SCENE))
     multiplayer_button.pressed.connect(_open_training.bind(MULTIPLAYER_TEST_SCENE))
-    for button in [movement_button, combat_button, multiplayer_button]:
+    %DuelButton.pressed.connect(_open_training.bind(DUEL_SCENE))
+    %GalleryButton.pressed.connect(_open_training.bind("res://scenes/testing/animation_gallery.tscn"))
+    %FontsButton.pressed.connect(_open_training.bind("res://scenes/ui/font_preview.tscn"))
+    for button in [movement_button, combat_button, multiplayer_button, %DuelButton, %GalleryButton]:
         button.add_theme_stylebox_override("normal", _card_style(Color(0.075, 0.1, 0.14), Color(0.22, 0.3, 0.39)))
         button.add_theme_stylebox_override("hover", _card_style(Color(0.11, 0.16, 0.21), Color(0.3, 0.85, 0.9)))
         button.add_theme_stylebox_override("pressed", _card_style(Color(0.12, 0.22, 0.27), Color(0.4, 0.95, 1.0)))

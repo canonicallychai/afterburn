@@ -27,7 +27,7 @@ anchor_bottom = 1.0
 
 [node name="Content" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 16
 
 [node name="Brand" type="Label" parent="Center/Content"]
 layout_mode = 2
@@ -70,11 +70,33 @@ text = "COMBAT
 
 Open arena / freeplay"
 
+[node name="DuelButton" type="Button" parent="Center/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "1v1 TEST / Local players"
+
+[node name="GalleryButton" type="Button" parent="Center/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "ANIMATION GALLERY"
+
 [node name="GraphicsButton" type="Button" parent="Center/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Graphics settings"
+
+[node name="FontsButton" type="Button" parent="Center/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Font preview / CICADAMATA"
 
 [node name="Hint" type="Label" parent="Center/Content"]
 layout_mode = 2

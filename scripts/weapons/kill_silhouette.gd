@@ -4,6 +4,12 @@ var remaining: float = 0.2
 
 func setup(source: MeshInstance3D, duration: float) -> void:
     mesh = source.mesh
+    skin = source.skin
+    var rig := source.get_node_or_null(source.skeleton)
+    if rig != null:
+        skeleton = get_path_to(rig)
+    for blend in range(source.get_blend_shape_count()):
+        set_blend_shape_value(blend, source.get_blend_shape_value(blend))
     global_transform = source.global_transform
     remaining = duration
     layers = 1 << 17

@@ -7,7 +7,7 @@ signal parry_rejected
 
 @export var melee_damage: float = 25.0
 @export_range(0.0, 90.0) var parry_half_angle_degrees: float = 35.0
-@export var melee_range: float = 6.0
+@export var melee_range: float = 4.0
 @export var melee_width: float = 4.5
 @export var melee_close_radius: float = 1.75
 @export_range(0.0, 120.0) var melee_close_half_angle_degrees: float = 100.0
@@ -262,6 +262,8 @@ func _resolve_strike(aim: Transform3D, damage_record: Variant = null, strike_ind
             continue
         var target_point := target.global_position
         var collider := target.find_child("Collision", true, false) as CollisionShape3D
+        if collider == null:
+            collider = target.get_node_or_null("CollisionShape3D") as CollisionShape3D
         if collider != null:
             target_point = collider.global_position
         var toward := target_point - aim.origin
@@ -282,7 +284,11 @@ func _resolve_strike(aim: Transform3D, damage_record: Variant = null, strike_ind
         if aim.origin.distance_to(hit_position) > melee_range:
             continue
         damaged_ids[target.get_instance_id()] = true
-        if target.has_method("apply_melee_hit"):
+        if target.has_method("receive_attack"):
+            var blocked: bool = target.call("receive_attack", aim.origin, melee_damage, shooter as Node3D)
+            if blocked:
+                continue
+        elif target.has_method("apply_melee_hit"):
             target.call("apply_melee_hit", melee_damage, hit_position, hit["normal"])
         else:
             target.call("apply_damage", melee_damage, hit_position, hit["normal"])
@@ -295,3 +301,27 @@ func _resolve_strike(aim: Transform3D, damage_record: Variant = null, strike_ind
             slash_length = clampf(float(target.call("get_aim_visual_radius")) * 2.2, 1.0, 4.0)
         slash.setup(aim.basis, target_point, slash_length, (swing_index if strike_index < 0 else strike_index) == 1)
         target_hit.emit(target)
+
+func cancel_actions() -> void:
+    swing_active = false
+    queued_swing = false
+    parry_active = false
+    parry_success_active = false
+    gun_active = false
+    pending_strikes.clear()
+    swing_damaged_ids.clear()
+    visible = true
+    position = Vector3.ZERO
+    $Blade.play_idle()
+
+func reset_combat_state() -> void:
+    cancel_actions()
+    swing_elapsed = 0.0
+    swing_index = 0
+    next_swing_index = 0
+    parry_elapsed = 0.0
+    parry_success_elapsed = 0.0
+    parry_failure_recorded = false
+    stability = 0.0
+    stability_locked = false
+    stability_idle_seconds = 0.0

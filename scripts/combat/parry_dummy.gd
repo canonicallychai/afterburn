@@ -10,13 +10,21 @@ var shots_fired: int = 0
 
 func _ready() -> void:
     super._ready()
+    var threat := preload("res://scripts/combat/gun_threat_source.gd").new(self, Callable(self, "is_gun_threat_active"), Callable(self, "get_gun_threat_timing"))
+    add_child(threat)
     gun = GUN.instantiate()
     gun.position = Vector3(0.8, 0.5, -0.8)
     add_child(gun)
     _update_display()
 
+func is_gun_threat_active() -> bool:
+    return firing and health > 0.0
+
+func get_gun_threat_timing() -> Dictionary:
+    return {"elapsed": shot_elapsed, "duration": shot_interval, "shot_time": shot_interval, "cycle": shots_fired}
+
 func apply_melee_hit(_amount: float, _point: Vector3, _normal: Vector3) -> void:
-    _show_hit_overlay()
+    _show_hit_feedback()
     firing = not firing
     shot_elapsed = 0.0
     _update_display()
@@ -71,3 +79,4 @@ func fire_at(player: Node3D) -> void:
     flash.restart()
     flash.emitting = true
     shots_fired += 1
+

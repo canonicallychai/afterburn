@@ -1,9 +1,18 @@
 extends Control
 
-const PIXEL_ARCS := preload("res://scripts/ui/pixel_arcs.gd")
+const PIXEL_FILL := preload("res://scripts/ui/pixel_bar_fill.gd")
 
 const LIFETIME: float = 2.0
 const DAMAGE_RED := Color("c42b47")
+@export var bar_width: float = 13.0
+@export var bar_radius: float = 180.0
+@export var outer_bar_width: float = 13.0
+@export_range(1.0, 15.0) var outer_half_span_degrees: float = 4.0
+@export_range(1.0, 180.0) var half_span_degrees: float = 25.0
+@export var reveal_seconds: float = 0.12
+@export var close_seconds: float = 0.3
+@export var fill_pixel_size: float = 3.0
+@export_range(0.0, 1.0) var end_slant: float = 0.65
 var camera: Camera3D
 var hits: Array[Dictionary] = []
 
@@ -33,24 +42,33 @@ func direction_to(source_position: Vector3) -> Vector2:
     var direction := Vector2(toward.dot(right), -toward.dot(forward))
     return direction.normalized() if direction.length_squared() > 0.0001 else Vector2.UP
 
+func fill_progress(age: float) -> float:
+    var duration := maxf(reveal_seconds, 0.001)
+    var opening := smoothstep(0.0, duration, age)
+    var closing := 1.0 - smoothstep(LIFETIME - maxf(close_seconds, 0.001), LIFETIME, age)
+    return opening * closing
+
+func fill_half_span(age: float) -> float:
+    return deg_to_rad(half_span_degrees) * fill_progress(age)
+
+func hit_opacity(age: float) -> float:
+    return 1.0 if age < LIFETIME else 0.0
+
+func hit_span(hit: Dictionary) -> Dictionary:
+    return {"angle": direction_to(hit["position"]).angle(), "half_span": fill_half_span(hit["age"]), "opacity": hit_opacity(hit["age"]), "edge_scale": fill_progress(hit["age"])}
+
 func _draw() -> void:
-    if not is_instance_valid(camera):
+    if not is_instance_valid(camera) or hits.is_empty():
         return
     var center := size * 0.5
-    var radius := minf(120.0, minf(size.x, size.y) * 0.22)
+    var radius := minf(bar_radius, minf(size.x, size.y) * 0.34)
+    var spans: Array[Dictionary] = []
+    var outer_spans: Array[Dictionary] = []
     for hit in hits:
-        var direction := direction_to(hit["position"])
-        var angle := direction.angle()
-        var color := DAMAGE_RED
-        var age: float = hit["age"]
-        var reveal := smoothstep(0.0, 0.08, age)
-        var fade_progress := clampf((age - 1.35) / (LIFETIME - 1.35), 0.0, 1.0)
-        var reach := reveal * (1.0 - pow(fade_progress, 2.0)) * 1.14
-        color.a = smoothstep(0.0, 0.14, reach)
-        PIXEL_ARCS.draw(self, center, radius, angle - 0.85, angle + 0.85, 64, DAMAGE_RED, 10.0, false, true, reach)
-        var tangent := Vector2(-direction.y, direction.x)
-        draw_colored_polygon(PackedVector2Array([
-            center + direction * (radius + 13.0),
-            center + direction * (radius + 1.0) + tangent * 6.0,
-            center + direction * (radius + 1.0) - tangent * 6.0
-        ]), color)
+        spans.append(hit_span(hit))
+        var outer_span := hit_span(hit)
+        outer_span["half_span"] = deg_to_rad(outer_half_span_degrees) * fill_progress(hit["age"])
+        outer_spans.append(outer_span)
+    PIXEL_FILL.draw_circular_bar(self, center, radius, bar_width, DAMAGE_RED, spans, PIXEL_FILL.seed_for(self), 0.0, fill_pixel_size, end_slant, false, 20.0)
+    var outer_radius := radius + (bar_width + outer_bar_width) * 0.5
+    PIXEL_FILL.draw_circular_bar(self, center, outer_radius, outer_bar_width, DAMAGE_RED, outer_spans, PIXEL_FILL.seed_for(self), 0.0, fill_pixel_size, 0.0, true)

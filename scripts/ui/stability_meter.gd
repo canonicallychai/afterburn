@@ -9,10 +9,11 @@ var glow_remaining: float = 0.0
 var glow_color := Color.WHITE
 var shake_remaining: float = 0.0
 var shake_offset := Vector2.ZERO
+var motion_offset := Vector2.ZERO
 
-@export var center_offset_y: float = -210.0
-@export var bar_width: float = 20.0
-@export var bar_length: float = 220.0
+@export var center_offset_y: float = -260.0
+@export var bar_width: float = 26.0
+@export var bar_length: float = 280.0
 @export var fill_pixel_size: float = 3.0
 @export var caution_gap: float = 12.0
 const CAUTION_PIXEL: float = 3.0
@@ -58,7 +59,7 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
-    var center := size * 0.5 + Vector2(0, center_offset_y) + shake_offset
+    var center := size * 0.5 + Vector2(0, center_offset_y) + shake_offset + motion_offset
     SOFT_GLOW.begin(self, center, Vector2(bar_length, bar_width))
     var rect := Rect2(center - Vector2(bar_length, bar_width) * 0.5, Vector2(bar_length, bar_width))
     var tint := bar_color()

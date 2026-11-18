@@ -4,5 +4,5 @@
 
 [node name="GraphicsMenu" type="CanvasLayer"]
 process_mode = 3
-layer = 100
+layer = 2001
 script = ExtResource("1_settings")
