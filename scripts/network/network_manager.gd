@@ -77,7 +77,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	peer_left.emit(peer_id)
 	if is_host:
 		_set_player_count(1 + multiplayer.get_peers().size())
-		status_changed.emit("Opponent connected!")
+		status_changed.emit("Opponent disconnected.")
 
 func _on_connected_to_server() -> void:
 	#set for 2 player lobby. will need to adjust depending if we want bigger lobbies

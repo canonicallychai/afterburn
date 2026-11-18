@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://eym65ybdtn04"]
+[gd_scene format=3 uid="uid://eym65ybdtn04"]
 
-[ext_resource type="Script" path="res://scripts/ui/multiplayer_lobby.gd" id="1_lobby"]
+[ext_resource type="Script" uid="uid://byn6frdi2ftta" path="res://scripts/ui/multiplayer_lobby.gd" id="1_lobby"]
 
 [node name="MultiplayerLobby" type="Control" unique_id=1987615267]
 layout_mode = 3
