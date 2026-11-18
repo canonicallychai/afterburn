@@ -19,6 +19,7 @@ func run() -> void:
     player.set_physics_process(false)
     player.set_process(false)
     var weapon = player.get_node("Camera3D/WeaponHolder")
+    weapon.add_ammo_charge(200.0) # Provision ammo for this weapon scenario.
     weapon.set_process(false)
     weapon.shot_fired.connect(func(): shots += 1)
     var camera = player.get_node("Camera3D")

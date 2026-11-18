@@ -29,7 +29,7 @@ func run() -> void:
     dummy.set_process(false)
     await physics_frame
     await process_frame
-    check(gun.ammo_charge == 200.0 and is_instance_valid(gun.ammo_display), "Gun starts with two bullets and an ammo meter")
+    check(gun.ammo_charge == 0.0 and is_instance_valid(gun.ammo_display), "Gun starts empty with an ammo meter")
     gun._set_ammo_charge(0.0)
     gun.start_sequence()
     check(not gun.sequence_active, "Empty ammo blocks gun use")
@@ -86,5 +86,7 @@ func run() -> void:
     blade.request_swing()
     gun.start_sequence()
     check(not gun.sequence_active and gun.ammo_charge == 100.0, "Blocked gun input during swing spends no ammo")
+    gun.reset_combat_state()
+    check(gun.ammo_charge == 0.0 and gun.ammo_display.charge == 0.0, "Combat reset clears ammo and meter")
     print("Ammo failures: ", failures)
     quit(0 if failures == 0 else 1)

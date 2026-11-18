@@ -19,6 +19,8 @@ func run() -> void:
     var p2 = scene.players[1]
     var indicator = p1.combat.gun_sequence_indicator
     var weapon = p2.get_node("Camera3D/WeaponHolder")
+    weapon.add_ammo_charge(200.0)
+    p1.get_node("Camera3D/WeaponHolder").add_ammo_charge(200.0)
     p1.camera.global_rotation = Vector3.ZERO
     check(indicator.threat_spans().is_empty(),"No white arcs without active enemy gun sequence")
     weapon.start_sequence()

@@ -1,14 +1,13 @@
-// Pixel-aligned horizontal light streaks for bright scene highlights.
+// Smooth horizontal light streaks for bright scene highlights.
 shader_type canvas_item;
 render_mode unshaded;
 
-uniform sampler2D screen_texture : hint_screen_texture, filter_nearest, repeat_enable;
+uniform sampler2D screen_texture : hint_screen_texture, filter_linear, repeat_disable;
 uniform float threshold = 1.0;
 uniform float lower_threshold = 0.75;
 uniform float intensity = 0.01;
 uniform vec4 flare_color : source_color = vec4(0.627451, 0.627451, 0.627451, 1.0);
 uniform float width = 0.006;
-uniform float pixel_size = 16.0;
 
 const float weights[20] = {
     .3, .45, .53, .65, .78, .87, .90, .93, .96, 1.0,
@@ -16,8 +15,7 @@ const float weights[20] = {
 };
 
 void fragment() {
-    vec2 pixel_step = SCREEN_PIXEL_SIZE * pixel_size;
-    vec2 uv = floor(SCREEN_UV / pixel_step) * pixel_step;
+    vec2 uv = SCREEN_UV;
     vec3 streak = vec3(0.0);
     for (int i = -10; i < 10; i++) {
         vec3 sample_color = texture(screen_texture, uv + vec2(float(i) * width, 0.0)).rgb;

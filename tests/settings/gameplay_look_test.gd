@@ -32,7 +32,7 @@ func run() -> void:
     check(camera.get_node("WeaponHolder/TargetOverlay").layer > look.layer, "Target markers draw after screen effects")
     check(renderer.overlay.layer < look.layer, "Weapon image is included in the filtered gameplay image")
     check(not renderer.view_camera.environment.fog_enabled and not renderer.view_camera.environment.volumetric_fog_enabled, "World fog does not wash out the weapon viewport")
-    check(camera.attributes.dof_blur_far_enabled, "World camera has subtle far depth of field")
+    check(not camera.attributes.dof_blur_far_enabled and not camera.attributes.dof_blur_near_enabled, "World camera has depth of field disabled")
     check(current_scene.get_node("WorldEnvironment").environment.glow_enabled, "World environment supplies glow")
     if DisplayServer.get_name() != "headless":
         var sun: DirectionalLight3D = current_scene.get_node("Sun")

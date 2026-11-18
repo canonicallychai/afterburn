@@ -7,10 +7,6 @@ func _ready() -> void:
     _pass("LightStreaks", preload("res://scripts/settings/gameplay_look/anamorphic.gdshader"))
     var camera := get_parent() as Camera3D
     var attributes := CameraAttributesPractical.new()
-    attributes.dof_blur_far_enabled = true
-    attributes.dof_blur_far_distance = 40.0
-    attributes.dof_blur_far_transition = 30.0
-    attributes.dof_blur_amount = 0.06
     camera.attributes = attributes
 
 func _capture(label: String) -> void:

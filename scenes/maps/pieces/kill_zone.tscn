@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/kill_zone.gd" id="1"]
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(100, 4, 100)
+
+[node name="KillZone" type="Area3D"]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")

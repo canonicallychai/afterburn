@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/piece_surface.gd" id="Surface"]
+
+[node name="Ramp" type="CSGPolygon3D"]
+use_collision = true
+polygon = PackedVector2Array(-3, 0, 3, 0, 3, 3)
+depth = 4.0
+
+script = ExtResource("Surface")

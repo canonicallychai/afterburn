@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/piece_surface.gd" id="Surface"]
+
+[node name="Cover" type="CSGBox3D"]
+use_collision = true
+size = Vector3(3, 3, 2)
+
+script = ExtResource("Surface")

@@ -19,7 +19,7 @@ signal successful_hit(is_gun: bool)
 const SHOT_TRACER := preload("res://scripts/weapons/shot_tracer.gd")
 const TARGET_OVERLAY := preload("res://scripts/weapons/revolver_target_overlay.gd")
 const AMMO_METER := preload("res://scripts/ui/revolver_ammo_meter.gd")
-var ammo_charge: float = 200.0
+var ammo_charge: float = 0.0
 var ammo_display: Control
 var shot_cooldown_remaining: float = 0.0
 
@@ -269,6 +269,6 @@ func reset_combat_state() -> void:
     cancel_actions()
     sequence_elapsed = 0.0
     shot_cooldown_remaining = 0.0
-    _set_ammo_charge(200.0)
+    _set_ammo_charge(0.0)
 
 

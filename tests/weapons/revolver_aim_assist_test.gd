@@ -15,6 +15,7 @@ func run() -> void:
     player.set_process(false)
     player.set_physics_process(false)
     var gun = player.get_node("Camera3D/WeaponHolder")
+    gun.add_ammo_charge(200.0) # Provision ammo for this weapon scenario.
     gun.set_process(false)
     gun.set_physics_process(false)
     var dummy = load("res://scenes/combat/training_dummy.tscn").instantiate()

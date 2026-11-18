@@ -183,6 +183,7 @@ func run() -> void:
     blade._process(0.5)
     check(not blade.swing_active and not blade.queued_swing, "Buffer holds at most one follow-up swing")
     var gun = player.get_node("Camera3D/WeaponHolder")
+    gun.add_ammo_charge(200.0) # Provision ammo for this weapon scenario.
     gun.set_process(false)
     gun.set_physics_process(false)
     blade.request_swing()

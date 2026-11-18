@@ -3,7 +3,7 @@ extends Control
 @onready var graphics: Node = get_node("/root/GraphicsSettings")
 
 const MOVEMENT_SCENE := "res://scenes/testing/movement_test.tscn"
-const DUEL_SCENE := "res://scenes/testing/duel_test.tscn"
+const DUEL_SCENE := "res://scenes/ui/duel_map_select.tscn"
 const COMBAT_SCENE := "res://scenes/testing/combat_test.tscn"
 
 @onready var movement_button: Button = %MovementButton
@@ -22,6 +22,13 @@ func _ready() -> void:
         button.add_theme_stylebox_override("pressed", _card_style(Color(0.12, 0.22, 0.27), Color(0.4, 0.95, 1.0)))
         button.add_theme_stylebox_override("focus", _card_style(Color(0, 0, 0, 0), Color(0.4, 0.9, 0.95)))
     %GraphicsButton.pressed.connect(graphics.open_menu)
+    if OS.has_feature("editor") or OS.has_feature("dev_maps"):
+        var editor_button := Button.new()
+        editor_button.text = "DEV MAP EDITOR"
+        editor_button.custom_minimum_size.y = 44
+        $Center/Content.add_child(editor_button)
+        $Center/Content.move_child(editor_button, 4)
+        editor_button.pressed.connect(_open_training.bind("res://scenes/ui/map_editor.tscn"))
     movement_button.grab_focus()
 
 func _card_style(fill: Color, border: Color) -> StyleBoxFlat:

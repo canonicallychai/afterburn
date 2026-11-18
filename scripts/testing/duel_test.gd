@@ -16,6 +16,7 @@ var hitbox_info: Label
 var active_side: int = 1
 var kills: Array[int] = [0, 0]
 enum MatchPhase { ACTIVE, ROUND_OVER, MATCH_OVER }
+@export var authored_map: bool = false
 @export_range(1, 99) var rounds_to_win: int = 5
 var phase: MatchPhase = MatchPhase.ACTIVE
 var round_remaining: float = 0.0
@@ -24,33 +25,33 @@ var round_banner: Label
 var opponent_status: Label
 
 func _ready() -> void:
-	_box("Floor", Vector3(20, 1, 20), Vector3(0, -0.5, 0), Color("293344"))
-	_box("North", Vector3(21, 8, 1), Vector3(0, 4, -10.5), Color("47556b"))
-	_box("South", Vector3(21, 8, 1), Vector3(0, 4, 10.5), Color("47556b"))
-	_box("West", Vector3(1, 8, 20), Vector3(-10.5, 4, 0), Color("34465c"))
-	_box("East", Vector3(1, 8, 20), Vector3(10.5, 4, 0), Color("34465c"))
-	_box("Ceiling", Vector3(21, 1, 21), Vector3(0, 8.5, 0), Color("344052"))
-	var environment := WorldEnvironment.new()
-	environment.environment = Environment.new()
-	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = Color("202936")
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("c7dcff")
-	environment.environment.ambient_light_energy = 0.8
-	add_child(environment)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-65, -25, 0)
-	sun.light_energy = 1.4
-	sun.shadow_enabled = true
-	add_child(sun)
+	if not authored_map:
+		_box("Floor", Vector3(20, 1, 20), Vector3(0, -0.5, 0), Color("293344"))
+		_box("North", Vector3(21, 8, 1), Vector3(0, 4, -10.5), Color("47556b"))
+		_box("South", Vector3(21, 8, 1), Vector3(0, 4, 10.5), Color("47556b"))
+		_box("West", Vector3(1, 8, 20), Vector3(-10.5, 4, 0), Color("34465c"))
+		_box("East", Vector3(1, 8, 20), Vector3(10.5, 4, 0), Color("34465c"))
+		_box("Ceiling", Vector3(21, 1, 21), Vector3(0, 8.5, 0), Color("344052"))
+		var environment := WorldEnvironment.new()
+		environment.environment = Environment.new()
+		preload("res://scripts/maps/map_sky.gd").apply(environment.environment)
+		environment.environment.background_color = Color("202936")
+		environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		environment.environment.ambient_light_color = Color("c7dcff")
+		environment.environment.ambient_light_energy = 0.8
+		add_child(environment)
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-65, -25, 0)
+		sun.light_energy = 1.4
+		sun.shadow_enabled = true
+		add_child(sun)
 	for side in [1, 2]:
 		var actor: CharacterBody3D = PLAYER.instantiate()
 		actor.set_script(DUEL_PLAYER)
 		actor.side = side
 		actor.automatic_respawn = false
 		actor.name = "Player%d" % side
-		actor.position = Vector3(0, 0.05, 5 if side == 1 else -5)
-		actor.rotation.y = 0 if side == 1 else PI
+		actor.transform = _spawn_transform(side)
 		actor.get_node("Camera3D/ViewmodelRenderer").viewmodel_layer = DUEL_PLAYER.P1_WEAPON_LAYER if side == 1 else DUEL_PLAYER.P2_WEAPON_LAYER
 		add_child(actor)
 		players.append(actor)
@@ -128,8 +129,7 @@ func reset_round() -> void:
 	round_remaining = 0.0
 	last_winner = 0
 	for actor in players:
-		actor.position = Vector3(0, 0.05, 5 if actor.side == 1 else -5)
-		actor.rotation = Vector3(0, 0 if actor.side == 1 else PI, 0)
+		actor.transform = _spawn_transform(actor.side)
 		actor.spawn_transform = actor.global_transform
 		actor.reset_for_round()
 	_update_status()
@@ -298,4 +298,14 @@ func _box(title: String, size: Vector3, center: Vector3, color: Color) -> void:
 
 
 
+
+
+func _spawn_transform(side: int) -> Transform3D:
+	if authored_map:
+		var marker := get_node_or_null("Spawns/Player%d" % side) as Marker3D
+		if marker != null:
+			var spawn := global_transform.affine_inverse() * marker.global_transform
+			spawn.basis = spawn.basis.orthonormalized()
+			return spawn
+	return Transform3D(Basis(Vector3.UP, 0.0 if side == 1 else PI), Vector3(0, 0.05, 5 if side == 1 else -5))
 

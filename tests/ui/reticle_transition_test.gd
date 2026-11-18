@@ -20,6 +20,7 @@ func run() -> void:
     paused = true
     var reticle: Control = current_scene.get_node("Player/HUD/Reticle")
     var weapon: Node = current_scene.get_node("Player/Camera3D/WeaponHolder")
+    weapon.add_ammo_charge(200.0)
     var initial_left: Vector2 = reticle.chevrons[0].position
     var initial_right: Vector2 = reticle.chevrons[1].position
     weapon.sequence_active = true
