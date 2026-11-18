@@ -25,9 +25,10 @@ func run() -> void:
         node.set_process(false)
         node.set_physics_process(false)
     var rear: Vector3 = player.camera.global_position + player.camera.global_basis.z * 10.0
-    check(receiver.health == 150.0 and player.has_node("HUD/HealthMeter"), "Player starts with 150 HP and its health meter")
-    check(meter.anchor_top == 1.0 and is_equal_approx(meter.size.x, meter.size.y) and meter.offset_left == 24.0 and meter.offset_bottom == -24.0 and is_equal_approx(meter.ARC_SPAN, PI * 0.5), "Health is a padded quarter-circle at bottom left")
-    check(player.has_node("HUD/StabilityMeter"), "Health quarter-circle coexists with stability meter")
+    check(receiver.health == 150.0 and player.has_node("HUD/InstrumentViewport/InstrumentCluster/HealthMeter"), "Player starts with 150 HP and its health meter")
+    var dial = player.get_node("HUD/InstrumentViewport/InstrumentCluster/BottomCircle")
+    check((meter.get_global_transform() * (meter.size * 0.5)).is_equal_approx(dial.get_global_transform() * (dial.size * 0.5)) and meter.arc_degrees == dial.arc_degrees and meter.start_degrees == dial.start_degrees and meter.bar_radius + meter.bar_width * 0.5 < dial.radius - dial.line_width * 0.5 - dial.major_tick_length, "Health is a concentric inner arc with clearance for the outer speedometer ticks")
+    check(player.has_node("HUD/StabilityMeter"), "Health bar coexists with stability meter")
     receiver.receive_shot(rear, 100.0)
     check(receiver.health == 50.0 and meter.damage_back_health == 150.0 and meter.displayed_health == 50.0, "Damage snaps solid HP bar down instantly while faint trail retains previous HP")
     check(meter.glow_color == Color("c42b47") and meter.glow_remaining > 0.0, "Damage triggers C42B47 red glow")

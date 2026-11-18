@@ -5,7 +5,7 @@ const DEFAULTS := {
     "vsync": true,
     "fps_limit": 0,
     "window_mode": 0,
-    "resolution": Vector2i(1152, 648),
+    "resolution": Vector2i(1920, 1080),
     "render_scale": 1.0,
     "msaa": 0,
     "show_fps": false,
@@ -44,7 +44,12 @@ func _ready() -> void:
     fps_label.add_theme_constant_override("shadow_offset_x", 1)
     fps_label.add_theme_constant_override("shadow_offset_y", 1)
     hud.add_child(fps_label)
+    # Editor play sessions start in a screen-fitting, bordered window.
+    if OS.has_feature("editor"):
+        values["window_mode"] = 0
     apply_settings(values, false)
+    if values["window_mode"] == 0 and DisplayServer.get_name() != "headless":
+        get_tree().root.mode = Window.MODE_MAXIMIZED
 
 
 func validate(candidate: Dictionary) -> Dictionary:

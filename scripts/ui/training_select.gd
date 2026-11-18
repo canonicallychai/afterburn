@@ -15,6 +15,7 @@ func _ready() -> void:
     combat_button.pressed.connect(_open_training.bind(COMBAT_SCENE))
     %DuelButton.pressed.connect(_open_training.bind(DUEL_SCENE))
     %GalleryButton.pressed.connect(_open_training.bind("res://scenes/testing/animation_gallery.tscn"))
+    %FontsButton.pressed.connect(_open_training.bind("res://scenes/ui/font_preview.tscn"))
     for button in [movement_button, combat_button, %DuelButton, %GalleryButton]:
         button.add_theme_stylebox_override("normal", _card_style(Color(0.075, 0.1, 0.14), Color(0.22, 0.3, 0.39)))
         button.add_theme_stylebox_override("hover", _card_style(Color(0.11, 0.16, 0.21), Color(0.3, 0.85, 0.9)))

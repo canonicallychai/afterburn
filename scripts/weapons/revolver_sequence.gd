@@ -42,11 +42,7 @@ func _ready() -> void:
     ammo_display.name = "AmmoMeter"
     ammo_display.set_script(AMMO_METER)
     get_parent().get_parent().get_node("HUD").add_child(ammo_display)
-    ammo_display.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-    ammo_display.offset_left = 24.0
-    ammo_display.offset_right = 64.0
-    ammo_display.offset_top = -90.0
-    ammo_display.offset_bottom = -50.0
+    _attach_ammo_to_health.call_deferred()
     ammo_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ammo_display.set_charge(ammo_charge)
     var blade := get_node_or_null("../BladeHolder")
@@ -60,6 +56,21 @@ func _ready() -> void:
     var overlay := TARGET_OVERLAY.new()
     overlay.weapon = self
     layer.add_child(overlay)
+
+func _attach_ammo_to_health() -> void:
+    var health_meter := get_parent().get_parent().get_node("HUD/InstrumentViewport/InstrumentCluster/HealthMeter") as Control
+    ammo_display.reparent(health_meter.get_parent(), false)
+    health_meter.item_rect_changed.connect(_position_ammo_beside_dial.bind(health_meter))
+    _position_ammo_beside_dial(health_meter)
+
+func _position_ammo_beside_dial(health_meter: Control) -> void:
+    var ammo_size := Vector2(ammo_display.bar_width * 2.0 + ammo_display.bar_gap, ammo_display.bar_height)
+    ammo_display.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+    ammo_display.size = ammo_size
+    var dial := get_parent().get_parent().get_node("HUD/InstrumentViewport/InstrumentCluster/BottomCircle") as Control
+    var center := dial.position + dial.size * dial.scale * 0.5
+    ammo_display.scale = dial.scale
+    ammo_display.position = center + Vector2(12.0, dial.radius + dial.line_width * 0.5 - ammo_size.y) * dial.scale
 
 func is_aiming() -> bool:
     return sequence_active and sequence_elapsed < DRAW_SECONDS + HOLD_SECONDS

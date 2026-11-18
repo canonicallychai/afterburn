@@ -49,7 +49,9 @@ func run() -> void:
         if player.velocity.y > 15.0 and previous_y <= 0.0: launches += 1
         previous_y = player.velocity.y
     check(launches >= 3, "Holding Space repeatedly jumps while standing still")
-    check(player.speed_display.text == "0.0 u/s", "Jumping does not affect horizontal speed meter")
+    var speed_needle = player.get_node("HUD/InstrumentViewport/InstrumentCluster/BottomCircle/Needle")
+    speed_needle._process(0.0)
+    check(is_zero_approx(speed_needle.speed), "Jumping does not affect horizontal speedometer")
     Input.action_release("jump")
     await frames(90)
     check(player.is_on_floor(), "Releasing Space allows landing without another jump")

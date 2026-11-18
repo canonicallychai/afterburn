@@ -119,7 +119,6 @@ var walk_bob_angles: Vector3 = Vector3.ZERO
 
 @onready var camera: Camera3D = $Camera3D
 @onready var collision: CollisionShape3D = $CollisionShape3D
-@onready var speed_display: Label = $HUD/MomentumSpeed
 var spawn_transform: Transform3D
 var standing_camera_height: float = 1.65
 var camera_eye_height: float = 1.65
@@ -183,6 +182,9 @@ func _unhandled_input(event: InputEvent) -> void:
     elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     elif event is InputEventMouseMotion and _has_movement_control():
+        var receiver := get_node("CombatReceiver")
+        if is_instance_valid(receiver.hud_motion):
+            receiver.hud_motion.add_look(-event.relative * mouse_sensitivity * 60.0)
         var yaw: float = -event.relative.x * mouse_sensitivity
         pending_mouse_turns.append(yaw)
         rotate_y(yaw)
@@ -274,7 +276,6 @@ func _physics_process(delta: float) -> void:
                 break
     if global_position.y < -20.0:
         _respawn()
-    speed_display.text = "%.1f u/s" % Vector2(velocity.x, velocity.z).length()
     dash_display.set_dash_state(dash_charges, 3, dash_recharge_elapsed / maxf(dash_recharge_seconds, 0.001))
 
 func _get_dash_direction() -> Vector3:

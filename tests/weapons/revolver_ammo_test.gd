@@ -29,7 +29,7 @@ func run() -> void:
     dummy.set_process(false)
     await physics_frame
     await process_frame
-    check(gun.ammo_charge == 200.0 and player.has_node("HUD/AmmoMeter"), "Gun starts with two bullets and a radial ammo meter")
+    check(gun.ammo_charge == 200.0 and is_instance_valid(gun.ammo_display), "Gun starts with two bullets and an ammo meter")
     gun._set_ammo_charge(0.0)
     gun.start_sequence()
     check(not gun.sequence_active, "Empty ammo blocks gun use")
