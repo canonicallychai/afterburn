@@ -83,5 +83,3 @@ Reusable previews live in `tools/previews/`; for example, `godot --path . --scri
 - `docs/github-retrospective-published.json`: published issue links and identifiers.
 
 The retrospective records describe the implementation when recorded; they are not historical sprint dates or a substitute for the current source code.
-
-
