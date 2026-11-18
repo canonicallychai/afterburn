@@ -59,8 +59,8 @@ or temporary pixelation is added by this baseline setup.
 Validation:
 
 ```
-godot --headless --path . --script tests/training_flow_test.gd
-godot --path . --script tests/gameplay_look_test.gd
+godot --headless --path . --script tests/integration/training_flow_test.gd
+godot --path . --script tests/settings/gameplay_look_test.gd
 ```
 
 The rendered test checks that UI marker pixels are identical with filters on

@@ -5,6 +5,8 @@ const VIEWMODEL_LAYER: int = 1 << 19
 const IMPACT_EFFECT_LAYER: int = 1 << 18
 const KILL_SILHOUETTE_LAYER: int = 1 << 17
 const COMBAT_PARTICLE_LAYER: int = 1 << 16
+@export_flags_3d_render var viewmodel_layer: int = VIEWMODEL_LAYER
+var presentation_enabled: bool = true
 var main_camera: Camera3D
 var view_camera: Camera3D
 var view: SubViewport
@@ -29,8 +31,8 @@ func _ready() -> void:
     for path in ["BladeHolder", "WeaponHolder"]:
         var holder := main_camera.get_node(path)
         for geometry in holder.find_children("*", "GeometryInstance3D", true, false):
-            geometry.layers = VIEWMODEL_LAYER
-            if geometry is CPUParticles3D or geometry is GPUParticles3D:
+            geometry.layers = viewmodel_layer
+            if viewmodel_layer == VIEWMODEL_LAYER and (geometry is CPUParticles3D or geometry is GPUParticles3D):
                 geometry.layers |= COMBAT_PARTICLE_LAYER
     view = SubViewport.new()
     view.name = "ViewmodelViewport"
@@ -41,7 +43,7 @@ func _ready() -> void:
     add_child(view)
     view_camera = Camera3D.new()
     view_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-    view_camera.cull_mask = VIEWMODEL_LAYER | COMBAT_PARTICLE_LAYER
+    view_camera.cull_mask = viewmodel_layer | COMBAT_PARTICLE_LAYER
     view_camera.near = 0.005
     view_camera.current = true
     var environment := main_camera.get_world_3d().environment
@@ -112,14 +114,21 @@ func _ready() -> void:
 
 func _include_scene_light(node: Node) -> void:
     if node is Light3D:
-        node.layers |= VIEWMODEL_LAYER
-        node.light_cull_mask |= VIEWMODEL_LAYER
+        node.layers |= viewmodel_layer
+        node.light_cull_mask |= viewmodel_layer
 
 func _resize() -> void:
     view.size = Vector2i(get_viewport().get_visible_rect().size).max(Vector2i.ONE)
     effect_view.size = view.size
 
+func set_presentation_enabled(enabled: bool) -> void:
+    presentation_enabled = enabled
+    overlay.visible = enabled
+    view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
+    set_impact_active(shot_flash_remaining > 0.0)
+
 func set_impact_active(active: bool) -> void:
+    active = active and presentation_enabled
     shot_blackout.visible = active
     effect_overlay.visible = active
     effect_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
@@ -128,8 +137,14 @@ func flash_kill(target: Object = null) -> void:
     shot_flash_remaining = SHOT_FLASH_SECONDS
     black.color = Color.BLACK
     if is_instance_valid(target) and target is Node3D:
-        var body := target.get_node_or_null("Mesh") as MeshInstance3D
-        if body != null:
+        var bodies: Array[MeshInstance3D] = []
+        if target.has_method("get_hit_feedback_meshes"):
+            bodies.assign(target.get_hit_feedback_meshes())
+        else:
+            var body := target.get_node_or_null("Mesh") as MeshInstance3D
+            if body != null:
+                bodies.append(body)
+        for body in bodies:
             var silhouette := MeshInstance3D.new()
             silhouette.set_script(preload("res://scripts/weapons/kill_silhouette.gd"))
             get_tree().root.add_child(silhouette)
@@ -141,6 +156,8 @@ func _process(delta: float) -> void:
         shot_flash_remaining = maxf(shot_flash_remaining - delta, 0.0)
         if shot_flash_remaining <= 0.0:
             set_impact_active(false)
+    if not presentation_enabled:
+        return
     view_camera.global_transform = main_camera.global_transform
     view_camera.fov = main_camera.fov
     view_camera.keep_aspect = main_camera.keep_aspect

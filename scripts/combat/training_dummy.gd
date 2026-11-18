@@ -11,8 +11,8 @@ signal destroyed
 
 @onready var body_mesh: MeshInstance3D = $Mesh
 @onready var body_collision: CollisionShape3D = $Collision
-const HIT_OVERLAY := preload("res://scripts/combat/enemy_hit_overlay.gd")
-var hit_overlay: MeshInstance3D
+const DAMAGE_FILL := preload("res://scripts/combat/damage_fill.gd")
+var hit_feedback: Node3D
 
 @onready var status_label: Label3D = $StatusLabel
 @onready var role_label: Label3D = $RoleLabel
@@ -56,9 +56,9 @@ func apply_damage(amount: float, hit_position: Vector3, hit_normal: Vector3) -> 
     health = maxf(health - dealt, 0.0)
     health_bar.set_health(health, max_health)
     hit_count += 1
-    hit_overlay.set_health(health / maxf(max_health, 0.001))
+    hit_feedback.set_health(health / maxf(max_health, 0.001))
     if health > 0.0:
-        _show_hit_overlay()
+        _show_hit_feedback()
     flash_remaining = 0.12
     damaged.emit(dealt, health)
     if health <= 0.0:
@@ -91,8 +91,8 @@ func _reset_dummy() -> void:
     body_mesh.show()
     body_collision.set_deferred("disabled", false)
     body_material.albedo_color = base_color
-    _show_hit_overlay(false)
-    hit_overlay.set_health(health / maxf(max_health, 0.001))
+    _show_hit_feedback(false)
+    hit_feedback.set_health(health / maxf(max_health, 0.001))
     _update_display()
 
 
@@ -104,14 +104,16 @@ func _update_display() -> void:
     health_bar.set_health(health, max_health)
 
 
-func _show_hit_overlay(flash: bool = true) -> void:
-    if not is_instance_valid(hit_overlay) or hit_overlay.is_queued_for_deletion():
-        hit_overlay = MeshInstance3D.new()
-        hit_overlay.name = "EnemyHitOverlay"
-        hit_overlay.set_script(HIT_OVERLAY)
-        add_child(hit_overlay)
-        hit_overlay.setup(body_mesh)
+func _show_hit_feedback(flash: bool = true) -> void:
+    if not is_instance_valid(hit_feedback) or hit_feedback.is_queued_for_deletion():
+        hit_feedback = DAMAGE_FILL.new()
+        hit_feedback.name = "DamageFill"
+        add_child(hit_feedback)
+        hit_feedback.setup(body_mesh)
     if flash:
-        hit_overlay.flash()
+        hit_feedback.flash()
     else:
-        hit_overlay.clear()
+        hit_feedback.clear()
+
+func get_hit_feedback_meshes() -> Array[MeshInstance3D]:
+    return hit_feedback.source_meshes

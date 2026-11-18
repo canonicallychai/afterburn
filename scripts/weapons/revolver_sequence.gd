@@ -12,8 +12,9 @@ signal successful_hit(is_gun: bool)
 @export_flags_3d_physics var hitscan_collision_mask: int = 1
 @export var tracer_lifetime: float = 0.1
 @export var tracer_width: float = 0.06
-@export var aim_assist_radius: float = 3.2
-@export var aim_detection_radius: float = 4.5
+@export var aim_assist_size_multiplier: float = 1.0
+@export var lock_capsule_size_multiplier: float = 2.5
+@export var aim_detection_size_multiplier: float = 1.4
 
 const SHOT_TRACER := preload("res://scripts/weapons/shot_tracer.gd")
 const TARGET_OVERLAY := preload("res://scripts/weapons/revolver_target_overlay.gd")
@@ -34,16 +35,14 @@ var pending_shots: Array[Dictionary] = []
 
 
 func _ready() -> void:
+    var threat := preload("res://scripts/combat/gun_threat_source.gd").new(get_parent().get_parent(), Callable(self, "is_gun_threat_active"), Callable(self, "get_gun_threat_timing"))
+    add_child(threat)
     total_seconds = $Revolver.get_duration()
     ammo_display = Control.new()
     ammo_display.name = "AmmoMeter"
     ammo_display.set_script(AMMO_METER)
     get_parent().get_parent().get_node("HUD").add_child(ammo_display)
-    ammo_display.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-    ammo_display.offset_left = 24.0
-    ammo_display.offset_right = 64.0
-    ammo_display.offset_top = -90.0
-    ammo_display.offset_bottom = -50.0
+    _attach_ammo_to_health.call_deferred()
     ammo_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ammo_display.set_charge(ammo_charge)
     var blade := get_node_or_null("../BladeHolder")
@@ -58,8 +57,30 @@ func _ready() -> void:
     overlay.weapon = self
     layer.add_child(overlay)
 
+func _attach_ammo_to_health() -> void:
+    var health_meter := get_parent().get_parent().get_node("HUD/InstrumentViewport/InstrumentCluster/HealthMeter") as Control
+    ammo_display.reparent(health_meter.get_parent(), false)
+    health_meter.item_rect_changed.connect(_position_ammo_beside_dial.bind(health_meter))
+    _position_ammo_beside_dial(health_meter)
+
+func _position_ammo_beside_dial(health_meter: Control) -> void:
+    var ammo_size := Vector2(ammo_display.bar_width * 2.0 + ammo_display.bar_gap, ammo_display.bar_height)
+    ammo_display.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+    ammo_display.size = ammo_size
+    var dial := get_parent().get_parent().get_node("HUD/InstrumentViewport/InstrumentCluster/BottomCircle") as Control
+    var center := dial.position + dial.size * dial.scale * 0.5
+    ammo_display.scale = dial.scale
+    ammo_display.position = center + Vector2(12.0, dial.radius + dial.line_width * 0.5 - ammo_size.y) * dial.scale
+
 func is_aiming() -> bool:
     return sequence_active and sequence_elapsed < DRAW_SECONDS + HOLD_SECONDS
+
+func is_gun_threat_active() -> bool:
+    var receiver := get_parent().get_parent().get_node_or_null("CombatReceiver")
+    return is_aiming() and (receiver == null or receiver.health > 0.0)
+
+func get_gun_threat_timing() -> Dictionary:
+    return {"elapsed": sequence_elapsed, "duration": total_seconds, "shot_time": DRAW_SECONDS + HOLD_SECONDS}
 
 func get_aim_targets() -> Array[Dictionary]:
     var result: Array[Dictionary] = []
@@ -67,20 +88,37 @@ func get_aim_targets() -> Array[Dictionary]:
     if camera == null:
         return result
     for target in get_tree().get_nodes_in_group("aim_targets"):
+        if target == camera.get_parent():
+            continue
         if not target.has_method("get_aim_point") or not target.has_method("is_aim_target_active") or not target.is_aim_target_active():
             continue
         var point: Vector3 = target.get_aim_point()
         if camera.is_position_behind(point) or camera.global_position.distance_to(point) > hitscan_range:
             continue
         var screen := camera.unproject_position(point)
-        var detection_edge := camera.unproject_position(point + camera.global_basis.x * aim_detection_radius)
-        var crosshair := camera.get_viewport().get_visible_rect().size * 0.5
-        if screen.distance_to(crosshair) > screen.distance_to(detection_edge):
-            continue
-        var edge := camera.unproject_position(point + camera.global_basis.x * aim_assist_radius)
         var body_radius: float = target.get_aim_visual_radius() if target.has_method("get_aim_visual_radius") else 1.0
         var body_edge := camera.unproject_position(point + camera.global_basis.y * body_radius)
-        result.append({"id": target.get_instance_id(), "point": point, "screen": screen, "radius": screen.distance_to(edge), "target_radius": screen.distance_to(body_edge)})
+        var lock_radius := screen.distance_to(body_edge)
+        if target.has_method("get_aim_screen_radius"):
+            lock_radius = target.get_aim_screen_radius(camera)
+        var assist_radius := lock_radius * aim_assist_size_multiplier
+        var crosshair := camera.get_viewport().get_visible_rect().size * 0.5
+        if screen.distance_to(crosshair) > assist_radius * aim_detection_size_multiplier:
+            continue
+        if target.has_method("get_capsule_screen_circle"):
+            var capsule: Dictionary = target.get_capsule_screen_circle(camera)
+            lock_radius = capsule["radius"]
+        else:
+            var collider := target.get_node_or_null("Collision") as CollisionShape3D
+            if collider != null:
+                var width_radius := body_radius
+                if collider.shape is CapsuleShape3D:
+                    width_radius = collider.shape.radius
+                elif collider.shape is BoxShape3D:
+                    width_radius = collider.shape.size.x * 0.5
+                var width_edge := camera.unproject_position(point + camera.global_basis.x * width_radius)
+                lock_radius = screen.distance_to(width_edge)
+        result.append({"id": target.get_instance_id(), "point": point, "screen": screen, "radius": assist_radius, "target_radius": lock_radius * lock_capsule_size_multiplier, "target_screen": screen})
     return result
 
 
@@ -175,8 +213,13 @@ func _physics_process(_delta: float) -> void:
             if is_instance_valid(target) and target.has_method("apply_damage"):
                 var damageable: bool = not target.has_method("is_aim_target_active") or target.call("is_aim_target_active")
                 if damageable:
-                    target.call("apply_damage", hitscan_damage, hit["position"], hit["normal"])
-                    _reward_damage(target, 50.0, true)
+                    var blocked := false
+                    if target.has_method("receive_attack"):
+                        blocked = target.call("receive_attack", origin, hitscan_damage, shooter as Node3D)
+                    else:
+                        target.call("apply_damage", hitscan_damage, hit["position"], hit["normal"])
+                    if not blocked:
+                        _reward_damage(target, 50.0, true)
         var endpoint: Vector3 = hit["position"] if not hit.is_empty() else origin + direction * hitscan_range
         _spawn_tracer(shot["muzzle"], endpoint)
         shot_resolved.emit(hit)
@@ -213,3 +256,19 @@ func _spawn_tracer(from: Vector3, to: Vector3) -> void:
         scene = get_tree().root
     scene.add_child(effect)
     effect.setup(from, to, tracer_lifetime, tracer_width)
+
+func cancel_actions() -> void:
+    pending_shots.clear()
+    var was_active := sequence_active
+    _hide_weapon()
+    muzzle_flash.emitting = false
+    if was_active:
+        sequence_finished.emit()
+
+func reset_combat_state() -> void:
+    cancel_actions()
+    sequence_elapsed = 0.0
+    shot_cooldown_remaining = 0.0
+    _set_ammo_charge(200.0)
+
+

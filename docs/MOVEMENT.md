@@ -45,4 +45,4 @@ Grounded slide friction creates independent hand and camera vibration. Frequency
 
 ## Tests
 
-Relevant suites: `basic_movement_test.gd`, `air_bhop_test.gd`, `simple_dash_test.gd`, `slide_test.gd`, and `camera_follow_test.gd` in `tests/`.
+Relevant suites: `basic_movement_test.gd`, `air_bhop_test.gd`, `simple_dash_test.gd`, `slide_test.gd`, and `camera_follow_test.gd` in `tests/movement/`.
