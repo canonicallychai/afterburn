@@ -32,7 +32,36 @@ Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test,
 
 The **1v1 TEST** menu entry opens the local first-to-5 duel arena with two persistent players. Tab transfers local control; V shows the other POV; H toggles capsule overlays; R restarts the round or starts a rematch after match end. Both players can move, dash, slide, shoot, swing, and parry, with independent health and resources. Knockouts stop the round and reset both players after five seconds; the winning score ends the match. Opponents are monochrome in both POVs. Characters are scaled up 25%, and sword forward reach is 4 units. See [local 1v1 combat and independent input](docs/DUEL.md) for rules, checks, and the input interface intended for future online control.
 
-Campaign progression, multiplayer, wall-running, ground-pounding, and audio are not implemented. Some movement-lab geometry retains names from earlier experiments.
+## Multiplayer Networking (Prototype)
+
+AFTERBURN includes an experimental multiplayer lobby using Godot's ENet networking system. Players can host or join a two player session over UDP port 7000.
+
+### Testing multiplayer locally
+
+1. Open project in Godot.
+2. Navigate to Debug > Customize Run Instances and configue 2 instances.
+3. Press F5 to launch both instances.
+4. In first instance, select Multiplayer > Host Game (127.0.0.1 for testing purposes).
+5. In second instance, select Multiplayer > Join Game with matching IP.
+6. Verify that both instances display 2/2 players.
+7. Disconnect second instance and verify that host updates to 1/2 players.
+8. Reconnect to verify the session accepts another connection.
+
+### Current Functionality
+
+- Host a session with one remote client.
+- Join a session using an IP address.
+- Display connection status and player count.
+- Handle client disconnections, connection failures, and host disconnections.
+- Disconnect and reconnect without restarting the game.
+
+### Current Limitations
+
+This implementation establishes the networking and lobby foundation only. Networked player spawning, movement synchronization, combat synchronization, damage replication, and online match management have not yet been implemented.
+
+The existing 1v1 TEST mode is a separate local duel prototype and does not currently use ENet multiplayer.
+
+Campaign progression, online multiplayer gameplay, wall-running, ground-pounding, and audio are not implemented. Some movement-lab geometry retains names from earlier experiments.
 
 ## Project layout
 
@@ -64,6 +93,15 @@ Run a suite with a Godot executable on your PATH:
 godot --headless --path . --script tests/weapons/blade_swing_test.gd
 ```
 
+### Multiplayer regression tests
+
+Run the networking and training-flow tests:
+
+```powershell
+godot --headless --path . --script tests/network_manager_test.gd
+godot --headless --path . --script tests/integration/training_flow_test.gd
+```
+
 The `tests/` folder contains movement, dash, slide, camera, weapon, parry, enemy, HUD, settings, and training-flow checks. Passing headless tests does not establish visual quality.
 
 Run all headless suites with `./tools/run_tests.ps1 -Godot godot`, or add `-Group animation` to run a category. Logs are written to `artifacts/logs/tests/`. Rendering checks require a graphics-capable run to inspect pixels.
@@ -83,5 +121,3 @@ Reusable previews live in `tools/previews/`; for example, `godot --path . --scri
 - `docs/github-retrospective-published.json`: published issue links and identifiers.
 
 The retrospective records describe the implementation when recorded; they are not historical sprint dates or a substitute for the current source code.
-
-

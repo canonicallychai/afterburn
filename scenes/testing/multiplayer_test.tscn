@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/first_person_player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/multiplayer/lobby.tscn" id="2_lobby"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.18, 0.22, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(100, 1, 100)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(100, 1, 100)
+
+[node name="MultiplayerTest" type="Node3D"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.785398, 0.523599, 0.0)
+light_color = Color(1, 0.945, 0.999, 1)
+light_energy = 1.0
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 0)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 0.05, 0)
+
+[node name="LobbyLayer" type="CanvasLayer" parent="."]
+
+[node name="MultiplayerLobby" parent="LobbyLayer" instance=ExtResource("2_lobby")]
