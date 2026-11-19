@@ -590,22 +590,28 @@ func _process(delta: float) -> void:
     if is_instance_valid(death_state) and death_state.active:
         death_state.update_view()
         return
-    _update_slide_friction_shake(delta, get_real_velocity(), is_sliding and is_on_floor())
-    _update_speed_fov(delta, get_real_velocity())
+    _update_slide_friction_shake(delta, _presentation_velocity(), is_sliding and _presentation_grounded())
+    _update_speed_fov(delta, _presentation_velocity())
     _update_revolver_camera_recoil(delta)
     _update_slide_camera(delta)
     _update_dash_camera(delta)
-    _update_walk_bob(delta, get_real_velocity(), is_on_floor() and not is_sliding)
+    _update_walk_bob(delta, _presentation_velocity(), _presentation_grounded() and not is_sliding)
     _update_camera_follow(delta)
     _update_world_character(delta)
+
+func _presentation_velocity() -> Vector3:
+    return get_real_velocity()
+
+func _presentation_grounded() -> bool:
+    return is_on_floor()
 
 func _update_world_character(delta: float) -> void:
     if not is_instance_valid(avatar): return
     var health: float = get_node("CombatReceiver").health
-    var local_motion := global_basis.inverse() * get_real_velocity()
-    avatar.update_turn_in_place(global_rotation.y, Vector2(local_motion.x, local_motion.z).length(), is_on_floor(), is_sliding or dash_remaining > 0.0, health > 0.0 and combat_enabled, delta)
-    local_motion = avatar.global_basis.inverse() * get_real_velocity()
-    avatar.update_locomotion(local_motion, is_on_floor(), is_sliding, delta, health > 0.0 and combat_enabled, dash_remaining > 0.0, avatar.global_basis.inverse() * dash_direction)
+    var local_motion := global_basis.inverse() * _presentation_velocity()
+    avatar.update_turn_in_place(global_rotation.y, Vector2(local_motion.x, local_motion.z).length(), _presentation_grounded(), is_sliding or dash_remaining > 0.0, health > 0.0 and combat_enabled, delta)
+    local_motion = avatar.global_basis.inverse() * _presentation_velocity()
+    avatar.update_locomotion(local_motion, _presentation_grounded(), is_sliding, delta, health > 0.0 and combat_enabled, dash_remaining > 0.0, avatar.global_basis.inverse() * dash_direction)
     var blade := $Camera3D/BladeHolder
     avatar.update_sword_swing(blade.swing_active and health > 0.0 and combat_enabled, blade.swing_elapsed, blade.swing_index, delta)
     var animation_enabled := health > 0.0 and combat_enabled

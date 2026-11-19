@@ -23,6 +23,7 @@ var round_remaining: float = 0.0
 var last_winner: int = 0
 var round_banner: Label
 var opponent_status: Label
+var scoreboard: Control
 
 func _ready() -> void:
 	if not authored_map:
@@ -47,7 +48,7 @@ func _ready() -> void:
 		add_child(sun)
 	for side in [1, 2]:
 		var actor: CharacterBody3D = PLAYER.instantiate()
-		actor.set_script(DUEL_PLAYER)
+		actor.set_script(_player_script())
 		actor.side = side
 		actor.automatic_respawn = false
 		actor.name = "Player%d" % side
@@ -62,15 +63,23 @@ func _ready() -> void:
 	var hud := CanvasLayer.new()
 	hud.layer = 15
 	add_child(hud)
+	var score_layer := CanvasLayer.new()
+	score_layer.name = "ScoreboardLayer"
+	score_layer.layer = 1600 # Keep the white lives readable over the death tint.
+	add_child(score_layer)
+	scoreboard = preload("res://scripts/ui/duel_scoreboard.gd").new()
+	scoreboard.name = "DuelScoreboard"
+	score_layer.add_child(scoreboard)
+	_configure_scoreboard()
 	status = Label.new()
-	status.position = Vector2(24, 24)
+	status.position = Vector2(24, 104)
 	status.add_theme_font_size_override("font_size", 20)
 	status.add_theme_color_override("font_shadow_color", Color.BLACK)
 	status.add_theme_constant_override("shadow_offset_x", 2)
 	status.add_theme_constant_override("shadow_offset_y", 2)
 	hud.add_child(status)
 	hitbox_info = Label.new()
-	hitbox_info.position = Vector2(24, 112)
+	hitbox_info.position = Vector2(24, 180)
 	hitbox_info.add_theme_font_size_override("font_size", 16)
 	hitbox_info.add_theme_color_override("font_color", Color("b9e8ee"))
 	hud.add_child(hitbox_info)
@@ -96,6 +105,15 @@ func _ready() -> void:
 	opponent_status.add_theme_font_size_override("font_size", 18)
 	_create_pov(hud)
 	_update_status()
+
+func _player_script() -> Script:
+	return DUEL_PLAYER
+
+func _configure_scoreboard() -> void:
+	pass # Local actors use P1/P2 placeholders; online overrides their Steam identities.
+
+func _refresh_scoreboard() -> void:
+	if is_instance_valid(scoreboard): scoreboard.set_score(kills, rounds_to_win)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -157,9 +175,10 @@ func _physics_process(delta: float) -> void:
 			reset_round()
 
 func _update_status() -> void:
+	_refresh_scoreboard()
 	if is_instance_valid(pov_title):
 		pov_title.text = "PLAYER %d POV  /  V to hide" % (3 - active_side)
-	status.text = "1v1 / FIRST TO %d\nControlling Player %d | Rounds: P1 %d - P2 %d\nTab: swap  |  V: POV  |  H: hitboxes  |  R: reset  |  Esc: menu" % [rounds_to_win, active_side, kills[0], kills[1]]
+	status.text = "1v1 / Controlling Player %d\nTab: swap  |  V: POV  |  H: hitboxes  |  R: reset  |  Esc: menu" % active_side
 
 func _create_pov(hud: CanvasLayer) -> void:
 	pov_panel = PanelContainer.new()
@@ -219,6 +238,7 @@ func toggle_pov() -> void:
 	_sync_pov()
 
 func _process(_delta: float) -> void:
+	_refresh_scoreboard()
 	if is_instance_valid(round_banner):
 		match phase:
 			MatchPhase.ACTIVE:

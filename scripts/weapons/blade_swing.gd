@@ -21,6 +21,7 @@ const PARRY_SWING_CANCEL_SECONDS: float = 0.25
 const HIT_SLASH := preload("res://scripts/weapons/blade_hit_slash.gd")
 
 var swing_active: bool = false
+var network_replica := false
 var swing_elapsed: float = 0.0
 var swing_index: int = 0
 var next_swing_index: int = 0
@@ -85,6 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
 
 func request_swing() -> void:
+    if network_replica: return
     if gun_active:
         return
     if parry_active:
@@ -101,6 +103,7 @@ func request_swing() -> void:
         _start_swing()
 
 func request_parry() -> void:
+    if network_replica: return
     if stability_locked:
         parry_rejected.emit()
         return
@@ -146,6 +149,9 @@ func _start_swing() -> void:
     swing_started.emit(swing_index)
 
 func _process(delta: float) -> void:
+    if network_replica:
+        _process_network_pose(delta)
+        return
     _update_stability(delta)
     if gun_active:
         return
@@ -221,6 +227,7 @@ func _rest() -> void:
     $Blade.play_idle()
 
 func _physics_process(_delta: float) -> void:
+    if network_replica: return
     while not pending_strikes.is_empty():
         var strike: Dictionary = pending_strikes.pop_front()
         _resolve_swept_strike(strike["from"], strike["to"], strike["damaged"], strike["index"])
@@ -233,6 +240,7 @@ func _resolve_swept_strike(from: Transform3D, to: Transform3D, damaged: Dictiona
         _resolve_strike(from.interpolate_with(to, float(step) / steps), damaged, index)
 
 func _resolve_strike(aim: Transform3D, damage_record: Variant = null, strike_index: int = -1) -> void:
+    if network_replica: return
     var shooter: Node = get_parent()
     while shooter != null and not shooter is CollisionObject3D:
         shooter = shooter.get_parent()
@@ -325,3 +333,18 @@ func reset_combat_state() -> void:
     stability = 0.0
     stability_locked = false
     stability_idle_seconds = 0.0
+
+func _process_network_pose(delta: float) -> void:
+    if gun_active: return
+    if parry_success_active:
+        parry_success_elapsed = minf(parry_success_elapsed + delta, SUCCESS_SECONDS + PARRY_RECOVERY_SECONDS)
+        if parry_success_elapsed < SUCCESS_SECONDS:
+            $Blade.sample_parry_success(parry_success_elapsed / SUCCESS_SECONDS)
+        elif not $Blade.return_active:
+            $Blade.play_return()
+    elif parry_active:
+        parry_elapsed = minf(parry_elapsed + delta, PARRY_SECONDS)
+        $Blade.sample_parry(parry_elapsed / PARRY_SECONDS)
+    elif swing_active:
+        swing_elapsed = minf(swing_elapsed + delta, SWING_SECONDS)
+        $Blade.sample_swing(swing_elapsed)

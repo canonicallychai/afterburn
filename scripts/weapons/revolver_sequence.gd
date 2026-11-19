@@ -1,6 +1,7 @@
 extends Node3D
 
 signal shot_fired
+signal tracer_spawned(from: Vector3, to: Vector3)
 signal shot_resolved(hit: Dictionary)
 signal sequence_started
 signal sequence_finished
@@ -20,6 +21,7 @@ const SHOT_TRACER := preload("res://scripts/weapons/shot_tracer.gd")
 const TARGET_OVERLAY := preload("res://scripts/weapons/revolver_target_overlay.gd")
 const AMMO_METER := preload("res://scripts/ui/revolver_ammo_meter.gd")
 var ammo_charge: float = 0.0
+var network_replica := false
 var ammo_display: Control
 var shot_cooldown_remaining: float = 0.0
 
@@ -129,6 +131,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func start_sequence() -> void:
+    if network_replica: return
     var blade := get_node_or_null("../BladeHolder")
     if sequence_active or shot_cooldown_remaining > 0.0 or ammo_charge < 100.0 or (blade != null and blade.swing_active):
         return
@@ -141,6 +144,11 @@ func start_sequence() -> void:
 
 
 func _process(delta: float) -> void:
+    if network_replica:
+        if sequence_active:
+            sequence_elapsed = minf(sequence_elapsed + delta, total_seconds)
+            _apply_pose(sequence_elapsed)
+        return
     shot_cooldown_remaining = maxf(0.0, shot_cooldown_remaining - delta)
     if not sequence_active:
         return
@@ -175,6 +183,7 @@ func _hide_weapon() -> void:
 
 
 func _queue_hitscan() -> void:
+    if network_replica: return
     var aim_camera := get_parent() as Camera3D
     if aim_camera == null:
         return
@@ -196,6 +205,7 @@ func _queue_hitscan() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+    if network_replica: return
     # Resolve on the next physics tick, where direct-space queries are safe.
     while not pending_shots.is_empty():
         var shot: Dictionary = pending_shots.pop_front()
@@ -249,6 +259,7 @@ func _reward_damage(target: Object, hit_charge: float, is_gun: bool = false) -> 
         enemy_killed.emit()
 
 func _spawn_tracer(from: Vector3, to: Vector3) -> void:
+    tracer_spawned.emit(from, to)
     var effect := SHOT_TRACER.new()
     effect.name = "ShotTracer"
     var scene: Node = get_tree().current_scene

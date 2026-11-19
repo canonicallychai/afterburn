@@ -7,9 +7,16 @@ var join_button: Button
 var lobby_input: LineEdit
 var lobby_panel: VBoxContainer
 var lobby_label: Label
-var members_label: Label
+var members_list: VBoxContainer
+var avatar_views: Dictionary = {}
+var own_avatar: TextureRect
+var own_name: Label
+var own_profile: HBoxContainer
 var ready_button: Button
 var ready_status: Label
+var map_choice: OptionButton
+var map_paths: Array[String] = []
+var start_button: Button
 @onready var session: Node = get_node("/root/SteamSession")
 
 func _ready() -> void:
@@ -34,12 +41,18 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 32)
 	content.add_child(title)
 	var instructions := Label.new()
-	instructions.text = "Connect to Steam, then host or join your friend's lobby.\nBoth PCs need the same Afterburn build and separate Steam accounts.\nThis step tests lobbies and readiness. Online matches are not available yet."
+	instructions.text = "Connect to Steam, then host or join your friend's lobby.\nBoth PCs need the same Afterburn build and saved map file.\nSword, parry, revolver, and rounds are enabled. Players start with no ammo."
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(instructions)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(status)
+	own_profile = HBoxContainer.new()
+	own_profile.add_theme_constant_override("separation", 12)
+	content.add_child(own_profile)
+	own_avatar = make_avatar(own_profile)
+	own_name = Label.new()
+	own_profile.add_child(own_name)
 	connect_button = Button.new()
 	connect_button.text = "Connect to Steam"
 	connect_button.custom_minimum_size.y = 50
@@ -58,12 +71,19 @@ func _ready() -> void:
 	lobby_panel.add_child(lobby_label)
 	add_button(lobby_panel, "Copy Lobby ID", func(): DisplayServer.clipboard_set(str(session.lobby_id)))
 	add_button(lobby_panel, "Invite Friend", session.invite_friend)
-	members_label = Label.new()
-	lobby_panel.add_child(members_label)
+	members_list = VBoxContainer.new()
+	members_list.add_theme_constant_override("separation", 8)
+	lobby_panel.add_child(members_list)
 	ready_button = add_button(lobby_panel, "Ready", session.toggle_ready)
 	ready_status = Label.new()
 	ready_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lobby_panel.add_child(ready_status)
+	map_choice = OptionButton.new()
+	for option in get_node("/root/SteamMatch").map_options():
+		map_choice.add_item(option.name)
+		map_paths.append(option.path)
+	lobby_panel.add_child(map_choice)
+	start_button = add_button(lobby_panel, "Start 1v1", func(): get_node("/root/SteamMatch").start_test(map_paths[map_choice.selected]))
 	add_button(lobby_panel, "Leave Lobby", session.leave_lobby)
 	var back := Button.new()
 	back.text = "Back"
@@ -71,6 +91,7 @@ func _ready() -> void:
 	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/training_select.tscn"))
 	content.add_child(back)
 	session.status_changed.connect(refresh)
+	session.avatar_changed.connect(update_avatar)
 	refresh()
 	connect_button.grab_focus()
 
@@ -87,15 +108,56 @@ func refresh() -> void:
 	if session.initialized:
 		status.text += "\nSteam ID: %d" % session.steam_id
 	connect_button.disabled = session.initialized
+	own_profile.visible = session.initialized
+	own_name.text = session.persona_name
+	own_avatar.texture = session.request_avatar(session.steam_id)
 	var in_lobby: bool = session.lobby_id != 0
 	host_button.disabled = not session.initialized or session.busy or in_lobby
 	join_button.disabled = host_button.disabled
 	lobby_input.editable = not host_button.disabled
 	lobby_panel.visible = in_lobby
 	lobby_label.text = "Lobby ID: %d / %d of 2 players" % [session.lobby_id, session.members.size()]
-	var lines := PackedStringArray()
+	avatar_views.clear()
+	for child in members_list.get_children():
+		members_list.remove_child(child)
+		child.queue_free()
 	for member in session.members:
-		lines.append("%s%s / %s" % [member.name, " (Host)" if member.host else "", "Ready" if member.ready else "Not ready"])
-	members_label.text = "\n".join(lines)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		members_list.add_child(row)
+		var picture := make_avatar(row)
+		avatar_views[member.id] = picture
+		picture.texture = session.request_avatar(member.id)
+		var label := Label.new()
+		label.text = "%s%s / %s" % [member.name, " (Host)" if member.host else "", "Ready" if member.ready else "Not ready"]
+		row.add_child(label)
 	ready_button.text = "Cancel Ready" if session.local_ready else "Ready"
-	ready_status.text = "Both players ready. Next step: connect gameplay." if session.all_ready() else "Waiting for two ready players."
+	var match_session := get_node("/root/SteamMatch")
+	ready_status.text = "Both players ready. Host can start the 1v1." if session.all_ready() else "Waiting for two ready players."
+	map_choice.disabled = not match_session.is_host() or match_session.state != "idle"
+	start_button.disabled = not session.all_ready() or not match_session.is_host() or match_session.state != "idle"
+
+func make_avatar(parent: Node) -> TextureRect:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(48, 48)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("334155")
+	panel.add_theme_stylebox_override("panel", style)
+	parent.add_child(panel)
+	var placeholder := Label.new()
+	placeholder.text = "?"
+	placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(placeholder)
+	var picture := TextureRect.new()
+	picture.custom_minimum_size = Vector2(48, 48)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	panel.add_child(picture)
+	return picture
+
+func update_avatar(id: int) -> void:
+	if id == session.steam_id:
+		own_avatar.texture = session.avatars.get(id)
+	if avatar_views.has(id):
+		avatar_views[id].texture = session.avatars.get(id)

@@ -1,6 +1,9 @@
 extends Node
 ## Steam connection setup only. Match networking is added separately.
 signal status_changed
+signal avatar_changed(id: int)
+var avatars: Dictionary = {}
+var avatar_requests: Dictionary = {}
 
 const TEST_APP_ID := 480
 var steam: Object
@@ -9,7 +12,7 @@ var persona_name := ""
 var steam_id: int = 0
 var message := "Open Steam, then click Connect to Steam."
 const LOBBY_GAME := "afterburn-dev-1v1"
-const PROTOCOL := "1"
+const PROTOCOL := "3"
 var lobby_id: int = 0
 var members: Array[Dictionary] = []
 var busy := false
@@ -39,6 +42,7 @@ func connect_steam() -> void:
 	bind_lobby_signals()
 	persona_name = str(steam.call("getPersonaName"))
 	steam_id = int(steam.call("getSteamID"))
+	request_avatar(steam_id)
 	set_process(true)
 	message = "Connected as %s. Steam test App ID: %d." % [persona_name, TEST_APP_ID]
 	status_changed.emit()
@@ -62,7 +66,8 @@ func _exit_tree() -> void:
 func bind_lobby_signals() -> void:
 	for entry in [["lobby_created", _on_created], ["lobby_joined", _on_joined],
 		["lobby_chat_update", _on_members_changed], ["lobby_data_update", _on_data_changed],
-		["join_requested", _on_invite], ["lobby_kicked", _on_kicked]]:
+		["join_requested", _on_invite], ["lobby_kicked", _on_kicked],
+		["avatar_loaded", _on_avatar_loaded], ["persona_state_change", _on_persona_changed]]:
 		if not steam.is_connected(entry[0], entry[1]):
 			steam.connect(entry[0], entry[1])
 
@@ -173,6 +178,7 @@ func refresh_members() -> void:
 		var id := int(steam.call("getLobbyMemberByIndex", lobby_id, index))
 		members.append({"id": id, "name": str(steam.call("getFriendPersonaName", id)),
 			"host": id == owner, "ready": local_ready if id == steam_id else str(steam.call("getLobbyMemberData", lobby_id, id, "ready")) == "1"})
+		request_avatar(id)
 	status_changed.emit()
 
 func all_ready() -> bool:
@@ -198,3 +204,32 @@ func _on_kicked(id: int, _admin: int, _disconnected: bool) -> void:
 		leave_lobby()
 		message = "Steam disconnected you from the lobby."
 		status_changed.emit()
+
+func request_avatar(id: int) -> Texture2D:
+	if initialized and is_instance_valid(steam) and id > 0 and not avatar_requests.has(id) and steam.has_method("getPlayerAvatar"):
+		avatar_requests[id] = true
+		steam.call("getPlayerAvatar", 2, id) # Medium (64 px), delivered asynchronously.
+	return avatars.get(id)
+
+func _on_avatar_loaded(id: int, width: int, data: PackedByteArray) -> void:
+	if not avatar_requests.has(id) or width < 1 or width > 256 or data.size() != width * width * 4:
+		return
+	var image := Image.create_from_data(width, width, false, Image.FORMAT_RGBA8, data)
+	avatars[id] = ImageTexture.create_from_image(image)
+	avatar_changed.emit(id)
+
+func _on_persona_changed(id: int, flags: int) -> void:
+	var known := id == steam_id
+	for member in members:
+		if member.id == id:
+			known = true
+			member.name = str(steam.call("getFriendPersonaName", id))
+	if not known: return
+	if flags & 64:
+		avatars.erase(id)
+		avatar_requests.erase(id)
+		request_avatar(id)
+		avatar_changed.emit(id)
+	if id == steam_id and flags & 1:
+		persona_name = str(steam.call("getPersonaName"))
+	status_changed.emit()
