@@ -73,6 +73,14 @@ func _configure_scoreboard() -> void:
 		names[index] = member.name
 	scoreboard.set_profiles(net.session, ids, names)
 
+func _player_display_name(side: int) -> String:
+	if net != null:
+		for member in net.session.members:
+			if (1 if member.host else 2) == side:
+				var display_name := str(member.name).strip_edges()
+				if not display_name.is_empty(): return display_name
+	return super._player_display_name(side)
+
 func _unhandled_key_input(_event: InputEvent) -> void:
 	pass # Disable the local test's side switching and reset commands.
 
@@ -170,7 +178,7 @@ func _process(delta: float) -> void:
 		super._process(delta)
 		if is_instance_valid(rematch_button): rematch_button.visible = net.host and phase == MatchPhase.MATCH_OVER
 		if phase == MatchPhase.MATCH_OVER:
-			round_banner.text = "PLAYER %d WINS THE MATCH\n%s" % [last_winner, "Press Esc for the rematch button" if net.host else "Waiting for the host to start a rematch"]
+			round_banner.text = "%s WINS THE MATCH\n%s" % [_player_display_name(last_winner), "Press Esc for the rematch button" if net.host else "Waiting for the host to start a rematch"]
 	if net == null or net.host or targets.is_empty(): return
 	for i in 2:
 		var actor: Node = players[i]

@@ -72,6 +72,7 @@ func _ready() -> void:
 	score_layer.add_child(scoreboard)
 	_configure_scoreboard()
 	status = Label.new()
+	status.hide()
 	status.position = Vector2(24, 104)
 	status.add_theme_font_size_override("font_size", 20)
 	status.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -93,8 +94,10 @@ func _ready() -> void:
 	round_banner.offset_top = 220
 	round_banner.offset_bottom = 300
 	round_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	round_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	round_banner.add_theme_font_size_override("font_size", 32)
 	opponent_status = Label.new()
+	opponent_status.hide()
 	hud.add_child(opponent_status)
 	opponent_status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	opponent_status.offset_left = -240
@@ -111,6 +114,9 @@ func _player_script() -> Script:
 
 func _configure_scoreboard() -> void:
 	pass # Local actors use P1/P2 placeholders; online overrides their Steam identities.
+
+func _player_display_name(side: int) -> String:
+	return "Player %d" % side
 
 func _refresh_scoreboard() -> void:
 	if is_instance_valid(scoreboard): scoreboard.set_score(kills, rounds_to_win)
@@ -244,9 +250,9 @@ func _process(_delta: float) -> void:
 			MatchPhase.ACTIVE:
 				round_banner.text = ""
 			MatchPhase.ROUND_OVER:
-				round_banner.text = "PLAYER %d WINS THE ROUND\nNext round in %d" % [last_winner, ceili(round_remaining)]
+				round_banner.text = "%s WINS THE ROUND\nNext round in %d" % [_player_display_name(last_winner), ceili(round_remaining)]
 			MatchPhase.MATCH_OVER:
-				round_banner.text = "PLAYER %d WINS THE MATCH\nPress R for a rematch" % last_winner
+				round_banner.text = "%s WINS THE MATCH\nPress R for a rematch" % _player_display_name(last_winner)
 		var blade = opponent.get_node("Camera3D/BladeHolder")
 		var gun = opponent.get_node("Camera3D/WeaponHolder")
 		var state := "READY"
