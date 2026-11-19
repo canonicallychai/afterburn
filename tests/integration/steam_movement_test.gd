@@ -44,23 +44,27 @@ func run() -> void:
 	packet.type = "loaded"
 	net.receive_packet(202, packet)
 	check(net.state == "playing", "Host should wait for guest load acknowledgment")
-	var command := {"type":"input","protocol":1,"lobby":900,"token":net.token,"seq":1,"round":1,"move":Vector2(1,0),"yaw":0.0,"pitch":0.0,"jump":false,"slide":false,"dash":0}
+	var move := {"tick":1,"round":1,"move":Vector2(1,0),"yaw":0.0,"pitch":0.0,"jump":false,"slide":false,"dash":false}
+	var before: Vector3 = net.arena.players[1].position
+	var command := {"type":"input","protocol":1,"lobby":900,"token":net.token,"seq":1,"round":1,"commands":[move]}
 	net.receive_packet(202, command)
-	check(net.last_input == 1 and net.arena.players[1].external_move == Vector2(1,0), "Valid guest input should control only P2")
-	command.move = Vector2(-1,0)
+	check(net.last_input == 1 and net.arena.prediction.commands[1].move == Vector2(1,0), "Valid guest input should queue only for P2")
+	move.move = Vector2(-1,0)
 	net.receive_packet(202, command)
-	check(net.arena.players[1].external_move == Vector2(1,0), "Old input must not overwrite new input")
+	check(net.arena.prediction.commands[1].move == Vector2(1,0), "Old input must not overwrite new input")
 	command.seq = 2
-	command.move = Vector2(INF,0)
+	move.tick = 2
+	move.move = Vector2(INF,0)
 	net.receive_packet(202, command)
 	check(net.last_input == 1, "Non-finite input must be rejected")
-	command.move = Vector2(0,-1)
-	command.dash = 1
+	move.move = Vector2(0,-1)
+	move.dash = true
 	net.receive_packet(202, command)
-	await physics_frame
-	check(net.dash_seen == 1, "Dash action counter should be consumed once")
+	for i in 3:
+		await physics_frame
+		await process_frame
+	check(net.arena.prediction.server_tick == 2 and net.arena.players[1].dash_charges == 2, "Dash input tick should be consumed once")
 	var guest: Node3D = net.arena.players[1]
-	var before: Vector3 = guest.position
 	for i in 12: await physics_frame
 	check(guest.position.distance_to(before) > 0.1, "Host must actually simulate guest movement")
 	check(fake.packets.any(func(item): return item.type == "snapshot"), "Host should send movement snapshots")
@@ -73,7 +77,7 @@ func run() -> void:
 	await process_frame
 	check(net.state == "idle", "Stopping should release the match")
 	session.steam_id = 202
-	var prepare := {"type":"prepare","protocol":1,"lobby":900,"token":"guest-test","map":"missing.json","hash":"bad"}
+	var prepare := {"type":"prepare","protocol":1,"lobby":900,"token":"guest-test","map":"missing.json","hash":"bad","physics_hz":Engine.physics_ticks_per_second}
 	net.receive_packet(101, prepare)
 	check(net.state == "idle" and fake.packets[-1].type == "reject", "Guest must reject a missing map")
 	prepare.map = ""

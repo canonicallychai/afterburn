@@ -16,7 +16,6 @@ var last_received := 0
 var sequence := 0
 var last_input := -1
 var last_snapshot := -1
-var dash_seen := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -74,10 +73,9 @@ func start_test(path: String) -> void:
 	state = "preparing"
 	last_received = Time.get_ticks_msec()
 	last_input = -1
-	dash_seen = 0
 	sequence = 0
 	announce("Checking the guest's map...")
-	send_packet({"type": "prepare", "map": map_info.name, "hash": map_info.hash}, true)
+	send_packet({"type": "prepare", "map": map_info.name, "hash": map_info.hash,"physics_hz":Engine.physics_ticks_per_second}, true)
 
 func announce(text: String) -> void:
 	session.message = text
@@ -133,6 +131,10 @@ func receive_packet(sender: int, data: Dictionary) -> void:
 		host = false
 		peer = sender
 		token = data.token
+		if data.get("physics_hz") != Engine.physics_ticks_per_second:
+			send_packet({"type":"reject"},true)
+			announce("Physics settings differ. Both PCs need the same updated build.")
+			return
 		map_info = {}
 		for option in map_options():
 			if option.path.get_file() == data.map:

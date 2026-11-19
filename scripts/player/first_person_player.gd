@@ -217,7 +217,7 @@ func _physics_process(delta: float) -> void:
     else:
         mouse_turn_speed_degrees = 0.0
     air_mouse_yaw = signed_yaw
-    var grounded := is_on_floor()
+    var grounded := _movement_grounded()
     var slide_requested := _has_movement_control() and _action_pressed("slide") and dash_remaining <= 0.0
     if not slide_requested:
         if is_sliding:
@@ -277,6 +277,9 @@ func _physics_process(delta: float) -> void:
     if global_position.y < -20.0:
         _respawn()
     dash_display.set_dash_state(dash_charges, 3, dash_recharge_elapsed / maxf(dash_recharge_seconds, 0.001))
+
+func _movement_grounded() -> bool:
+    return is_on_floor()
 
 func _get_dash_direction() -> Vector3:
     if _action_pressed("move_forward"):

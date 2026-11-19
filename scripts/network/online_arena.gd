@@ -1,11 +1,15 @@
 extends "res://scripts/testing/duel_test.gd"
-## Host-authoritative 1v1. Guest weapons animate replicated state only.
+## Host-authoritative 1v1 with guest movement and weapon-pose prediction.
 const ONLINE_PLAYER = preload("res://scripts/network/online_player.gd")
 const COMBAT = preload("res://scripts/network/combat_replication.gd")
+const PREDICTION = preload("res://scripts/network/movement_prediction.gd")
+var prediction := PREDICTION.new()
+var pending_motion: Dictionary = {}
+var server_actions: Array[Dictionary] = []
+var action_ack := 0
 var net: Node
 var input_yaw := 0.0
 var input_pitch := 0.0
-var dash_counter := 0
 var send_elapsed := 0.0
 var targets: Array = []
 var stop_button: Button
@@ -19,6 +23,7 @@ var event_queue: Array[Dictionary] = []
 var event_flush_pending := false
 
 func _ready() -> void:
+	process_physics_priority = 10
 	net = get_node("/root/SteamMatch")
 	super._ready()
 	player.set_controlled(false)
@@ -30,11 +35,16 @@ func _ready() -> void:
 	input_pitch = player.camera_pitch
 	for actor in players:
 		actor.replica = not net.host
+		actor.predicted_local = not net.host and actor.side == active_side
+		actor.manual_movement = actor.side == 2
+		if actor.manual_movement:
+			actor.restore_simulation_aim(actor.rotation.y,actor.camera_pitch,actor.is_on_floor())
 		if actor.replica:
 			actor.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		actor.set_external_input_enabled(not net.host or actor.side == 2)
 		actor.set_process_unhandled_input(net.host and actor.side == 1)
 		actor.get_node("Camera3D/BladeHolder").network_replica = actor.replica
+		actor.get_node("Camera3D/BladeHolder").predicting_local = actor.predicted_local
 		actor.get_node("Camera3D/WeaponHolder").network_replica = actor.replica
 		actor.set_combat_enabled(false)
 		actor.automatic_respawn = false
@@ -106,9 +116,21 @@ func _physics_process(delta: float) -> void:
 		return
 	if net.host:
 		super._physics_process(delta)
+		if phase == MatchPhase.ACTIVE:
+			prediction.step_server(players[1],delta)
+			apply_server_actions()
 	else:
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("dash"):
-			dash_counter += 1
+		if not pending_motion.is_empty():
+			prediction.reconcile(player,pending_motion.state,pending_motion.ack,delta)
+			pending_motion.clear()
+			player.rotation.y = input_yaw
+			player.camera_pitch = input_pitch
+			player._sync_camera_orientation()
+		if phase == MatchPhase.ACTIVE and player.health > 0:
+			var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+			prediction.predict(player,{"round":round_id,"move":Input.get_vector("move_left","move_right","move_forward","move_backward") if captured else Vector2.ZERO,
+				"yaw":input_yaw,"pitch":input_pitch,"jump":captured and Input.is_action_pressed("jump"),
+				"slide":captured and Input.is_action_pressed("slide"),"dash":captured and Input.is_action_just_pressed("dash")},delta)
 	send_elapsed += delta
 	if send_elapsed < 1.0 / 30.0:
 		return
@@ -117,26 +139,20 @@ func _physics_process(delta: float) -> void:
 		net.send_packet(make_snapshot(), false)
 	else:
 		net.sequence += 1
-		var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-		net.send_packet({"type":"input", "seq":net.sequence, "move":Input.get_vector("move_left","move_right","move_forward","move_backward") if captured else Vector2.ZERO,
-			"yaw":input_yaw, "pitch":input_pitch, "jump":captured and Input.is_action_pressed("jump"),
-			"slide":captured and Input.is_action_pressed("slide"), "dash":dash_counter, "round":round_id}, false)
+		net.send_packet({"type":"input", "seq":net.sequence,"commands":prediction.bundle(),"round":round_id}, false)
 
 func receive_input(data: Dictionary) -> void:
 	if not valid_input(data) or int(data.seq) <= net.last_input:
 		return
+	if data.round != round_id: return
 	net.last_input = int(data.seq)
-	if data.get("round", round_id) != round_id or phase != MatchPhase.ACTIVE:
-		net.dash_seen = int(data.dash)
-		return
-	var actor: Node = players[1]
-	actor.submit_input({"move":data.move, "look":Vector2(wrapf(float(data.yaw)-actor.rotation.y, -PI, PI), float(data.pitch)-actor.camera_pitch),
-		"jump":data.jump, "slide":data.slide, "dash":int(data.dash) > net.dash_seen})
-	net.dash_seen = int(data.dash)
+	if phase == MatchPhase.ACTIVE: prediction.enqueue(data.commands,round_id)
 
 static func valid_input(data: Dictionary) -> bool:
-	if not data.get("round") is int or data.round < 1: return false
-	return data.get("seq") is int and data.get("move") is Vector2 and data.move.is_finite() and data.get("yaw") is float and is_finite(data.yaw) and data.get("pitch") is float and is_finite(data.pitch) and absf(data.pitch) <= PI / 2 and data.get("jump") is bool and data.get("slide") is bool and data.get("dash") is int and data.dash >= 0
+	if not data.get("round") is int or data.round < 1 or not data.get("seq") is int or not data.get("commands") is Array or data.commands.size() > PREDICTION.BUNDLE_SIZE: return false
+	for command in data.commands:
+		if not PREDICTION.valid_command(command,data.round): return false
+	return true
 
 func receive_snapshot(data: Dictionary) -> void:
 	if not data.get("seq") is int or data.seq <= net.last_snapshot or not data.get("players") is Array or data.players.size() != 2:
@@ -147,6 +163,9 @@ func receive_snapshot(data: Dictionary) -> void:
 	net.last_snapshot = data.seq
 	if data.round != round_id:
 		for actor in players: actor.reset_for_round()
+		prediction.reset()
+		pending_motion.clear()
+		for actor in players: actor.clear_prediction()
 		round_id = data.round
 		input_yaw = data.players[active_side-1].yaw
 		input_pitch = data.players[active_side-1].pitch
@@ -159,7 +178,11 @@ func receive_snapshot(data: Dictionary) -> void:
 	kills.assign(data.score)
 	last_winner = data.winner
 	round_remaining = data.remaining
-	for i in 2: COMBAT.apply(players[i], data.players[i].combat)
+	if phase != MatchPhase.ACTIVE:
+		prediction.history.clear()
+		player.clear_prediction()
+	for i in 2: COMBAT.apply(players[i], data.players[i].combat,data.action_ack)
+	pending_motion = {"state":data.players[active_side-1].motion,"ack":data.input_ack}
 	_update_status()
 	targets = data.players
 	if net.last_snapshot == 1:
@@ -171,7 +194,7 @@ static func valid_state(item: Variant) -> bool:
 		if not item.get(key) is Vector3 or not item[key].is_finite(): return false
 	for key in ["yaw", "pitch", "height", "eye", "dash"]:
 		if not (item.get(key) is float or item.get(key) is int) or not is_finite(float(item[key])): return false
-	return item.get("grounded") is bool and item.get("slide") is bool and item.get("dashes") is int and item.height > 0 and item.height < 10 and COMBAT.valid(item.get("combat"))
+	return item.get("grounded") is bool and item.get("slide") is bool and item.get("dashes") is int and item.height > 0 and item.height < 10 and COMBAT.valid(item.get("combat")) and PREDICTION.valid_state(item.get("motion"))
 
 func _process(delta: float) -> void:
 	if net != null:
@@ -183,6 +206,7 @@ func _process(delta: float) -> void:
 	for i in 2:
 		var actor: Node = players[i]
 		var target: Dictionary = targets[i]
+		if actor.predicted_local: continue
 		actor.position = actor.position.lerp(target.position, 1.0-exp(-25.0*delta)) if actor.position.distance_to(target.position) < 4.0 else target.position
 		if actor != player:
 			actor.rotation.y = lerp_angle(actor.rotation.y, target.yaw, 1.0-exp(-25.0*delta))
@@ -209,6 +233,10 @@ func begin_match() -> void:
 func reset_round() -> void:
 	if net == null or not net.host: return
 	round_id += 1
+	prediction.reset()
+	server_actions.clear()
+	action_ack = last_action
+	for actor in players: actor.clear_prediction()
 	super.reset_round()
 	queue_event({"kind":"state"})
 
@@ -229,33 +257,48 @@ func make_snapshot() -> Dictionary:
 			"velocity":actor.velocity, "grounded":actor.is_on_floor(), "slide":actor.is_sliding,
 			"height":actor.collision.shape.height, "eye":actor.camera_eye_height, "collision_position":actor.collision.position,
 			"dashes":actor.dash_charges, "dash":actor.dash_remaining, "dash_direction":actor.dash_direction,
-			"combat":COMBAT.capture(actor)})
+			"combat":COMBAT.capture(actor),"motion":PREDICTION.capture(actor)})
 	return {"type":"snapshot", "seq":net.sequence, "players":states, "round":round_id, "goal":rounds_to_win,
-		"phase":phase, "score":kills.duplicate(), "winner":last_winner, "remaining":round_remaining}
+		"phase":phase, "score":kills.duplicate(), "winner":last_winner, "remaining":round_remaining,
+		"input_ack":prediction.server_tick,"action_ack":action_ack}
 
 static func valid_match_state(data: Dictionary) -> bool:
+	if not data.get("input_ack") is int or data.input_ack < 0 or not data.get("action_ack") is int or data.action_ack < 0: return false
 	if not data.get("goal") is int or data.goal < 1 or data.goal > 99: return false
 	return data.get("round") is int and data.round > 0 and data.get("phase") is int and data.phase in [0,1,2] and data.get("score") is Array and data.score.size() == 2 and data.score[0] is int and data.score[1] is int and data.score[0] >= 0 and data.score[1] >= 0 and data.get("winner") is int and data.winner in [0,1,2] and (data.get("remaining") is float or data.get("remaining") is int) and is_finite(float(data.remaining)) and data.remaining >= 0
 
 func send_action(action: String) -> void:
 	action_sequence += 1
 	net.sequence += 1
+	player.predict_action(action,action_sequence)
 	net.send_packet({"type":"action", "action":action, "id":action_sequence, "seq":net.sequence,
-		"round":round_id, "yaw":input_yaw, "pitch":input_pitch}, true)
+		"round":round_id,"tick":prediction.tick, "yaw":input_yaw, "pitch":input_pitch}, true)
 
 func receive_action(data: Dictionary) -> void:
 	if not data.get("id") is int or data.id <= last_action or not data.get("seq") is int or data.get("round") != round_id or phase != MatchPhase.ACTIVE or players[1].health <= 0: return
 	if not data.get("action") in ["swing", "parry", "fire"]: return
 	if not data.get("yaw") is float or not is_finite(data.yaw) or not data.get("pitch") is float or not is_finite(data.pitch) or absf(data.pitch) > PI/2: return
+	if not data.get("tick",0) is int or int(data.get("tick",0)) < 0 or int(data.get("tick",0)) > prediction.server_tick+PREDICTION.MAX_HISTORY or server_actions.size() >= 16: return
 	last_action = data.id
-	var actor: Node = players[1]
-	var command := {"move":actor.external_move, "jump":actor.external_jump, "slide":actor.external_slide}
-	command[data.action] = true
-	if data.seq >= net.last_input:
-		command.look = Vector2(wrapf(data.yaw-actor.rotation.y,-PI,PI),data.pitch-actor.camera_pitch)
-		# Older movement packets cannot undo aim sampled by this action.
-		net.last_input = data.seq
-	actor.submit_input(command)
+	server_actions.append(data.duplicate())
+
+func apply_server_actions() -> void:
+	while not server_actions.is_empty():
+		var data: Dictionary = server_actions[0]
+		if int(data.get("tick",0)) > prediction.server_tick: return
+		server_actions.pop_front()
+		action_ack = data.id
+		if data.round != round_id or phase != MatchPhase.ACTIVE or players[1].health <= 0: continue
+		var actor: Node = players[1]
+		if int(data.get("tick",0)) >= prediction.server_tick:
+			actor.rotation.y = data.yaw
+			actor.camera_pitch = data.pitch
+			actor._sync_camera_orientation()
+		match data.action:
+			"swing": actor.get_node("Camera3D/BladeHolder").request_swing()
+			"parry": actor.get_node("Camera3D/BladeHolder").request_parry()
+			"fire": actor.get_node("Camera3D/WeaponHolder").start_sequence()
+		queue_event({"kind":"state"}) # Confirm rejected requests as well as accepted ones.
 
 func bind_combat_events(actor: Node) -> void:
 	var gun := actor.get_node("Camera3D/WeaponHolder")
@@ -299,6 +342,9 @@ func receive_combat(data: Dictionary) -> void:
 		var gun := actor.get_node("Camera3D/WeaponHolder")
 		match event.get("kind"):
 			"shot":
+				if actor.predicted_local:
+					gun.confirmed_flash = true
+					if gun.predicted_flash: continue
 				gun.muzzle_flash.restart()
 				gun.muzzle_flash.emitting = true
 				gun.shot_fired.emit()

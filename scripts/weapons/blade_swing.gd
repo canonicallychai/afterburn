@@ -22,6 +22,7 @@ const HIT_SLASH := preload("res://scripts/weapons/blade_hit_slash.gd")
 
 var swing_active: bool = false
 var network_replica := false
+var predicting_local := false
 var swing_elapsed: float = 0.0
 var swing_index: int = 0
 var next_swing_index: int = 0
@@ -348,3 +349,6 @@ func _process_network_pose(delta: float) -> void:
     elif swing_active:
         swing_elapsed = minf(swing_elapsed + delta, SWING_SECONDS)
         $Blade.sample_swing(swing_elapsed)
+        if predicting_local and queued_swing and swing_elapsed >= SWING_SECONDS:
+            queued_swing = false
+            _start_swing()

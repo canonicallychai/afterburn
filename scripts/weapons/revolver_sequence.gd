@@ -22,6 +22,9 @@ const TARGET_OVERLAY := preload("res://scripts/weapons/revolver_target_overlay.g
 const AMMO_METER := preload("res://scripts/ui/revolver_ammo_meter.gd")
 var ammo_charge: float = 0.0
 var network_replica := false
+var predicting_local := false
+var predicted_flash := false
+var confirmed_flash := false
 var ammo_display: Control
 var shot_cooldown_remaining: float = 0.0
 
@@ -145,9 +148,17 @@ func start_sequence() -> void:
 
 func _process(delta: float) -> void:
     if network_replica:
+        shot_cooldown_remaining = maxf(0.0, shot_cooldown_remaining-delta)
         if sequence_active:
+            var before := sequence_elapsed
             sequence_elapsed = minf(sequence_elapsed + delta, total_seconds)
             _apply_pose(sequence_elapsed)
+            if predicting_local and before < DRAW_SECONDS+HOLD_SECONDS and sequence_elapsed >= DRAW_SECONDS+HOLD_SECONDS and not confirmed_flash:
+                predicted_flash = true
+                muzzle_flash.restart()
+                muzzle_flash.emitting = true
+                shot_fired.emit()
+            if sequence_elapsed >= total_seconds: visible = false
         return
     shot_cooldown_remaining = maxf(0.0, shot_cooldown_remaining - delta)
     if not sequence_active:
