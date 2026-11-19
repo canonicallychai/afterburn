@@ -22,6 +22,13 @@ func _ready() -> void:
         button.add_theme_stylebox_override("pressed", _card_style(Color(0.12, 0.22, 0.27), Color(0.4, 0.95, 1.0)))
         button.add_theme_stylebox_override("focus", _card_style(Color(0, 0, 0, 0), Color(0.4, 0.9, 0.95)))
     %GraphicsButton.pressed.connect(graphics.open_menu)
+    var online_button := Button.new()
+    online_button.name = "OnlineButton"
+    online_button.text = "ONLINE 1v1 / STEAM SETUP"
+    online_button.custom_minimum_size.y = 44
+    $Center/Content.add_child(online_button)
+    $Center/Content.move_child(online_button, 4)
+    online_button.pressed.connect(_open_training.bind("res://scenes/ui/steam_setup.tscn"))
     if OS.has_feature("editor") or OS.has_feature("dev_maps"):
         var editor_button := Button.new()
         editor_button.text = "DEV MAP EDITOR"
