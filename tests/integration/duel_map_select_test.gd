@@ -1,6 +1,6 @@
 extends SceneTree
 const DOC = preload("res://scripts/maps/map_document.gd")
-const PATH := "user://maps/__duel_selector_test.json"
+const PATH := "res://Afterburn Maps/__duel_selector_test.json"
 var failures := 0
 func check(ok: bool, message: String) -> void:
 	if not ok:
@@ -11,7 +11,7 @@ func _initialize() -> void:
 func settle() -> void:
 	for i in 3: await process_frame
 func run() -> void:
-	DirAccess.make_dir_recursive_absolute("user://maps")
+	DirAccess.make_dir_recursive_absolute("res://Afterburn Maps")
 	var pieces := DOC.starter()
 	pieces[1].position = [3,0.05,4]
 	pieces[1].size = [2.0,2.0,2.0]
@@ -52,7 +52,7 @@ func run() -> void:
 	selector.maps.select(index)
 	selector._selected(index)
 	check(not selector.start.disabled,"Valid saved map can launch")
-	check(selector.read_map("user://maps/__missing_map.json").has("error"),"Missing file rejected")
+	check(selector.read_map("res://Afterburn Maps/__missing_map.json").has("error"),"Missing file rejected")
 	selector.launch()
 	await settle()
 	var authored_point := false

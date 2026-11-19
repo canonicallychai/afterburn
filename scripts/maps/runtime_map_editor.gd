@@ -1,6 +1,7 @@
 extends Control
 const DOC = preload("res://scripts/maps/map_document.gd")
-const DIRECTORY = "user://maps"
+const STORAGE = preload("res://scripts/maps/map_storage.gd")
+const DIRECTORY = STORAGE.PROJECT_DIRECTORY
 var pieces: Array = DOC.starter()
 var selected := -1
 var selected_objects: Array[int] = []
@@ -63,7 +64,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file("res://scenes/ui/training_select.tscn")
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	DirAccess.make_dir_recursive_absolute(DIRECTORY)
+	STORAGE.ensure_directory()
 	ui = HBoxContainer.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(ui)
@@ -321,10 +322,10 @@ func _ready() -> void:
 	confirm.confirmed.connect(func(): pending.call())
 	for saving in [true,false]:
 		var dialog := FileDialog.new()
-		dialog.access = FileDialog.ACCESS_USERDATA
+		dialog.access = FileDialog.ACCESS_FILESYSTEM
 		dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE if saving else FileDialog.FILE_MODE_OPEN_FILE
 		dialog.filters = PackedStringArray(["*.json ; Afterburn map"])
-		dialog.current_dir = DIRECTORY
+		dialog.current_dir = ProjectSettings.globalize_path(STORAGE.writable_directory())
 		dialog.title = "Save map as" if saving else "Open map"
 		add_child(dialog)
 		if saving:
@@ -597,7 +598,7 @@ func focus_selected() -> void:
 	update_camera()
 func map_path() -> String:
 	var clean := title.text.strip_edges().validate_filename()
-	return DIRECTORY.path_join(clean + ".json") if not clean.is_empty() else ""
+	return STORAGE.writable_directory().path_join(clean + ".json") if not clean.is_empty() else ""
 func save_map() -> void:
 	var path := map_path()
 	if path.is_empty(): message.text = "Enter a map name."; return
@@ -607,6 +608,8 @@ func save_map() -> void:
 		ask(write_map.bind(path), "Replace the saved map with this name?")
 	else: write_map(path)
 func write_map(path: String) -> void:
+	path = ProjectSettings.localize_path(path)
+	STORAGE.ensure_directory()
 	var contents := JSON.stringify({"version":1,"pieces":pieces},"\t")
 	if contents.to_utf8_buffer().size() > 16000000:
 		message.text = "Map is too large to save. Reduce painted tiles or geometry."
@@ -625,13 +628,14 @@ func write_map(path: String) -> void:
 	refresh_saved()
 func refresh_saved() -> void:
 	saved.clear()
-	for file in DirAccess.get_files_at(DIRECTORY):
-		if file.ends_with(".json"): saved.add_item(file)
+	for path in STORAGE.list_maps():
+		saved.add_item(path.get_file())
+		saved.set_item_metadata(saved.item_count-1,path)
 func load_map() -> void:
 	var selection := saved.get_selected_items()
 	if selection.is_empty(): message.text = "Select a saved map first."; return
-	var name := saved.get_item_text(selection[0])
-	load_path(DIRECTORY.path_join(name))
+	var path: String = saved.get_item_metadata(selection[0])
+	load_path(path)
 func load_path(path: String) -> void:
 	if not FileAccess.file_exists(path): message.text = "Map file is missing."; return
 	if FileAccess.get_file_as_bytes(path).size() > 16000000: message.text = "Map file is too large."; return

@@ -1,6 +1,6 @@
 extends Control
 const DOC = preload("res://scripts/maps/map_document.gd")
-const DIRECTORY := "user://maps"
+const STORAGE = preload("res://scripts/maps/map_storage.gd")
 const DEFAULT_ARENA := "res://scenes/testing/duel_test.tscn"
 var maps: ItemList
 var details: Label
@@ -58,12 +58,9 @@ func refresh_maps() -> void:
 	maps.clear()
 	paths.assign([""])
 	maps.add_item("Default arena")
-	var files := DirAccess.get_files_at(DIRECTORY)
-	files.sort()
-	for file in files:
-		if not file.ends_with(".json"): continue
-		paths.append(DIRECTORY.path_join(file))
-		maps.add_item(file.get_basename())
+	for path in STORAGE.list_maps():
+		paths.append(path)
+		maps.add_item(path.get_file().get_basename())
 	var index := maxi(0,paths.find(previous))
 	maps.select(index)
 	_selected(index)
