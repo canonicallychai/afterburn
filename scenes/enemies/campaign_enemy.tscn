@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://crpiywqrqhy3y"]
+
+[ext_resource type="PackedScene" path="res://scenes/combat/dummy_health_bar.tscn" id="1_8hm5w"]
+[ext_resource type="Script" uid="uid://bdsy77a7hfp7t" path="res://scripts/enemies/campaign_enemy.gd" id="1_t4cbn"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_h8aii"]
+radius = 0.48
+height = 2.1
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_0rg8a"]
+radius = 0.48
+height = 2.1
+
+[node name="CampaignEnemy" type="CharacterBody3D" unique_id=2145270359]
+script = ExtResource("1_t4cbn")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1714715394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("CapsuleShape3D_h8aii")
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1854771395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("CapsuleMesh_0rg8a")
+
+[node name="HealthBar" parent="." unique_id=986425652 instance=ExtResource("1_8hm5w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)

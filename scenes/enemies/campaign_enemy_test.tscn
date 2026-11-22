@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://bq7n7ug0xn3pr"]
+
+[ext_resource type="PackedScene" path="res://scenes/testing/combat_test.tscn" id="1_p58ba"]
+[ext_resource type="PackedScene" uid="uid://crpiywqrqhy3y" path="res://scenes/enemies/campaign_enemy.tscn" id="2_nxiwb"]
+
+[node name="CombatTraining" unique_id=256094832 instance=ExtResource("1_p58ba")]
+
+[node name="Floor" parent="Geometry" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="NorthWall" parent="Geometry" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -50)
+
+[node name="SouthWall" parent="Geometry" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 50)
+
+[node name="WestWall" parent="Geometry" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 20, 0)
+
+[node name="EastWall" parent="Geometry" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 20, 0)
+
+[node name="PlayerSpawn" parent="." index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 30)
+
+[node name="Player" parent="." index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 30)
+
+[node name="TrainingDummy" parent="." index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 10)
+
+[node name="ParryDummy" parent="." index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.25, 16)
+shot_interval = 1.5
+
+[node name="LowHealthDummy" parent="." index="8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.25, 16)
+
+[node name="MeleeDummy" parent="." index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.25, 24)
+attack_range = 4.0
+attack_damage = 25.0
+windup_seconds = 0.3
+cut_seconds = 0.2
+recovery_seconds = 0.35
+attack_cooldown = 0.4
+
+[node name="CampaignEnemy" parent="." index="10" unique_id=2145270359 instance=ExtResource("2_nxiwb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 23)
