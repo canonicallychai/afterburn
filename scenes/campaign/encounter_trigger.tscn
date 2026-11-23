@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://wyjwx286vdcl"]
+
+[ext_resource type="Script" uid="uid://d0jlvdm8shp87" path="res://scripts/campaign/encounter_trigger.gd" id="1_ubrhb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h8aii"]
+size = Vector3(6, 3, 9)
+
+[node name="EncounterTrigger" type="Area3D" unique_id=221139228]
+collision_layer = 0
+script = ExtResource("1_ubrhb")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1020784]
+shape = SubResource("BoxShape3D_h8aii")

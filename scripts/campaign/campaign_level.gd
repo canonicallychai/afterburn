@@ -5,6 +5,7 @@ const PLAYER_SCENE = preload("res://scenes/player/first_person_player.tscn")
 const PAUSE_MENU = preload("res://scenes/ui/training_navigation.tscn")
 const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
 const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
+const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
 
 @export_group("Opening Encounter")
 @export var pursuer_spawn_position := Vector3(16.0, 0.0, -2.0)
@@ -14,6 +15,10 @@ const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 @export var extra_gunner_spawns: Array[Vector3] = []
 
 @export var enable_enemies: bool = true
+
+@export_group("Encounter Trigger")
+@export var trigger_position := Vector3(20.0, 1.5, 0.0)
+@export var trigger_size := Vector3(6.0, 3.0, 9.0)
 
 
 func _ready() -> void:
@@ -88,6 +93,7 @@ func _spawn_player(map: Node3D) -> void:
 	print("Campaign player spawned")
 
 
+
 func _start_opening_encounter() -> void:
 	var encounter = ENCOUNTER_SCENE.instantiate()
 
@@ -97,19 +103,40 @@ func _start_opening_encounter() -> void:
 	add_child(encounter)
 
 	var pursuer_spawn: Marker3D = encounter.get_node("PursuerSpawn") as Marker3D
+
 	var gunner_spawn: Marker3D = encounter.get_node("GunnerSpawn") as Marker3D
 
 	pursuer_spawn.global_position = pursuer_spawn_position
 	gunner_spawn.global_position = gunner_spawn_position
 
-	encounter.encounter_cleared.connect(_on_opening_encounter_cleared)
-	
 	encounter.extra_pursuer_positions = extra_pursuer_spawns
 	encounter.extra_gunner_positions = extra_gunner_spawns
 
-	encounter.start_encounter()
+	encounter.encounter_cleared.connect(_on_opening_encounter_cleared)
 
-	print("Opening campaign encounter started")
+	_create_encounter_trigger(encounter)
+
+	print("Opening campaign encounter ready")
+
+
+func _create_encounter_trigger(encounter: Node3D) -> void:
+	var trigger = ENCOUNTER_TRIGGER_SCENE.instantiate()
+
+	trigger.name = "OpeningEncounterTrigger"
+
+	trigger.set_encounter(encounter)
+
+	add_child(trigger)
+	trigger.global_position = trigger_position
+
+	var collision := trigger.get_node("CollisionShape3D") as CollisionShape3D
+
+	var shape := BoxShape3D.new()
+	shape.size = trigger_size
+
+	collision.shape = shape
+
+	print("Encounter trigger positioned at: ", trigger_position)
 
 
 func _on_opening_encounter_cleared() -> void:
