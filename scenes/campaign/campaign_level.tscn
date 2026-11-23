@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://brap87jifuk6"]
+
+[ext_resource type="Script" uid="uid://dq8sybulbgjhp" path="res://scripts/campaign/campaign_level.gd" id="1_p1ck3"]
+
+[node name="CampaignLevel" type="Node3D" unique_id=2025498840]
+script = ExtResource("1_p1ck3")
