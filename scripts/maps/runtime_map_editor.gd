@@ -658,11 +658,16 @@ func validate_map() -> bool:
 func playtest() -> void:
 	if not validate_map(): return
 	ui.hide()
+	# This full-screen Control otherwise consumes mouse motion before the
+	# controlled duel player can receive it in _unhandled_input.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	live = DOC.build(pieces)
 	add_child(live)
 	return_layer = CanvasLayer.new()
-	return_layer.layer = 100
+	# Keep the return control above the training pause overlay (layer 2000)
+	# so it remains clickable after Esc pauses the duel.
+	return_layer.layer = 3000
 	return_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(return_layer)
 	var back := Button.new()
@@ -677,6 +682,7 @@ func stop_playtest() -> void:
 	live.queue_free()
 	return_layer.queue_free()
 	ui.show()
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
