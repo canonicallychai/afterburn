@@ -11,8 +11,13 @@ signal encounter_cleared
 @export var pursuer_scene: PackedScene = preload("res://scenes/enemies/campaign_melee_enemy.tscn")
 @export var gunner_scene: PackedScene = preload("res://scenes/enemies/campaign_gunner.tscn")
 
+@export_group("Additional Enemy Spawns")
+@export var extra_pursuer_positions: Array[Vector3] = []
+@export var extra_gunner_positions: Array[Vector3] = []
+
 @onready var pursuer_spawn: Marker3D = $PursuerSpawn
 @onready var gunner_spawn: Marker3D = $GunnerSpawn
+
 
 var active_enemies: Array[Node3D] = []
 var has_started: bool = false
@@ -24,14 +29,21 @@ func _ready() -> void:
 		start_encounter()
 
 
+
 func start_encounter() -> void:
 	if has_started:
 		return
 
 	has_started = true
 
-	_spawn_enemy(pursuer_scene, pursuer_spawn)
-	_spawn_enemy(gunner_scene, gunner_spawn)
+	_spawn_enemy(pursuer_scene, pursuer_spawn.global_position)
+	_spawn_enemy(gunner_scene, gunner_spawn.global_position)
+
+	for spawn_position in extra_pursuer_positions:
+		_spawn_enemy(pursuer_scene, spawn_position)
+
+	for spawn_position in extra_gunner_positions:
+		_spawn_enemy(gunner_scene, spawn_position)
 
 	encounter_started.emit(active_enemies.size())
 
@@ -41,7 +53,9 @@ func start_encounter() -> void:
 		_clear_encounter()
 
 
-func _spawn_enemy(scene: PackedScene, spawn_point: Marker3D) -> void:
+
+
+func _spawn_enemy(scene: PackedScene, spawn_position: Vector3) -> void:
 	if scene == null:
 		push_error("Encounter enemy scene is missing")
 		return
@@ -53,13 +67,15 @@ func _spawn_enemy(scene: PackedScene, spawn_point: Marker3D) -> void:
 		return
 
 	add_child(enemy)
-	enemy.global_position = spawn_point.global_position
+	enemy.global_position = spawn_position
 
 	if not enemy.has_signal("defeated"):
 		push_error("Encounter enemy is missing defeated signal")
 		enemy.queue_free()
 		return
+
 	enemy.connect("defeated", Callable(self, "_on_enemy_defeated"))
+
 	active_enemies.append(enemy)
 
 func _on_enemy_defeated(enemy: Node3D) -> void:

@@ -217,8 +217,94 @@ func run() -> void:
 		encounter.get_remaining_enemy_count() == 0,
 		"Cleared encounter cannot respawn enemies"
 	)
+	
+	# Test 9: Additional enemy spawns
+	test_additional_spawns(scene)
 
 	await process_frame
 
 	print("Total failures: ", failures)
 	quit(0 if failures == 0 else 1)
+
+
+func test_additional_spawns(scene: PackedScene) -> void:
+	var encounter = scene.instantiate()
+	encounter.auto_start = false
+
+	var pursuer_positions: Array[Vector3] = [
+		Vector3(5, 0, 10),
+		Vector3(7, 0, 10)
+	]
+
+	var gunner_positions: Array[Vector3] = [
+		Vector3(9, 0, 10)
+	]
+
+	encounter.extra_pursuer_positions = pursuer_positions
+	encounter.extra_gunner_positions = gunner_positions
+
+	root.add_child(encounter)
+
+	var recorder := SignalRecorder.new()
+
+	encounter.encounter_started.connect(recorder.on_started)
+	encounter.encounter_cleared.connect(recorder.on_cleared)
+
+	encounter.start_encounter()
+
+	# Two original enemies plus three additional enemies.
+	check(
+		encounter.get_remaining_enemy_count() == 5,
+		"Spawns five enemies"
+	)
+
+	check(
+		recorder.started_counts == [5],
+		"Reports correct total enemy count"
+	)
+
+	# Verify additional spawn positions.
+	for position in pursuer_positions:
+		check(
+			has_enemy_at(encounter, position),
+			"Pursuer spawns at configured position"
+		)
+
+	for position in gunner_positions:
+		check(
+			has_enemy_at(encounter, position),
+			"Gunner spawns at configured position"
+		)
+
+	# Defeat every enemy.
+	var enemies: Array = encounter.active_enemies.duplicate()
+
+	for enemy in enemies:
+		enemy.apply_damage(
+			9999.0,
+			Vector3.ZERO,
+			Vector3.UP
+		)
+
+	check(
+		encounter.get_remaining_enemy_count() == 0,
+		"All five enemies are removed from active count"
+	)
+
+	check(
+		encounter.is_cleared,
+		"Encounter clears after all five enemies die"
+	)
+
+	check(
+		recorder.cleared_count == 1,
+		"Encounter cleared signal emits exactly once"
+	)
+
+
+func has_enemy_at(encounter: Node, position: Vector3) -> bool:
+	for enemy in encounter.active_enemies:
+		if enemy.global_position.distance_to(position) < 0.01:
+			return true
+
+	return false
