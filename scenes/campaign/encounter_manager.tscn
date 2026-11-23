@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://b180sek8uedfk"]
+
+[ext_resource type="Script" uid="uid://dotc053gqjn30" path="res://scripts/campaign/encounter_manager.gd" id="1_sqfk6"]
+
+[node name="EncounterManager" type="Node3D" unique_id=1499463220]
+script = ExtResource("1_sqfk6")
+
+[node name="PursuerSpawn" type="Marker3D" parent="." unique_id=37954383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 23)
+
+[node name="GunnerSpawn" type="Marker3D" parent="." unique_id=2043527884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 23)
