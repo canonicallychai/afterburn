@@ -6,6 +6,7 @@ signal enemy_defeated(enemy: Node3D, remaining: int)
 signal encounter_cleared
 
 @export var auto_start: bool = true
+@export var spawn_marker_enemies: bool = true
 
 @export_group("Enemy Types")
 @export var pursuer_scene: PackedScene = preload("res://scenes/enemies/campaign_melee_enemy.tscn")
@@ -35,9 +36,10 @@ func start_encounter() -> void:
 		return
 
 	has_started = true
-
-	_spawn_enemy(pursuer_scene, pursuer_spawn.global_position)
-	_spawn_enemy(gunner_scene, gunner_spawn.global_position)
+	
+	if spawn_marker_enemies:
+		_spawn_enemy(pursuer_scene, pursuer_spawn.global_position)
+		_spawn_enemy(gunner_scene, gunner_spawn.global_position)
 
 	for spawn_position in extra_pursuer_positions:
 		_spawn_enemy(pursuer_scene, spawn_position)

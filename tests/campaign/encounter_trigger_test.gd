@@ -63,8 +63,11 @@ func run() -> void:
 	encounter.encounter_started.connect(recorder.on_started)
 	encounter.encounter_cleared.connect(recorder.on_cleared)
 
-	# Test 1: Trigger configuration
-	check(trigger.monitoring, "Trigger monitoring enabled")
+	# Test 1: Trigger configuration.
+	check(
+		trigger.monitoring,
+		"Trigger monitoring enabled"
+	)
 	check(
 		trigger.collision_layer == 0,
 		"Trigger does not block physics bodies"
@@ -74,10 +77,10 @@ func run() -> void:
 		"Trigger detects collision layer 1"
 	)
 
-	# Test 2: Initial state
+	# Test 2: Initial encounter state.
 	check(
 		not trigger.has_triggered,
-		"Trigger starts inactive"
+		"Trigger has not activated"
 	)
 	check(
 		not encounter.has_started,
@@ -88,7 +91,10 @@ func run() -> void:
 		"No enemies spawned initially"
 	)
 
-	# Test 3: Non-player objects cannot activate trigger.
+	# Test 3: Non-player objects cannot activate
+	# an armed trigger.
+	trigger.is_armed = true
+
 	var dummy := StaticBody3D.new()
 	root.add_child(dummy)
 
@@ -97,6 +103,10 @@ func run() -> void:
 	check(
 		not trigger.has_triggered,
 		"Non-player cannot activate trigger"
+	)
+	check(
+		not encounter.has_started,
+		"Non-player does not start encounter"
 	)
 	check(
 		encounter.get_remaining_enemy_count() == 0,
@@ -109,12 +119,34 @@ func run() -> void:
 	player.add_to_group("combat_player")
 	root.add_child(player)
 
-	# Test 4: Player activates the trigger.
+	# Test 4: Locked triggers ignore the player.
+	trigger.is_armed = false
+	trigger._on_body_entered(player)
+
+	check(
+		not trigger.has_triggered,
+		"Locked trigger ignores player"
+	)
+	check(
+		not encounter.has_started,
+		"Locked trigger does not start encounter"
+	)
+	check(
+		encounter.get_remaining_enemy_count() == 0,
+		"Locked trigger does not spawn enemies"
+	)
+	check(
+		recorder.trigger_count == 0,
+		"Locked trigger does not emit signal"
+	)
+
+	# Test 5: Unlock and activate the trigger.
+	trigger.is_armed = true
 	trigger._on_body_entered(player)
 
 	check(
 		trigger.has_triggered,
-		"Player activates trigger"
+		"Player activates unlocked trigger"
 	)
 	check(
 		encounter.has_started,
@@ -133,7 +165,7 @@ func run() -> void:
 		"Encounter started signal reports two enemies"
 	)
 
-	# Test 5: Duplicate activation
+	# Test 6: Repeated activation is prevented.
 	trigger._on_body_entered(player)
 	trigger._on_body_entered(player)
 
@@ -150,11 +182,16 @@ func run() -> void:
 		"Encounter starts only once"
 	)
 
-	# Test 6: Encounter completion
+	# Test 7: Encounter completion.
 	var enemies: Array = encounter.active_enemies.duplicate()
 
+	check(
+		enemies.size() == 2,
+		"Two enemies available for completion test"
+	)
+
 	if enemies.size() != 2:
-		push_error("Expected two enemies for completion test")
+		print("Total failures: ", failures)
 		quit(1)
 		return
 
@@ -170,7 +207,7 @@ func run() -> void:
 	)
 	check(
 		not encounter.is_cleared,
-		"Encounter remains active"
+		"Encounter remains active after first defeat"
 	)
 
 	enemies[1].apply_damage(
@@ -192,7 +229,7 @@ func run() -> void:
 		"Clear signal emitted exactly once"
 	)
 
-	# Test 7: Trigger remains inactive after completion
+	# Test 8: Completed encounters cannot restart.
 	trigger._on_body_entered(player)
 
 	check(
@@ -203,6 +240,12 @@ func run() -> void:
 		encounter.get_remaining_enemy_count() == 0,
 		"No enemies respawn after completion"
 	)
+	check(
+		recorder.started_counts.size() == 1,
+		"Completed encounter does not start again"
+	)
+
+	await process_frame
 
 	print("Total failures: ", failures)
 	quit(0 if failures == 0 else 1)

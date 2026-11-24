@@ -19,6 +19,18 @@ const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger
 @export_group("Encounter Trigger")
 @export var trigger_position := Vector3(20.0, 1.5, 0.0)
 @export var trigger_size := Vector3(6.0, 3.0, 9.0)
+@export var middle_trigger_position := Vector3(115.0, 1.5, -20.0)
+@export var middle_trigger_size := Vector3(8.0, 4.0, 14.0)
+@export var final_trigger_position := Vector3(220.0, 1.5, -30.0)
+@export var final_trigger_size := Vector3(8.0, 4.0, 14.0)
+
+var campaign_encounters: Array[Node3D] = []
+var campaign_triggers: Array[Area3D] = []
+var next_encounter_index: int = 0
+
+@export_group("Encounter Boundaries")
+@export var middle_encounter_start_x: float = 110.0
+@export var final_encounter_start_x: float = 185.0
 
 
 func _ready() -> void:
@@ -38,7 +50,7 @@ func _ready() -> void:
 	add_child(PAUSE_MENU.instantiate())
 
 	if enable_enemies:
-		_start_opening_encounter()
+		_create_campaign_encounters()
 
 	print("Campaign level loaded successfully")
 
@@ -94,53 +106,64 @@ func _spawn_player(map: Node3D) -> void:
 
 
 
-func _start_opening_encounter() -> void:
-	var encounter = ENCOUNTER_SCENE.instantiate()
-
-	encounter.auto_start = false
-	encounter.name = "OpeningEncounter"
-
-	add_child(encounter)
-
-	var pursuer_spawn: Marker3D = encounter.get_node("PursuerSpawn") as Marker3D
-
-	var gunner_spawn: Marker3D = encounter.get_node("GunnerSpawn") as Marker3D
-
-	pursuer_spawn.global_position = pursuer_spawn_position
-	gunner_spawn.global_position = gunner_spawn_position
-
-	encounter.extra_pursuer_positions = extra_pursuer_spawns
-	encounter.extra_gunner_positions = extra_gunner_spawns
-
-	encounter.encounter_cleared.connect(_on_opening_encounter_cleared)
-
-	_create_encounter_trigger(encounter)
-
-	print("Opening campaign encounter ready")
-
-
-func _create_encounter_trigger(encounter: Node3D) -> void:
+func _create_campaign_encounters() -> void:
+	var groups: Array[Dictionary] = _get_encounter_groups()
+	var positions: Array[Vector3] = [trigger_position, middle_trigger_position, final_trigger_position]
+	var sizes: Array[Vector3] = [trigger_size, middle_trigger_size, final_trigger_size]
+	
+	for i in range(groups.size()):
+		var group: Dictionary = groups[i]
+		var encounter = ENCOUNTER_SCENE.instantiate()
+		encounter.name = str(group["name"])
+		encounter.auto_start = false
+		encounter.spawn_marker_enemies = false
+		
+		var pursuers: Array[Vector3] = []
+		var gunners: Array[Vector3] = []
+		
+		for position in group["pursuers"]:
+			pursuers.append(position)
+		for position in group["gunners"]:
+			gunners.append(position)
+		
+		encounter.extra_pursuer_positions = pursuers
+		encounter.extra_gunner_positions = gunners
+		
+		add_child(encounter)
+		campaign_encounters.append(encounter)
+		encounter.encounter_cleared.connect(_on_campaign_encounter_cleared.bind(i))
+		
+		var trigger := _create_campaign_trigger(encounter, i, positions[i], sizes[i])
+		campaign_triggers.append(trigger)
+		print(encounter.name, " ready with ", pursuers.size() + gunners.size(), " enemies")
+	
+func _create_campaign_trigger(encounter: Node3D, index: int, position: Vector3, size: Vector3) -> Area3D:
 	var trigger = ENCOUNTER_TRIGGER_SCENE.instantiate()
-
-	trigger.name = "OpeningEncounterTrigger"
-
+	trigger.name = encounter.name + "Trigger"
 	trigger.set_encounter(encounter)
-
+	trigger.is_armed = index == 0
 	add_child(trigger)
-	trigger.global_position = trigger_position
-
+	trigger.global_position = position
+	
 	var collision := trigger.get_node("CollisionShape3D") as CollisionShape3D
-
-	var shape := BoxShape3D.new()
-	shape.size = trigger_size
-
+	var shape:= BoxShape3D.new()
+	shape.size = size
 	collision.shape = shape
+	
+	return trigger as Area3D
 
-	print("Encounter trigger positioned at: ", trigger_position)
-
-
-func _on_opening_encounter_cleared() -> void:
-	print("Opening campaign encounter cleared!")
+func _on_campaign_encounter_cleared(index: int) -> void:
+	if index != next_encounter_index:
+		return
+	print("Campaign encounter ", index + 1, " cleared")
+	
+	next_encounter_index += 1
+	if next_encounter_index < campaign_triggers.size():
+		var next_trigger := campaign_triggers[next_encounter_index]
+		next_trigger.call("arm")
+		print("Campaign encounter ", next_encounter_index + 1, " unlocked")
+	else:
+		print("All campaign encounters cleared!")
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -148,5 +171,64 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.pressed and not event.echo and event.keycode == KEY_F9:
 			var player := get_node_or_null("CampaignPlayer") as Node3D
 
-			if player != null:
-				print("Player position: ", player.global_position)
+			if player == null:
+				return
+
+			print("========== CAMPAIGN DEBUG ==========")
+			print("Player position: ", player.global_position)
+			print("Next encounter index: ", next_encounter_index)
+
+			for i in range(campaign_triggers.size()):
+				var trigger := campaign_triggers[i]
+
+				print(
+					trigger.name,
+					" | Position: ", trigger.global_position,
+					" | Armed: ", trigger.get("is_armed"),
+					" | Triggered: ", trigger.get("has_triggered")
+				)
+
+			print("====================================")
+
+
+func _get_encounter_groups() -> Array[Dictionary]:
+	var groups: Array[Dictionary] = [
+		{
+			"name": "OpeningEncounter",
+			"pursuers": [],
+			"gunners": []
+		},
+		{
+			"name": "MiddleEncounter",
+			"pursuers": [],
+			"gunners": []
+		},
+		{
+			"name": "FinalEncounter",
+			"pursuers": [],
+			"gunners": []
+		}
+	]
+	
+	var all_pursuers: Array[Vector3] = [pursuer_spawn_position]
+	all_pursuers.append_array(extra_pursuer_spawns)
+	var all_gunners: Array[Vector3] = [gunner_spawn_position]
+	all_gunners.append_array(extra_gunner_spawns)
+	
+	for position in all_pursuers:
+		var index: int = _encounter_index_for_x(position.x)
+		var spawns: Array = groups[index]["pursuers"]
+		spawns.append(position)
+	for position in all_gunners:
+		var index: int = _encounter_index_for_x(position.x)
+		var spawns: Array = groups[index]["gunners"]
+		spawns.append(position)
+	
+	return groups
+
+func _encounter_index_for_x(x: float) -> int:
+	if x < middle_encounter_start_x:
+		return 0
+	if x < final_encounter_start_x:
+		return 1
+	return 2

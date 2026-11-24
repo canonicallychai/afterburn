@@ -4,6 +4,7 @@ signal triggered
 
 var encounter: Node = null
 var has_triggered: bool = false
+var is_armed: bool = false
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -12,6 +13,13 @@ func set_encounter(manager: Node) -> void:
 	encounter = manager
 
 func _on_body_entered(body: Node3D) -> void:
+	print(
+	name,
+	" entered by ", body.name,
+	" | Armed: ", is_armed
+	)
+	if not is_armed:
+		return
 	if has_triggered:
 		return
 	
@@ -30,3 +38,10 @@ func _on_body_entered(body: Node3D) -> void:
 	encounter.start_encounter()
 	triggered.emit()
 	print("Campaign encounter trigger activated")
+
+func arm() -> void:
+	if has_triggered:
+		return
+	is_armed = true
+	for body in get_overlapping_bodies():
+		_on_body_entered(body)
