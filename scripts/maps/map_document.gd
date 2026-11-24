@@ -115,10 +115,10 @@ static func visual_center(item: Dictionary) -> Vector3:
 		return Vector3(0,dimensions.y/2,-dimensions.z/2)
 	if item.type.begins_with("spawn"): return PLAYER_REFERENCE.CENTER
 	return Vector3.ZERO
-static func build(data: Array, preview := false) -> Node3D:
+static func build(data: Array, preview := false, attach_duel_script := true) -> Node3D:
 	var map := Node3D.new()
 	map.name = "CustomMap"
-	if not preview:
+	if not preview and attach_duel_script:
 		map.set_script(load("res://scripts/testing/duel_test.gd"))
 		map.authored_map = true
 	var geometry := Node3D.new()

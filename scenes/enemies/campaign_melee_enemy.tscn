@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://drynteh5fj8bq"]
+
+[ext_resource type="PackedScene" uid="uid://crpiywqrqhy3y" path="res://scenes/enemies/campaign_enemy.tscn" id="1_l8c6r"]
+[ext_resource type="Script" uid="uid://cqxsst21mxv0k" path="res://scripts/enemies/campaign_melee_enemy.gd" id="2_e4kde"]
+
+[node name="CampaignMeleeEnemy" unique_id=2145270359 instance=ExtResource("1_l8c6r")]
+script = ExtResource("2_e4kde")
+melee_range = 3.0
+windup_seconds = 0.45
+recovery_seconds = 0.65
