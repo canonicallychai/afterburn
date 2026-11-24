@@ -171,6 +171,8 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
 	if event is InputEventKey:
 		if event.pressed and not event.echo and event.keycode == KEY_F9:
 			var player := get_node_or_null("CampaignPlayer") as Node3D
