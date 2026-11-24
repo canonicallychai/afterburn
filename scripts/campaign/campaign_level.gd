@@ -99,8 +99,12 @@ func _spawn_player(map: Node3D) -> void:
 		return
 
 	player.name = "CampaignPlayer"
+	player.set("automatic_respawn", false)
 	player.global_transform = spawn.global_transform
 	add_child(player)
+	
+	var death_state := player.get_node("PlayerDeathState")
+	death_state.connect("duration_finished", Callable(self, "_on_campaign_death_finished"))
 
 	print("Campaign player spawned")
 
@@ -232,3 +236,8 @@ func _encounter_index_for_x(x: float) -> int:
 	if x < final_encounter_start_x:
 		return 1
 	return 2
+
+func _on_campaign_death_finished() -> void:
+	print("Player defeated. Restarting campaign.")
+	get_tree().paused = false
+	get_tree().call_deferred("reload_current_scene")
