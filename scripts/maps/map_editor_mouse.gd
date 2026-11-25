@@ -133,6 +133,8 @@ func pick(point: Vector2) -> int:
 		if item.type.begins_with("spawn"):
 			bounds_size = editor.DOC.PLAYER_REFERENCE.SIZE
 			offset = editor.DOC.PLAYER_REFERENCE.CENTER
+		elif item.type in ["pursuer_spawn", "gunner_spawn"]:
+			offset = editor.DOC.visual_center(item)
 		# Ramp volume is tested using its actual triangular prism, not an enclosing box.
 		var local_origin := transform.affine_inverse() * origin
 		var local_ray := transform.basis.inverse() * ray
@@ -309,7 +311,14 @@ func extrusion_handles() -> Array:
 	var result := []
 	if not editor.edit_mode or editor.selected < 0 or editor.selected >= editor.pieces.size(): return result
 	var item: Dictionary = editor.pieces[editor.selected]
-	if item.type in ["spawn1","spawn2","kill_zone"] or editor.DOC.LIGHTS.is_light(item): return result
+
+	if (
+		item.type in ["spawn1", "spawn2", "kill_zone"]
+		or item.type in editor.DOC.CAMPAIGN_TYPES
+		or editor.DOC.LIGHTS.is_light(item)
+	):
+		return result
+
 	var groups := {}
 	for tile in editor.selected_tiles:
 		if tile.piece != editor.selected: continue

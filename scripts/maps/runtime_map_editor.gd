@@ -2,6 +2,8 @@ extends Control
 const DOC = preload("res://scripts/maps/map_document.gd")
 const STORAGE = preload("res://scripts/maps/map_storage.gd")
 const DIRECTORY = STORAGE.PROJECT_DIRECTORY
+const CAMPAIGN_PLAYTEST_PATH := "res://scenes/campaign/campaign_level.tscn"
+
 var pieces: Array = DOC.starter()
 var selected := -1
 var selected_objects: Array[int] = []
@@ -17,6 +19,8 @@ var ui: HBoxContainer
 var view: SubViewport
 var camera: Camera3D
 var preview: Node3D
+
+var campaign_playtest_snapshot: Array = []
 var live: Node3D
 var return_layer: CanvasLayer
 var updating := false
@@ -42,6 +46,10 @@ var snap_caption: Label
 var color_hex: LineEdit
 var color_status: Label
 var color_heading: Label
+
+var campaign_panel: VBoxContainer
+var encounter_id_field: SpinBox
+var encounter_info: Label
 var light_panel: VBoxContainer
 var light_fields := {}
 var light_shadows: CheckButton
@@ -115,6 +123,42 @@ func _ready() -> void:
 		row.add_child(spin)
 		fields.append(spin)
 		spin.value_changed.connect(edit_selected.bind(fields.size()-1))
+
+
+	campaign_panel = VBoxContainer.new()
+	campaign_panel.name = "CampaignSettings"
+	panel.add_child(campaign_panel)
+
+	label(campaign_panel, "CAMPAIGN SETTINGS")
+
+	encounter_id_field = settings_spin(
+		campaign_panel,
+		"Encounter ID",
+		1.0,
+		500.0,
+		1.0
+	)
+
+	encounter_id_field.name = "EncounterId"
+	encounter_id_field.allow_greater = false
+	encounter_id_field.allow_lesser = false
+	encounter_id_field.rounded = true
+
+	encounter_id_field.tooltip_text = (
+		"Assign this object to a campaign encounter."
+	)
+
+	encounter_id_field.value_changed.connect(
+		edit_encounter_id
+	)
+
+	encounter_info = Label.new()
+	encounter_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	campaign_panel.add_child(encounter_info)
+
+	campaign_panel.hide()
+
+
 	light_panel = VBoxContainer.new()
 	panel.add_child(light_panel)
 	label(light_panel,"SELECTED LIGHT")
@@ -244,6 +288,7 @@ func _ready() -> void:
 	button(panel,"Refresh saved maps",refresh_saved)
 	button(panel,"Validate map",validate_map)
 	button(panel,"PLAYTEST DUEL",playtest)
+	button(panel, "PLAYTEST CAMPAIGN", playtest_campaign)
 	message = Label.new()
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.custom_minimum_size.x = 300
@@ -399,8 +444,24 @@ func refresh() -> void:
 	if edit_mode:
 		set_preview_grid(preview)
 		show_tile_selection()
+
 	list.clear()
-	for i in pieces.size(): list.add_item("%d: %s" % [i+1,pieces[i].type.capitalize()])
+
+	for i in pieces.size():
+		var item: Dictionary = pieces[i]
+
+		var object_name := "%d: %s" % [
+			i + 1,
+			item.type.capitalize()
+		]
+
+		if item.type in DOC.CAMPAIGN_TYPES:
+			object_name += " [E%d]" % int(
+				item.get("encounter_id", 1)
+			)
+
+		list.add_item(object_name)
+
 	if selected >= pieces.size(): selected = pieces.size()-1
 	for index in selection_indices(): list.select(index,false)
 	update_fields()
@@ -431,6 +492,29 @@ func update_fields() -> void:
 			fields[i+3].value = item.size[i]
 		var rotation := DOC.rotation_degrees(item)
 		for i in 3: fields[i+6].value = rotation[i]
+
+
+	campaign_panel.visible = can_edit_encounter_id()
+
+	if campaign_panel.visible:
+		var campaign_item: Dictionary = pieces[selected]
+		var encounter_id := int(
+			campaign_item.get("encounter_id", 1)
+		)
+
+		encounter_id_field.set_value_no_signal(
+			encounter_id
+		)
+
+		if campaign_item.type == "encounter_trigger":
+			encounter_info.text = (
+				"Activates Encounter %d." % encounter_id
+			)
+		else:
+			encounter_info.text = (
+				"Enemy belongs to Encounter %d." % encounter_id
+			)
+
 	light_panel.visible = selected >= 0 and DOC.LIGHTS.is_light(pieces[selected]) and not edit_mode
 	if light_panel.visible:
 		var item: Dictionary = pieces[selected]
@@ -530,12 +614,25 @@ func add_piece(kind: String) -> void:
 				message.text = "Selected the existing world sun." if kind == "world_light" else "This player already has a spawn. Move the selected spawn to reposition it."
 				return
 	checkpoint()
-	var sizes := {"cube":Vector3(2,2,2),"floor":Vector3(20,1,20),"wall":Vector3(10,8,1),"cover":Vector3(3,3,2),"platform":Vector3(6,1,6),"ramp":Vector3(6,3,4),"kill_zone":Vector3(100,4,100)}
+
+	var sizes := {
+		"cube": Vector3(2, 2, 2),
+		"floor": Vector3(20, 1, 20),
+		"wall": Vector3(10, 8, 1),
+		"cover": Vector3(3, 3, 2),
+		"platform": Vector3(6, 1, 6),
+		"ramp": Vector3(6, 3, 4),
+		"kill_zone": Vector3(100, 4, 100),
+		"pursuer_spawn": Vector3(1, 2.1, 1),
+		"gunner_spawn": Vector3(1, 2.1, 1),
+		"encounter_trigger": Vector3(6, 3, 9)
+	}
+
 	var dimensions: Vector3 = sizes.get(kind,Vector3.ONE)
 	var position := target.snapped(Vector3.ONE * tools.snap_step) if tools.snapping else target
 	# Boxes are centered on their origin: put their base on the placement plane.
 	# Ramps and spawn markers already have their base at local y=0.
-	if kind in ["cube","wall","cover","platform"]:
+	if kind in ["cube","wall","cover","platform","encounter_trigger"]:
 		position.y += dimensions.y * 0.5
 	if kind in ["point_light","spot_light"]: position.y += 2.0
 	pieces.append(DOC.piece(kind,position,dimensions))
@@ -655,36 +752,87 @@ func validate_map() -> bool:
 	var issues := DOC.issues(pieces)
 	message.text = "Structure passed. Playtest spawn clearance and routes." if issues.is_empty() else "\n".join(issues)
 	return issues.is_empty()
+
 func playtest() -> void:
-	if not validate_map(): return
+	if is_instance_valid(live):
+		return
+
+	if not validate_map():
+		return
+
+	var duel_map = DOC.build(pieces)
+
+	if duel_map == null:
+		message.text = "Could not create duel playtest."
+		return
+
+	_begin_playtest(duel_map)
+
+
+
+func _begin_playtest(
+	playable_map: Node3D,
+	show_return_button: bool = true
+) -> void:
 	ui.hide()
-	# This full-screen Control otherwise consumes mouse motion before the
-	# controlled duel player can receive it in _unhandled_input.
+
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	live = DOC.build(pieces)
+
+	view.render_target_update_mode = (
+		SubViewport.UPDATE_DISABLED
+	)
+
+	live = playable_map
 	add_child(live)
+
+	if not show_return_button:
+		return
+
 	return_layer = CanvasLayer.new()
-	# Keep the return control above the training pause overlay (layer 2000)
-	# so it remains clickable after Esc pauses the duel.
 	return_layer.layer = 3000
 	return_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+
 	add_child(return_layer)
+
 	var back := Button.new()
+
 	back.text = "STOP PLAYTEST / Return to map editor"
-	back.position = Vector2(400,12)
-	back.custom_minimum_size = Vector2(360,44)
+	back.position = Vector2(400, 12)
+	back.custom_minimum_size = Vector2(360, 44)
+
 	return_layer.add_child(back)
+
 	back.pressed.connect(stop_playtest)
+
+
+
+
 func stop_playtest() -> void:
 	get_tree().paused = false
-	remove_child(live)
-	live.queue_free()
-	return_layer.queue_free()
+
+	if is_instance_valid(live):
+		remove_child(live)
+		live.queue_free()
+
+	live = null
+
+	if is_instance_valid(return_layer):
+		return_layer.queue_free()
+
+	return_layer = null
+
+	campaign_playtest_snapshot.clear()
+
 	ui.show()
+
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
+	view.render_target_update_mode = (
+		SubViewport.UPDATE_ALWAYS
+	)
+
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 
 func show_save_dialog() -> void:
 	save_dialog.current_file = title.text.strip_edges().validate_filename() + ".json"
@@ -971,3 +1119,174 @@ func edit_light_setting(key: String, value: Variant) -> void:
 	checkpoint()
 	for index in indices: pieces[index][key] = value
 	refresh()
+
+
+func can_edit_encounter_id() -> bool:
+	if edit_mode:
+		return false
+
+	if selected < 0 or selected >= pieces.size():
+		return false
+
+	if selection_indices().size() != 1:
+		return false
+
+	return pieces[selected].type in DOC.CAMPAIGN_TYPES
+
+
+func edit_encounter_id(value: float) -> void:
+	if updating or not can_edit_encounter_id():
+		return
+
+	if not DOC.valid_encounter_id(value):
+		message.text = "Encounter ID must be a whole number from 1 to 500."
+		update_fields()
+		return
+
+	var encounter_id := int(value)
+	var old_id := int(
+		pieces[selected].get("encounter_id", 1)
+	)
+
+	if old_id == encounter_id:
+		return
+
+	var updated: Dictionary = pieces[selected].duplicate(true)
+	updated["encounter_id"] = encounter_id
+
+	if not DOC.valid([updated]):
+		message.text = "Invalid campaign object configuration."
+		update_fields()
+		return
+
+	checkpoint()
+
+	pieces[selected] = updated
+
+	refresh()
+
+	message.text = "Assigned object to Encounter %d." % encounter_id
+
+
+func validate_campaign_map() -> bool:
+	if not DOC.valid(pieces):
+		message.text = "Campaign map contains invalid pieces."
+		return false
+
+	var has_campaign_objects := false
+
+	for item in pieces:
+		if item.type in DOC.CAMPAIGN_TYPES:
+			has_campaign_objects = true
+			break
+
+	var issues: PackedStringArray
+
+	if has_campaign_objects:
+		issues = DOC.campaign_issues(pieces)
+	else:
+		issues = DOC.issues(pieces, false)
+
+	if not issues.is_empty():
+		message.text = "\n".join(issues)
+		return false
+
+	message.text = "Campaign validation passed."
+
+	return true
+
+
+
+func _make_campaign_playtest() -> Node3D:
+	var scene := load(
+		CAMPAIGN_PLAYTEST_PATH
+	) as PackedScene
+
+	if scene == null:
+		return null
+
+	var campaign = scene.instantiate()
+
+	campaign.is_editor_playtest = true
+
+	campaign.playtest_pieces = (
+		campaign_playtest_snapshot.duplicate(true)
+	)
+
+	campaign.enable_enemies = true
+
+	campaign.playtest_restart_requested.connect(
+		_restart_campaign_playtest.bind(campaign),
+		CONNECT_DEFERRED
+	)
+
+	campaign.playtest_exit_requested.connect(
+		_exit_campaign_playtest.bind(campaign),
+		CONNECT_DEFERRED
+	)
+
+	return campaign
+
+
+
+
+func playtest_campaign() -> void:
+	if is_instance_valid(live):
+		return
+
+	if not validate_campaign_map():
+		return
+
+	campaign_playtest_snapshot = pieces.duplicate(true)
+
+	var campaign := _make_campaign_playtest()
+
+	if campaign == null:
+		campaign_playtest_snapshot.clear()
+
+		message.text = "Could not create campaign playtest."
+		return
+
+	_begin_playtest(campaign, false)
+
+
+
+func _restart_campaign_playtest(
+	previous_campaign: Node3D
+) -> void:
+	if not is_instance_valid(live):
+		return
+
+	if live != previous_campaign:
+		return
+
+	get_tree().paused = false
+
+	remove_child(live)
+	live.queue_free()
+
+	live = null
+
+	var campaign := _make_campaign_playtest()
+
+	if campaign == null:
+		stop_playtest()
+
+		message.text = "Could not restart campaign playtest."
+		return
+
+	live = campaign
+
+	add_child(live)
+
+	print("Campaign playtest restarted")
+
+
+func _exit_campaign_playtest(campaign: Node3D) -> void:
+	if not is_instance_valid(live):
+		return
+
+	if live != campaign:
+		return
+
+	stop_playtest()

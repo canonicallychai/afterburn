@@ -85,7 +85,19 @@ static func pick(data: Array, origin: Vector3, direction: Vector3, spacing: floa
 	var result := {}
 	for index in data.size():
 		var item: Dictionary = data[index]
-		if item.type in ["spawn1","spawn2","point_light","spot_light","world_light"]: continue
+
+		if item.type in [
+			"spawn1",
+			"spawn2",
+			"point_light",
+			"spot_light",
+			"world_light",
+			"pursuer_spawn",
+			"gunner_spawn",
+			"encounter_trigger"
+		]:
+			continue
+
 		var rotation := Vector3(item.get("pitch",0.0),item.get("yaw",0.0),item.get("roll",0.0))*(PI/180.0)
 		var transform := Transform3D(Basis.from_euler(rotation),vector(item.position))
 		var polygons := faces(item)
@@ -113,6 +125,12 @@ static func pick(data: Array, origin: Vector3, direction: Vector3, spacing: floa
 				result = {"piece":index,"face":face,"vertices":encode(local,vector(item.size)),"step":spacing,"key":"%d:%d:%s:%s:%s" % [index,face,spacing,cell[0],cell[1]]}
 	return result if not result.is_empty() and result.vertices.size() >= 3 else {}
 static func paint(item: Dictionary, selected: Array, color: String, erase := false) -> void:
+	if item.type in [
+		"pursuer_spawn",
+		"gunner_spawn",
+		"encounter_trigger"
+	]:
+		return
 	var patches: Array = item.get("tiles",[]).duplicate(true)
 	for tile in selected:
 		var next := []
@@ -186,7 +204,19 @@ static func face_normal(item: Dictionary, face: int) -> Vector3:
 	var polygons := faces(item)
 	return normal(polygons[face]) if face >= 0 and face < polygons.size() else Vector3.UP
 static func extrude(item: Dictionary, selected: Array, distance: float) -> bool:
-	if item.type in ["spawn1","spawn2","kill_zone","point_light","spot_light","world_light"]: return false
+	if item.type in [
+		"spawn1",
+		"spawn2",
+		"kill_zone",
+		"point_light",
+		"spot_light",
+		"world_light",
+		"pursuer_spawn",
+		"gunner_spawn",
+		"encounter_trigger"
+	]:
+		return false
+
 	var dimensions := vector(item.size)
 	var extensions: Array = item.get("extensions",[]).duplicate(true)
 	var old_faces := faces(item)
