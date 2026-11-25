@@ -7,6 +7,13 @@ const EXTENSIONS = preload("res://scripts/maps/piece_extensions.gd")
 const TILES = preload("res://scripts/maps/surface_tiles.gd")
 const GRID = preload("res://scripts/maps/map_grid.gd")
 const TYPES = ["cube", "floor", "wall", "platform", "cover", "ramp", "spawn1", "spawn2", "kill_zone", "point_light", "spot_light", "world_light"]
+
+const CAMPAIGN_TYPES = [
+	"pursuer_spawn",
+	"gunner_spawn",
+	"encounter_trigger"
+]
+
 static func starter() -> Array:
 	return [piece("floor", Vector3(0,-0.5,0),Vector3(20,1,20)), piece("spawn1",Vector3(0,0.05,6)),piece("spawn2",Vector3(0,0.05,-6),Vector3.ONE,180),piece("kill_zone",Vector3(0,-12,0),Vector3(100,4,100))]
 static func piece(kind: String, pos := Vector3.ZERO, size := Vector3.ONE, yaw := 0.0) -> Dictionary:
@@ -19,6 +26,10 @@ static func piece(kind: String, pos := Vector3.ZERO, size := Vector3.ONE, yaw :=
 		result.spot_angle = 40.0
 		result.light_shadows = false
 		if kind == "spot_light": result.pitch = -90.0
+	
+	if kind in CAMPAIGN_TYPES:
+		result.encounter_id = 1
+		
 	return result
 static func normalize_player_references(data: Array) -> Array:
 	var result: Array = data.duplicate(true)
@@ -27,12 +38,18 @@ static func normalize_player_references(data: Array) -> Array:
 			var dimensions := PLAYER_REFERENCE.SIZE
 			item.size = [dimensions.x,dimensions.y,dimensions.z]
 	return result
+
 static func default_color(kind: String) -> Color:
 	if kind in LIGHTS.TYPES: return Color.WHITE
 	if kind == "spawn1": return Color.CYAN
 	if kind == "spawn2": return Color.ORANGE
 	if kind == "kill_zone": return Color(1,0.1,0.15)
+	if kind == "pursuer_spawn": return Color("e45b5b")
+	if kind == "gunner_spawn": return Color("e6ac45")
+	if kind == "encounter_trigger": return Color("36d9b4")
+	
 	return Color("b8bfc9")
+
 static func valid_hex(value: Variant) -> bool:
 	if not value is String: return false
 	var hex: String = value.trim_prefix("#")
@@ -42,11 +59,40 @@ static func valid_hex(value: Variant) -> bool:
 	return true
 static func piece_color(item: Dictionary) -> Color:
 	return Color.html(item.color) if item.has("color") and valid_hex(item.color) else default_color(item.type)
+
+
+static func valid_encounter_id(value: Variant) -> bool:
+	if not (value is int or value is float):
+		return false
+	
+	var numeric_id := float(value)
+	
+	if not is_finite(numeric_id):
+		return false
+	
+	if numeric_id < 1 or numeric_id > 500:
+		return false
+	
+	return numeric_id == floorf(numeric_id)
+
+
 static func valid(data: Variant) -> bool:
 	if not data is Array or data.size() > 500: return false
 	var seen_spawns := {}
 	for item in data:
-		if not item is Dictionary or not item.get("type") in TYPES: return false
+		if not item is Dictionary:
+			return false
+	
+		if not item.get("type") in TYPES and not item.get("type") in CAMPAIGN_TYPES:
+			return false
+	
+		if item.type in CAMPAIGN_TYPES:
+			if not valid_encounter_id(item.get("encounter_id")):
+				return false
+	
+			if item.has("extensions") or item.has("tiles"):
+				return false
+	
 		if not LIGHTS.valid(item) or not SKY.valid(item): return false
 		for color_field in ["ambient_color","background_color"]:
 			if item.has(color_field) and not valid_hex(item[color_field]): return false
@@ -131,6 +177,9 @@ static func build(data: Array, preview := false, attach_duel_script := true) -> 
 	for i in normalized.size():
 		var item: Dictionary = normalized[i]
 		var kind: String = item.type
+		if kind in CAMPAIGN_TYPES:
+			continue
+			
 		var node: Node3D
 		var size := vector(item.size)
 		if kind in LIGHTS.TYPES:
@@ -214,9 +263,15 @@ static func build(data: Array, preview := false, attach_duel_script := true) -> 
 	world.environment.ambient_light_energy = world_settings.get("ambient_energy",0.0)
 	map.add_child(world)
 	return map
-static func issues(data: Array) -> PackedStringArray:
+	
+static func issues(data: Array, require_player2 := true) -> PackedStringArray:
 	var result := PackedStringArray()
-	for kind in ["spawn1","spawn2","kill_zone"]:
+	var required_types := ["spawn1", "kill_zone"]
+
+	if require_player2:
+		required_types.append("spawn2")
+
+	for kind in required_types:
 		var count := 0
 		for item in data:
 			if item.type == kind: count += 1
@@ -225,4 +280,53 @@ static func issues(data: Array) -> PackedStringArray:
 	for item in data:
 		if item.type in ["cube","floor","wall","platform","cover","ramp"]: geometry += 1
 	if geometry == 0: result.append("Add a floor or other solid geometry.")
+	return result
+
+
+static func campaign_issues(data: Array) -> PackedStringArray:
+	var result := PackedStringArray()
+
+	if not valid(data):
+		result.append("Map contains invalid piece data.")
+		return result
+
+	result = issues(data, false)
+
+	var encounters: Dictionary = {}
+
+	for item in data:
+		if not item.type in CAMPAIGN_TYPES:
+			continue
+
+		var id: int = int(item.encounter_id)
+
+		if not encounters.has(id):
+			encounters[id] = {
+				"enemies": 0,
+				"triggers": 0
+			}
+
+		var counts: Dictionary = encounters[id]
+
+		if item.type == "encounter_trigger":
+			counts["triggers"] += 1
+		else:
+			counts["enemies"] += 1
+
+	if encounters.is_empty():
+		result.append("Campaign needs at least one encounter.")
+		return result
+
+	var ids: Array = encounters.keys()
+	ids.sort()
+
+	for id in ids:
+		var counts: Dictionary = encounters[id]
+
+		if counts["enemies"] == 0:
+			result.append("Encounter %d needs at least one enemy." % id)
+
+		if counts["triggers"] != 1:
+			result.append("Encounter %d needs exactly one trigger." % id)
+
 	return result
