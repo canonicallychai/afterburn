@@ -1,8 +1,13 @@
 extends CanvasLayer
 
 @onready var graphics: Node = get_node("/root/GraphicsSettings")
+@onready var audio: Node = get_node_or_null("/root/AudioManager")
 
 var choices: Dictionary = {}
+var audio_choices: Dictionary = {}
+## Last saved volumes; sliders preview live and Back restores these.
+var saved_audio: Dictionary = {}
+var loading_audio: bool = false
 var status_label: Label
 var previous_focus: Control
 var previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
@@ -13,8 +18,12 @@ func _ready() -> void:
 	previous_focus = get_viewport().gui_get_focus_owner()
 	previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if audio != null:
+		saved_audio = audio.values.duplicate()
 	_build_screen()
 	_load_controls(graphics.values)
+	if audio != null:
+		_load_audio_controls(audio.values)
 	choices["vsync"].grab_focus()
 
 
@@ -43,22 +52,23 @@ func _build_screen() -> void:
 	content.add_theme_constant_override("separation", 12)
 	panel.add_child(content)
 	var title := Label.new()
-	title.text = "GRAPHICS"
+	title.text = "SETTINGS"
 	title.add_theme_font_size_override("font_size", 32)
 	title.modulate = Color(0.4, 0.9, 0.95)
 	content.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "Display, performance and image quality"
+	subtitle.text = "Display, performance, image quality and audio"
 	subtitle.add_theme_font_size_override("font_size", 16)
 	content.add_child(subtitle)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 240)
+	scroll.custom_minimum_size = Vector2(0, 400)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 10)
 	scroll.add_child(rows)
+	_add_section(rows, "Graphics")
 	_add_toggle(rows, "vsync", "VSync")
 	_add_options(rows, "fps_limit", "FPS limit", ["Unlimited", "30", "60", "90", "120", "144", "165", "180", "240", "360"], graphics.FPS_LIMITS)
 	_add_options(rows, "window_mode", "Display mode", ["Windowed", "Borderless fullscreen", "Exclusive fullscreen"], [0, 1, 2])
@@ -69,9 +79,15 @@ func _build_screen() -> void:
 	_add_options(rows, "render_scale", "3D render scale", ["50%", "75%", "100%", "125%", "150%"], graphics.RENDER_SCALES)
 	_add_options(rows, "msaa", "Anti-aliasing (MSAA)", ["Off", "2x", "4x", "8x"], [0, 1, 2, 3])
 	_add_toggle(rows, "show_fps", "Show FPS counter")
+	if audio != null:
+		_add_section(rows, "Audio")
+		_add_slider(rows, "master", "Master volume")
+		_add_slider(rows, "sfx", "Sound effects")
+		_add_slider(rows, "music", "Music")
 	var hint := Label.new()
 	hint.text = "VSync can limit FPS to your display refresh rate.
-Window resolution applies in windowed mode; render scale affects 3D only."
+Window resolution applies in windowed mode; render scale affects 3D only.
+Volume changes are heard immediately; Apply saves them."
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.modulate = Color(0.65, 0.73, 0.8)
 	content.add_child(hint)
@@ -86,7 +102,7 @@ Window resolution applies in windowed mode; render scale affects 3D only."
 		buttons.add_child(button)
 		match caption:
 			"Apply": button.pressed.connect(_apply)
-			"Defaults": button.pressed.connect(_load_controls.bind(graphics.DEFAULTS))
+			"Defaults": button.pressed.connect(_load_defaults)
 			"Back": button.pressed.connect(_close)
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -94,6 +110,14 @@ Window resolution applies in windowed mode; render scale affects 3D only."
 	status_label.text = graphics.runtime_summary()
 	status_label.add_theme_font_size_override("font_size", 14)
 	content.add_child(status_label)
+
+
+func _add_section(parent: VBoxContainer, title: String) -> void:
+	var heading := Label.new()
+	heading.text = title.to_upper()
+	heading.add_theme_font_size_override("font_size", 14)
+	heading.modulate = Color(0.4, 0.9, 0.95)
+	parent.add_child(heading)
 
 
 func _row(parent: VBoxContainer, title: String) -> HBoxContainer:
@@ -127,6 +151,25 @@ func _add_options(parent: VBoxContainer, key: String, title: String, labels: Arr
 	choices[key] = option
 
 
+func _add_slider(parent: VBoxContainer, key: String, title: String) -> void:
+	var row := _row(parent, title)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 5.0
+	slider.custom_minimum_size = Vector2(200, 24)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var readout := Label.new()
+	readout.custom_minimum_size.x = 56
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	slider.value_changed.connect(func(value: float):
+		readout.text = "%d%%" % roundi(value)
+		_preview_audio())
+	row.add_child(slider)
+	row.add_child(readout)
+	audio_choices[key] = slider
+
+
 func _load_controls(settings: Dictionary) -> void:
 	for key in choices:
 		var control: Control = choices[key]
@@ -139,6 +182,34 @@ func _load_controls(settings: Dictionary) -> void:
 					break
 
 
+func _load_audio_controls(settings: Dictionary) -> void:
+	loading_audio = true
+	for key in audio_choices:
+		var slider: HSlider = audio_choices[key]
+		slider.set_value_no_signal(roundf(float(settings[key]) * 100.0))
+		slider.value_changed.emit(slider.value) # Refreshes the percentage readout.
+	loading_audio = false
+	_preview_audio()
+
+
+func _load_defaults() -> void:
+	_load_controls(graphics.DEFAULTS)
+	if audio != null:
+		_load_audio_controls(audio.DEFAULTS)
+
+
+func _audio_candidate() -> Dictionary:
+	var candidate: Dictionary = {}
+	for key in audio_choices:
+		candidate[key] = audio_choices[key].value / 100.0
+	return candidate
+
+
+func _preview_audio() -> void:
+	if audio != null and not loading_audio and audio_choices.size() == audio.DEFAULTS.size():
+		audio.apply_settings(_audio_candidate(), false)
+
+
 func _apply(save_to_disk: bool = true) -> void:
 	var candidate: Dictionary = {}
 	for key in choices:
@@ -149,6 +220,12 @@ func _apply(save_to_disk: bool = true) -> void:
 			candidate[key] = control.get_item_metadata(control.selected)
 	var result: Error = graphics.apply_settings(candidate, save_to_disk)
 	status_label.text = graphics.runtime_summary()
+	if audio != null:
+		var audio_result: Error = audio.apply_settings(_audio_candidate(), save_to_disk)
+		saved_audio = audio.values.duplicate()
+		status_label.text += "\n" + audio.runtime_summary()
+		if result == OK:
+			result = audio_result
 	if result != OK:
 		status_label.text += "\nCould not save: " + error_string(result)
 	elif save_to_disk:
@@ -164,6 +241,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _close() -> void:
+	if audio != null:
+		audio.apply_settings(saved_audio, false) # Discard unapplied volume previews.
 	Input.mouse_mode = previous_mouse_mode
 	if is_instance_valid(previous_focus):
 		previous_focus.grab_focus()

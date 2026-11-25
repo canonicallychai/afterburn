@@ -21,6 +21,7 @@ SteamSession="*res://scripts/network/steam_session.gd"
 SteamMatch="*res://scripts/network/steam_match.gd"
 GraphicsSettings="*res://scripts/settings/graphics_settings.gd"
 UIScaling="*res://scripts/settings/ui_scaling.gd"
+AudioManager="*res://scripts/audio/audio_manager.gd"
 
 [display]
 

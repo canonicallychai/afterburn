@@ -15,7 +15,7 @@ Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test,
 | Left mouse button | Sword swing; one follow-up can be buffered |
 | F | Parry |
 | Q | Revolver sequence |
-| Esc | Pause, resume, graphics settings, or training selection |
+| Esc | Pause, resume, settings, or training selection |
 
 ## Implemented gameplay
 
@@ -28,11 +28,12 @@ Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test,
 - Speed-based FOV, camera bob, recoil, slide shake, and weapon sway.
 - Dash-charge crosshair, ammo and health meters, soft outer glows, and speed display.
 - Separate viewmodel rendering, muzzle flashes, tracers, metallic parry sparks, and hit effects.
-- Movement/combat training scenes, pause navigation, and saved graphics settings.
+- Movement/combat training scenes, pause navigation, and saved graphics and audio settings.
+- Master, SFX, and Music buses with volume sliders, plus menu and match music that crossfades when you enter or leave gameplay. Missing audio files use generated placeholders.
 
 The **1v1 TEST** menu entry opens a map selector offering the default arena and saved maps from `Afterburn Maps/` (`res://Afterburn Maps`), then starts a local first-to-5 duel with two persistent players. Tab transfers local control; V shows the other POV; H toggles capsule overlays; R restarts the round or starts a rematch after match end. Both players can move, dash, slide, shoot, swing, and parry, with independent health and resources. Knockouts stop the round and reset both players after five seconds; the winning score ends the match. Opponents are monochrome in both POVs. Characters are scaled up 25%, and sword forward reach is 4 units. See [local 1v1 combat and independent input](docs/DUEL.md) for rules, checks, and the input interface intended for future online control.
 
-Campaign progression, multiplayer, wall-running, ground-pounding, and audio are not implemented. Some movement-lab geometry retains names from earlier experiments.
+Campaign progression, multiplayer, wall-running, and ground-pounding are not implemented. Some movement-lab geometry retains names from earlier experiments.
 
 ## Project layout
 
@@ -41,20 +42,21 @@ Campaign progression, multiplayer, wall-running, ground-pounding, and audio are 
 | `assets/characters/player/` | Character model, textures, and permanent authored pose |
 | `assets/weapons/models/` | Imported katana/revolver models and animation GLBs |
 | `assets/weapons/effects/` | Effect artwork |
+| `assets/audio/` | Optional `music/` and `sfx/` files; anything missing uses a generated placeholder ([file list](docs/AUDIO.md#supplying-audio-files)) |
 | `scenes/` | Player, training, enemy, weapon, and UI scenes |
 | `scripts/player/animation/` | Full-body animation and pose resource code |
 | `scripts/testing/` | Duel arena and animation gallery drivers |
 | `scripts/` | Player controllers, combat, weapons, UI, and settings |
-| `tests/` | Suites grouped by animation, combat, integration, movement, rendering, settings, UI, and weapons |
+| `tests/` | Suites grouped by animation, audio, combat, integration, movement, rendering, settings, UI, and weapons |
 | `tools/` | Test runner and reusable visual preview scripts |
 | `artifacts/` | Ignored logs, captures, diagnostics, and temporary cache |
 | `docs/` | Movement reference and retrospective development records |
 
 The older `revolver.fbx` and `revolver_viewmodel.tscn` are still used by the ranged dummy. Keep source assets, `.import` settings, and script/shader `.uid` files together. Godot manages the ignored `.godot/` cache; it is not source content.
 
-## Graphics settings
+## Settings
 
-Open Graphics settings from the selector or pause menu. Controls include VSync, FPS cap, window mode, window resolution, render scale, MSAA, and a live FPS counter. Apply saves to `user://graphics.cfg`; Back discards unapplied changes. Native display behavior and visual effects need interactive playtesting.
+Open Settings from the selector or pause menu. Graphics controls include VSync, FPS cap, window mode, window resolution, render scale, MSAA, and a live FPS counter. Audio has Master, Sound effects, and Music sliders; volume changes are heard immediately. Apply saves graphics to `user://graphics.cfg` and volumes to `user://audio.cfg`; Back discards unapplied changes. Native display behavior and visual effects need interactive playtesting. See [audio](docs/AUDIO.md) for buses, music selection, and the audio file list.
 
 ## Verification
 
@@ -77,6 +79,7 @@ Reusable previews live in `tools/previews/`; for example, `godot --path . --scri
 - [Player-owned death state](docs/PLAYER_DEATH.md)
 - [Animation gallery](docs/ANIMATION_GALLERY.md)
 - [Movement tuning](docs/MOVEMENT.md)
+- [Audio buses, music, and sound files](docs/AUDIO.md)
 - [Development board](https://github.com/users/canonicallychai/projects/1)
 - [Retrospective issue records](https://github.com/canonicallychai/afterburn/issues?q=label%3Aretrospective)
 - `docs/github-retrospective.json`: reviewed implementation inventory.

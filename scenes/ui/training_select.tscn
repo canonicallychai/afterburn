@@ -90,7 +90,7 @@ text = "ANIMATION GALLERY"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Graphics settings"
+text = "Settings"
 
 [node name="FontsButton" type="Button" parent="Center/Content"]
 unique_name_in_owner = true

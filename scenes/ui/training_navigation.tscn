@@ -41,7 +41,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Graphics settings"
+text = "Settings"
 
 [node name="SelectButton" type="Button" parent="Overlay/Center/Buttons"]
 unique_name_in_owner = true

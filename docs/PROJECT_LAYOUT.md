@@ -2,12 +2,14 @@
 
 - `assets/characters/player/`: the character GLB and extracted textures; `poses/` holds the permanent left-arm pose. Keep each asset's `.import` settings beside it.
 - `assets/weapons/`: weapon models/animation GLBs, materials, textures, and effect artwork.
+- `assets/audio/`: optional `music/` and `sfx/` files. The folder can be empty; missing files use generated placeholders. Names are listed in [AUDIO.md](AUDIO.md).
 - `scenes/player/`, `scenes/combat/`, `scenes/weapons/`, `scenes/ui/`: reusable scenes by feature.
 - `scenes/testing/`: movement/combat sandboxes, local duel, and animation gallery.
 - `scripts/player/`: gameplay controllers and capsule debug overlay. `animation/` holds full-body presentation and pose resource code.
 - `scripts/testing/`: arena, gallery layout/camera, and gallery animation-loop drivers.
 - `scripts/combat/`, `scripts/weapons/`, `scripts/ui/`, `scripts/settings/`: gameplay systems by feature.
-- `tests/{animation,combat,integration,movement,rendering,settings,ui,weapons}/`: regression suites by responsibility.
+- `scripts/audio/`: the `AudioManager` autoload (buses, volume settings, music) and generated placeholder sounds.
+- `tests/{animation,audio,combat,integration,movement,rendering,settings,ui,weapons}/`: regression suites by responsibility.
 - `tools/run_tests.ps1`: bounded headless suite runner with per-test logs and runtime-error detection.
 - `tools/previews/`: reusable rendered previews. Run with a graphics device; captures go under `artifacts/captures/`.
 - `docs/`: current subsystem guides and development records. Start with the links in the root README.
