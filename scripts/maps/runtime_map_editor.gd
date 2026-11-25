@@ -2,6 +2,8 @@ extends Control
 const DOC = preload("res://scripts/maps/map_document.gd")
 const STORAGE = preload("res://scripts/maps/map_storage.gd")
 const DIRECTORY = STORAGE.PROJECT_DIRECTORY
+const CAMPAIGN_PLAYTEST_PATH := "res://scenes/campaign/campaign_level.tscn"
+
 var pieces: Array = DOC.starter()
 var selected := -1
 var selected_objects: Array[int] = []
@@ -17,6 +19,8 @@ var ui: HBoxContainer
 var view: SubViewport
 var camera: Camera3D
 var preview: Node3D
+
+var campaign_playtest_snapshot: Array = []
 var live: Node3D
 var return_layer: CanvasLayer
 var updating := false
@@ -284,6 +288,7 @@ func _ready() -> void:
 	button(panel,"Refresh saved maps",refresh_saved)
 	button(panel,"Validate map",validate_map)
 	button(panel,"PLAYTEST DUEL",playtest)
+	button(panel, "PLAYTEST CAMPAIGN", playtest_campaign)
 	message = Label.new()
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.custom_minimum_size.x = 300
@@ -747,36 +752,87 @@ func validate_map() -> bool:
 	var issues := DOC.issues(pieces)
 	message.text = "Structure passed. Playtest spawn clearance and routes." if issues.is_empty() else "\n".join(issues)
 	return issues.is_empty()
+
 func playtest() -> void:
-	if not validate_map(): return
+	if is_instance_valid(live):
+		return
+
+	if not validate_map():
+		return
+
+	var duel_map = DOC.build(pieces)
+
+	if duel_map == null:
+		message.text = "Could not create duel playtest."
+		return
+
+	_begin_playtest(duel_map)
+
+
+
+func _begin_playtest(
+	playable_map: Node3D,
+	show_return_button: bool = true
+) -> void:
 	ui.hide()
-	# This full-screen Control otherwise consumes mouse motion before the
-	# controlled duel player can receive it in _unhandled_input.
+
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	live = DOC.build(pieces)
+
+	view.render_target_update_mode = (
+		SubViewport.UPDATE_DISABLED
+	)
+
+	live = playable_map
 	add_child(live)
+
+	if not show_return_button:
+		return
+
 	return_layer = CanvasLayer.new()
-	# Keep the return control above the training pause overlay (layer 2000)
-	# so it remains clickable after Esc pauses the duel.
 	return_layer.layer = 3000
 	return_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+
 	add_child(return_layer)
+
 	var back := Button.new()
+
 	back.text = "STOP PLAYTEST / Return to map editor"
-	back.position = Vector2(400,12)
-	back.custom_minimum_size = Vector2(360,44)
+	back.position = Vector2(400, 12)
+	back.custom_minimum_size = Vector2(360, 44)
+
 	return_layer.add_child(back)
+
 	back.pressed.connect(stop_playtest)
+
+
+
+
 func stop_playtest() -> void:
 	get_tree().paused = false
-	remove_child(live)
-	live.queue_free()
-	return_layer.queue_free()
+
+	if is_instance_valid(live):
+		remove_child(live)
+		live.queue_free()
+
+	live = null
+
+	if is_instance_valid(return_layer):
+		return_layer.queue_free()
+
+	return_layer = null
+
+	campaign_playtest_snapshot.clear()
+
 	ui.show()
+
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
+	view.render_target_update_mode = (
+		SubViewport.UPDATE_ALWAYS
+	)
+
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 
 func show_save_dialog() -> void:
 	save_dialog.current_file = title.text.strip_edges().validate_filename() + ".json"
@@ -1110,3 +1166,127 @@ func edit_encounter_id(value: float) -> void:
 	refresh()
 
 	message.text = "Assigned object to Encounter %d." % encounter_id
+
+
+func validate_campaign_map() -> bool:
+	if not DOC.valid(pieces):
+		message.text = "Campaign map contains invalid pieces."
+		return false
+
+	var has_campaign_objects := false
+
+	for item in pieces:
+		if item.type in DOC.CAMPAIGN_TYPES:
+			has_campaign_objects = true
+			break
+
+	var issues: PackedStringArray
+
+	if has_campaign_objects:
+		issues = DOC.campaign_issues(pieces)
+	else:
+		issues = DOC.issues(pieces, false)
+
+	if not issues.is_empty():
+		message.text = "\n".join(issues)
+		return false
+
+	message.text = "Campaign validation passed."
+
+	return true
+
+
+
+func _make_campaign_playtest() -> Node3D:
+	var scene := load(
+		CAMPAIGN_PLAYTEST_PATH
+	) as PackedScene
+
+	if scene == null:
+		return null
+
+	var campaign = scene.instantiate()
+
+	campaign.is_editor_playtest = true
+
+	campaign.playtest_pieces = (
+		campaign_playtest_snapshot.duplicate(true)
+	)
+
+	campaign.enable_enemies = true
+
+	campaign.playtest_restart_requested.connect(
+		_restart_campaign_playtest.bind(campaign),
+		CONNECT_DEFERRED
+	)
+
+	campaign.playtest_exit_requested.connect(
+		_exit_campaign_playtest.bind(campaign),
+		CONNECT_DEFERRED
+	)
+
+	return campaign
+
+
+
+
+func playtest_campaign() -> void:
+	if is_instance_valid(live):
+		return
+
+	if not validate_campaign_map():
+		return
+
+	campaign_playtest_snapshot = pieces.duplicate(true)
+
+	var campaign := _make_campaign_playtest()
+
+	if campaign == null:
+		campaign_playtest_snapshot.clear()
+
+		message.text = "Could not create campaign playtest."
+		return
+
+	_begin_playtest(campaign, false)
+
+
+
+func _restart_campaign_playtest(
+	previous_campaign: Node3D
+) -> void:
+	if not is_instance_valid(live):
+		return
+
+	if live != previous_campaign:
+		return
+
+	get_tree().paused = false
+
+	remove_child(live)
+	live.queue_free()
+
+	live = null
+
+	var campaign := _make_campaign_playtest()
+
+	if campaign == null:
+		stop_playtest()
+
+		message.text = "Could not restart campaign playtest."
+		return
+
+	live = campaign
+
+	add_child(live)
+
+	print("Campaign playtest restarted")
+
+
+func _exit_campaign_playtest(campaign: Node3D) -> void:
+	if not is_instance_valid(live):
+		return
+
+	if live != campaign:
+		return
+
+	stop_playtest()

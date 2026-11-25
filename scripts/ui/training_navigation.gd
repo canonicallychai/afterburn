@@ -3,33 +3,63 @@ extends CanvasLayer
 @onready var graphics: Node = get_node("/root/GraphicsSettings")
 
 const SELECT_SCENE := "res://scenes/ui/training_select.tscn"
+
 @onready var overlay: Control = $Overlay
 @onready var resume_button: Button = %ResumeButton
 
+
 func _ready() -> void:
-    overlay.hide()
-    resume_button.pressed.connect(_resume)
-    %SelectButton.pressed.connect(_select_training)
-    %GraphicsButton.pressed.connect(graphics.open_menu)
+	overlay.hide()
+
+	resume_button.pressed.connect(_resume)
+	%SelectButton.pressed.connect(_select_training)
+	%GraphicsButton.pressed.connect(graphics.open_menu)
+
+	if _find_editor_playtest_campaign() != null:
+		%SelectButton.text = "Return to Map Editor"
+
 
 func _input(event: InputEvent) -> void:
-    if is_instance_valid(graphics.menu):
-        return
-    if event.is_action_pressed("ui_cancel"):
-        if overlay.visible:
-            _resume()
-        else:
-            overlay.show()
-            get_tree().paused = true
-            Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-            resume_button.grab_focus()
-        get_viewport().set_input_as_handled()
+	if is_instance_valid(graphics.menu):
+		return
+
+	if event.is_action_pressed("ui_cancel"):
+		if overlay.visible:
+			_resume()
+		else:
+			overlay.show()
+			get_tree().paused = true
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			resume_button.grab_focus()
+
+		get_viewport().set_input_as_handled()
+
 
 func _resume() -> void:
-    overlay.hide()
-    get_tree().paused = false
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	overlay.hide()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _find_editor_playtest_campaign() -> Node:
+	var ancestor: Node = get_parent()
+
+	while ancestor != null:
+		if ancestor.has_method("is_campaign_editor_playtest"):
+			if ancestor.call("is_campaign_editor_playtest"):
+				return ancestor
+
+		ancestor = ancestor.get_parent()
+
+	return null
+
 
 func _select_training() -> void:
-    get_tree().paused = false
-    get_tree().change_scene_to_file(SELECT_SCENE)
+	var campaign := _find_editor_playtest_campaign()
+
+	if campaign != null:
+		campaign.call("request_editor_playtest_exit")
+		return
+
+	get_tree().paused = false
+	get_tree().change_scene_to_file(SELECT_SCENE)

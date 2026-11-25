@@ -12,6 +12,11 @@ const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger
 
 @export var enable_enemies: bool = true
 
+signal playtest_restart_requested
+signal playtest_exit_requested
+
+var is_editor_playtest: bool = false
+var playtest_pieces: Array = []
 
 
 
@@ -44,16 +49,29 @@ func _ready() -> void:
 
 
 
+
 func _load_map_data() -> Dictionary:
-	var file := FileAccess.open(map_path, FileAccess.READ)
+	var data: Variant
 
-	if file == null:
-		push_error("Campaign map could not be opened: " + map_path)
-		return {}
+	if is_editor_playtest:
+		data = {
+			"version": 1,
+			"pieces": playtest_pieces.duplicate(true)
+		}
+	else:
+		var file := FileAccess.open(
+			map_path,
+			FileAccess.READ
+		)
 
-	var data: Variant = JSON.parse_string(file.get_as_text())
+		if file == null:
+			push_error(
+				"Campaign map could not be opened: " + map_path
+			)
+			return {}
 
-	file.close()
+		data = JSON.parse_string(file.get_as_text())
+		file.close()
 
 	if not data is Dictionary:
 		push_error("Campaign map has invalid JSON")
@@ -81,10 +99,13 @@ func _load_map_data() -> Dictionary:
 		issues = MAP_DOCUMENT.issues(pieces, false)
 
 	if not issues.is_empty():
-		push_error("Campaign map: " + "; ".join(issues))
+		push_error(
+			"Campaign map: " + "; ".join(issues)
+		)
 		return {}
 
 	return data
+
 
 
 
@@ -301,10 +322,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 
+
 func _on_campaign_death_finished() -> void:
-	print("Player defeated. Restarting campaign.")
 	get_tree().paused = false
+
+	if is_editor_playtest:
+		playtest_restart_requested.emit()
+		return
+
 	get_tree().call_deferred("reload_current_scene")
+
 
 
 
@@ -369,3 +396,13 @@ func _on_campaign_encounter_failed(
 			reason
 		]
 	)
+
+func is_campaign_editor_playtest() -> bool:
+	return is_editor_playtest
+
+
+func request_editor_playtest_exit() -> void:
+	if not is_editor_playtest:
+		return
+
+	playtest_exit_requested.emit()
