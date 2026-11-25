@@ -4,6 +4,9 @@ const MAP_DOCUMENT = preload("res://scripts/maps/map_document.gd")
 const PLAYER_SCENE = preload("res://scenes/player/first_person_player.tscn")
 const PAUSE_MENU = preload("res://scenes/ui/training_navigation.tscn")
 const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
+@export_group("Campaign Map")
+@export_file("*.json") var map_path: String = MAP_PATH
+
 const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
 
@@ -50,15 +53,17 @@ func _ready() -> void:
 	add_child(PAUSE_MENU.instantiate())
 
 	if enable_enemies:
-		_create_campaign_encounters()
+		_create_campaign_encounters(map_data["pieces"])
 
 	print("Campaign level loaded successfully")
 
+
+
 func _load_map_data() -> Dictionary:
-	var file := FileAccess.open(MAP_PATH, FileAccess.READ)
+	var file := FileAccess.open(map_path, FileAccess.READ)
 
 	if file == null:
-		push_error("Campaign map could not be opened")
+		push_error("Campaign map could not be opened: " + map_path)
 		return {}
 
 	var data: Variant = JSON.parse_string(file.get_as_text())
@@ -77,13 +82,28 @@ func _load_map_data() -> Dictionary:
 		push_error("Campaign map contains invalid pieces")
 		return {}
 
-	var issues: PackedStringArray = MAP_DOCUMENT.issues(pieces)
+	var issues: PackedStringArray
+
+	if _has_campaign_objects(pieces) or map_path != MAP_PATH:
+		issues = MAP_DOCUMENT.campaign_issues(pieces)
+	else:
+		issues = MAP_DOCUMENT.issues(pieces)
 
 	if not issues.is_empty():
 		push_error("Campaign map: " + "; ".join(issues))
 		return {}
 
 	return data
+
+
+
+func _has_campaign_objects(pieces: Array) -> bool:
+	for item in pieces:
+		if item.type in MAP_DOCUMENT.CAMPAIGN_TYPES:
+			return true
+
+	return false
+
 
 
 func _spawn_player(map: Node3D) -> void:
@@ -110,64 +130,171 @@ func _spawn_player(map: Node3D) -> void:
 
 
 
-func _create_campaign_encounters() -> void:
-	var groups: Array[Dictionary] = _get_encounter_groups()
-	var positions: Array[Vector3] = [trigger_position, middle_trigger_position, final_trigger_position]
-	var sizes: Array[Vector3] = [trigger_size, middle_trigger_size, final_trigger_size]
-	
+
+func _create_campaign_encounters(pieces: Array = []) -> void:
+	var groups: Array[Dictionary] = []
+
+	if _has_campaign_objects(pieces):
+		groups = _get_authored_encounter_groups(pieces)
+		print("Using map-authored campaign encounters")
+	else:
+		# Temporary legacy campaign compatibility.
+		groups = _get_encounter_groups()
+
+		var positions: Array[Vector3] = [
+			trigger_position,
+			middle_trigger_position,
+			final_trigger_position
+		]
+
+		var sizes: Array[Vector3] = [
+			trigger_size,
+			middle_trigger_size,
+			final_trigger_size
+		]
+
+		for i in range(groups.size()):
+			groups[i]["id"] = i + 1
+			groups[i]["trigger_position"] = positions[i]
+			groups[i]["trigger_size"] = sizes[i]
+			groups[i]["trigger_basis"] = Basis.IDENTITY
+
+		print("Using legacy campaign encounters")
+
 	for i in range(groups.size()):
 		var group: Dictionary = groups[i]
 		var encounter = ENCOUNTER_SCENE.instantiate()
+
 		encounter.name = str(group["name"])
 		encounter.auto_start = false
 		encounter.spawn_marker_enemies = false
-		
+
+		encounter.set_meta(
+			"encounter_id",
+			group["id"]
+		)
+
 		var pursuers: Array[Vector3] = []
 		var gunners: Array[Vector3] = []
-		
+
 		for position in group["pursuers"]:
 			pursuers.append(position)
+
 		for position in group["gunners"]:
 			gunners.append(position)
-		
+
 		encounter.extra_pursuer_positions = pursuers
 		encounter.extra_gunner_positions = gunners
-		
+
 		add_child(encounter)
 		campaign_encounters.append(encounter)
-		encounter.encounter_cleared.connect(_on_campaign_encounter_cleared.bind(i))
+
+		encounter.encounter_cleared.connect(
+			_on_campaign_encounter_cleared.bind(i)
+		)
 		
-		var trigger := _create_campaign_trigger(encounter, i, positions[i], sizes[i])
+		encounter.encounter_failed.connect(
+			_on_campaign_encounter_failed.bind(i)
+		)
+
+
+		var trigger := _create_campaign_trigger(
+			encounter,
+			i,
+			group["trigger_position"],
+			group["trigger_size"],
+			group["trigger_basis"]
+		)
+
+		trigger.set_meta(
+			"encounter_id",
+			group["id"]
+		)
+
 		campaign_triggers.append(trigger)
-		print(encounter.name, " ready with ", pursuers.size() + gunners.size(), " enemies")
-	
-func _create_campaign_trigger(encounter: Node3D, index: int, position: Vector3, size: Vector3) -> Area3D:
+
+		print(
+			"Encounter ",
+			group["id"],
+			" ready with ",
+			pursuers.size() + gunners.size(),
+			" enemies"
+		)
+
+
+
+
+
+func _create_campaign_trigger(
+	encounter: Node3D,
+	index: int,
+	position: Vector3,
+	size: Vector3,
+	trigger_basis: Basis = Basis.IDENTITY
+) -> Area3D:
 	var trigger = ENCOUNTER_TRIGGER_SCENE.instantiate()
+
 	trigger.name = encounter.name + "Trigger"
 	trigger.set_encounter(encounter)
+
 	trigger.is_armed = index == 0
+
 	add_child(trigger)
-	trigger.global_position = position
-	
-	var collision := trigger.get_node("CollisionShape3D") as CollisionShape3D
-	var shape:= BoxShape3D.new()
+
+	trigger.global_transform = Transform3D(
+		trigger_basis,
+		position
+	)
+
+	var collision := trigger.get_node(
+		"CollisionShape3D"
+	) as CollisionShape3D
+
+	var shape := BoxShape3D.new()
 	shape.size = size
+
 	collision.shape = shape
-	
+
 	return trigger as Area3D
+
+
+
+
 
 func _on_campaign_encounter_cleared(index: int) -> void:
 	if index != next_encounter_index:
 		return
-	print("Campaign encounter ", index + 1, " cleared")
-	
+
+	var encounter_id := int(
+		campaign_encounters[index].get_meta(
+			"encounter_id",
+			index + 1
+		)
+	)
+
+	print("Campaign encounter ", encounter_id, " cleared")
+
 	next_encounter_index += 1
+
 	if next_encounter_index < campaign_triggers.size():
-		var next_trigger := campaign_triggers[next_encounter_index]
+		var next_trigger := campaign_triggers[
+			next_encounter_index
+		]
+
+		var next_id := int(
+			next_trigger.get_meta(
+				"encounter_id",
+				next_encounter_index + 1
+			)
+		)
+
+		print("Campaign encounter ", next_id, " unlocked")
+
 		next_trigger.call("arm")
-		print("Campaign encounter ", next_encounter_index + 1, " unlocked")
 	else:
 		print("All campaign encounters cleared!")
+
+
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -195,6 +322,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				)
 
 			print("====================================")
+
 
 
 func _get_encounter_groups() -> Array[Dictionary]:
@@ -232,6 +360,8 @@ func _get_encounter_groups() -> Array[Dictionary]:
 	
 	return groups
 
+
+
 func _encounter_index_for_x(x: float) -> int:
 	if x < middle_encounter_start_x:
 		return 0
@@ -239,7 +369,73 @@ func _encounter_index_for_x(x: float) -> int:
 		return 1
 	return 2
 
+
+
 func _on_campaign_death_finished() -> void:
 	print("Player defeated. Restarting campaign.")
 	get_tree().paused = false
 	get_tree().call_deferred("reload_current_scene")
+
+
+
+func _get_authored_encounter_groups(pieces: Array) -> Array[Dictionary]:
+	var groups_by_id: Dictionary = {}
+
+	for item in pieces:
+		if not item.type in MAP_DOCUMENT.CAMPAIGN_TYPES:
+			continue
+
+		var id := int(item.encounter_id)
+
+		if not groups_by_id.has(id):
+			groups_by_id[id] = {
+				"id": id,
+				"name": "Encounter%d" % id,
+				"pursuers": [],
+				"gunners": [],
+				"trigger_position": Vector3.ZERO,
+				"trigger_size": Vector3.ONE,
+				"trigger_basis": Basis.IDENTITY
+			}
+
+		var group: Dictionary = groups_by_id[id]
+
+		match item.type:
+			"pursuer_spawn":
+				group["pursuers"].append(MAP_DOCUMENT.vector(item.position))
+
+			"gunner_spawn":
+				group["gunners"].append(MAP_DOCUMENT.vector(item.position))
+
+			"encounter_trigger":
+				group["trigger_position"] = (MAP_DOCUMENT.vector(item.position))
+				group["trigger_size"] = (MAP_DOCUMENT.vector(item.size))
+				group["trigger_basis"] = (MAP_DOCUMENT.piece_basis(item))
+	var ids: Array = groups_by_id.keys()
+	ids.sort()
+
+	var groups: Array[Dictionary] = []
+
+	for id in ids:
+		groups.append(groups_by_id[id])
+
+	return groups
+
+
+func _on_campaign_encounter_failed(
+	reason: String,
+	index: int
+) -> void:
+	var encounter_id := int(
+		campaign_encounters[index].get_meta(
+			"encounter_id",
+			index + 1
+		)
+	)
+
+	push_warning(
+		"Campaign Encounter %d failed: %s" % [
+			encounter_id,
+			reason
+		]
+	)
