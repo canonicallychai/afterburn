@@ -10,30 +10,14 @@ const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
 const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
 
-@export_group("Opening Encounter")
-@export var pursuer_spawn_position := Vector3(16.0, 0.0, -2.0)
-@export var gunner_spawn_position := Vector3(28.0, 0.0, 2.0)
-
-@export var extra_pursuer_spawns: Array[Vector3] = []
-@export var extra_gunner_spawns: Array[Vector3] = []
-
 @export var enable_enemies: bool = true
 
-@export_group("Encounter Trigger")
-@export var trigger_position := Vector3(20.0, 1.5, 0.0)
-@export var trigger_size := Vector3(6.0, 3.0, 9.0)
-@export var middle_trigger_position := Vector3(115.0, 1.5, -20.0)
-@export var middle_trigger_size := Vector3(8.0, 4.0, 14.0)
-@export var final_trigger_position := Vector3(220.0, 1.5, -30.0)
-@export var final_trigger_size := Vector3(8.0, 4.0, 14.0)
+
+
 
 var campaign_encounters: Array[Node3D] = []
 var campaign_triggers: Array[Area3D] = []
 var next_encounter_index: int = 0
-
-@export_group("Encounter Boundaries")
-@export var middle_encounter_start_x: float = 110.0
-@export var final_encounter_start_x: float = 185.0
 
 
 func _ready() -> void:
@@ -59,6 +43,7 @@ func _ready() -> void:
 
 
 
+
 func _load_map_data() -> Dictionary:
 	var file := FileAccess.open(map_path, FileAccess.READ)
 
@@ -67,6 +52,8 @@ func _load_map_data() -> Dictionary:
 		return {}
 
 	var data: Variant = JSON.parse_string(file.get_as_text())
+
+	file.close()
 
 	if not data is Dictionary:
 		push_error("Campaign map has invalid JSON")
@@ -78,22 +65,27 @@ func _load_map_data() -> Dictionary:
 
 	var pieces: Variant = data.get("pieces")
 
+	if not pieces is Array:
+		push_error("Campaign map is missing its pieces array")
+		return {}
+
 	if not MAP_DOCUMENT.valid(pieces):
 		push_error("Campaign map contains invalid pieces")
 		return {}
 
 	var issues: PackedStringArray
 
-	if _has_campaign_objects(pieces) or map_path != MAP_PATH:
+	if _has_campaign_objects(pieces):
 		issues = MAP_DOCUMENT.campaign_issues(pieces)
 	else:
-		issues = MAP_DOCUMENT.issues(pieces)
+		issues = MAP_DOCUMENT.issues(pieces, false)
 
 	if not issues.is_empty():
 		push_error("Campaign map: " + "; ".join(issues))
 		return {}
 
 	return data
+
 
 
 
@@ -131,35 +123,15 @@ func _spawn_player(map: Node3D) -> void:
 
 
 
-func _create_campaign_encounters(pieces: Array = []) -> void:
-	var groups: Array[Dictionary] = []
 
-	if _has_campaign_objects(pieces):
-		groups = _get_authored_encounter_groups(pieces)
-		print("Using map-authored campaign encounters")
-	else:
-		# Temporary legacy campaign compatibility.
-		groups = _get_encounter_groups()
+func _create_campaign_encounters(pieces: Array) -> void:
+	var groups := _get_authored_encounter_groups(pieces)
 
-		var positions: Array[Vector3] = [
-			trigger_position,
-			middle_trigger_position,
-			final_trigger_position
-		]
+	if groups.is_empty():
+		print("No campaign encounters configured.")
+		return
 
-		var sizes: Array[Vector3] = [
-			trigger_size,
-			middle_trigger_size,
-			final_trigger_size
-		]
-
-		for i in range(groups.size()):
-			groups[i]["id"] = i + 1
-			groups[i]["trigger_position"] = positions[i]
-			groups[i]["trigger_size"] = sizes[i]
-			groups[i]["trigger_basis"] = Basis.IDENTITY
-
-		print("Using legacy campaign encounters")
+	print("Using map-authored campaign encounters")
 
 	for i in range(groups.size()):
 		var group: Dictionary = groups[i]
@@ -192,11 +164,10 @@ func _create_campaign_encounters(pieces: Array = []) -> void:
 		encounter.encounter_cleared.connect(
 			_on_campaign_encounter_cleared.bind(i)
 		)
-		
+
 		encounter.encounter_failed.connect(
 			_on_campaign_encounter_failed.bind(i)
 		)
-
 
 		var trigger := _create_campaign_trigger(
 			encounter,
@@ -220,6 +191,7 @@ func _create_campaign_encounters(pieces: Array = []) -> void:
 			pursuers.size() + gunners.size(),
 			" enemies"
 		)
+
 
 
 
@@ -325,49 +297,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 
-func _get_encounter_groups() -> Array[Dictionary]:
-	var groups: Array[Dictionary] = [
-		{
-			"name": "OpeningEncounter",
-			"pursuers": [],
-			"gunners": []
-		},
-		{
-			"name": "MiddleEncounter",
-			"pursuers": [],
-			"gunners": []
-		},
-		{
-			"name": "FinalEncounter",
-			"pursuers": [],
-			"gunners": []
-		}
-	]
-	
-	var all_pursuers: Array[Vector3] = [pursuer_spawn_position]
-	all_pursuers.append_array(extra_pursuer_spawns)
-	var all_gunners: Array[Vector3] = [gunner_spawn_position]
-	all_gunners.append_array(extra_gunner_spawns)
-	
-	for position in all_pursuers:
-		var index: int = _encounter_index_for_x(position.x)
-		var spawns: Array = groups[index]["pursuers"]
-		spawns.append(position)
-	for position in all_gunners:
-		var index: int = _encounter_index_for_x(position.x)
-		var spawns: Array = groups[index]["gunners"]
-		spawns.append(position)
-	
-	return groups
 
-
-
-func _encounter_index_for_x(x: float) -> int:
-	if x < middle_encounter_start_x:
-		return 0
-	if x < final_encounter_start_x:
-		return 1
-	return 2
 
 
 
