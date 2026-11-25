@@ -311,7 +311,7 @@ func extrusion_handles() -> Array:
 	var result := []
 	if not editor.edit_mode or editor.selected < 0 or editor.selected >= editor.pieces.size(): return result
 	var item: Dictionary = editor.pieces[editor.selected]
-	
+
 	if (
 		item.type in ["spawn1", "spawn2", "kill_zone"]
 		or item.type in editor.DOC.CAMPAIGN_TYPES

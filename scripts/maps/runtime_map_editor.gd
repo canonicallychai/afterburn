@@ -123,8 +123,8 @@ func _ready() -> void:
 		row.add_child(spin)
 		fields.append(spin)
 		spin.value_changed.connect(edit_selected.bind(fields.size()-1))
-	
-	
+
+
 	campaign_panel = VBoxContainer.new()
 	campaign_panel.name = "CampaignSettings"
 	panel.add_child(campaign_panel)
@@ -158,7 +158,7 @@ func _ready() -> void:
 
 	campaign_panel.hide()
 
-	
+
 	light_panel = VBoxContainer.new()
 	panel.add_child(light_panel)
 	label(light_panel,"SELECTED LIGHT")
@@ -444,7 +444,7 @@ func refresh() -> void:
 	if edit_mode:
 		set_preview_grid(preview)
 		show_tile_selection()
-	
+
 	list.clear()
 
 	for i in pieces.size():
@@ -492,8 +492,8 @@ func update_fields() -> void:
 			fields[i+3].value = item.size[i]
 		var rotation := DOC.rotation_degrees(item)
 		for i in 3: fields[i+6].value = rotation[i]
-	
-	
+
+
 	campaign_panel.visible = can_edit_encounter_id()
 
 	if campaign_panel.visible:
@@ -614,7 +614,7 @@ func add_piece(kind: String) -> void:
 				message.text = "Selected the existing world sun." if kind == "world_light" else "This player already has a spawn. Move the selected spawn to reposition it."
 				return
 	checkpoint()
-	
+
 	var sizes := {
 		"cube": Vector3(2, 2, 2),
 		"floor": Vector3(20, 1, 20),

@@ -45,10 +45,10 @@ static func piece(kind: String, pos := Vector3.ZERO, size := Vector3.ONE, yaw :=
 		result.spot_angle = 40.0
 		result.light_shadows = false
 		if kind == "spot_light": result.pitch = -90.0
-	
+
 	if kind in CAMPAIGN_TYPES:
 		result.encounter_id = 1
-		
+
 	return result
 static func normalize_player_references(data: Array) -> Array:
 	var result: Array = data.duplicate(true)
@@ -66,7 +66,7 @@ static func default_color(kind: String) -> Color:
 	if kind == "pursuer_spawn": return Color("e45b5b")
 	if kind == "gunner_spawn": return Color("e6ac45")
 	if kind == "encounter_trigger": return Color("36d9b4")
-	
+
 	return Color("b8bfc9")
 
 static func valid_hex(value: Variant) -> bool:
@@ -83,15 +83,15 @@ static func piece_color(item: Dictionary) -> Color:
 static func valid_encounter_id(value: Variant) -> bool:
 	if not (value is int or value is float):
 		return false
-	
+
 	var numeric_id := float(value)
-	
+
 	if not is_finite(numeric_id):
 		return false
-	
+
 	if numeric_id < 1 or numeric_id > 500:
 		return false
-	
+
 	return numeric_id == floorf(numeric_id)
 
 
@@ -101,17 +101,17 @@ static func valid(data: Variant) -> bool:
 	for item in data:
 		if not item is Dictionary:
 			return false
-	
+
 		if not item.get("type") in TYPES:
 			return false
-	
+
 		if item.type in CAMPAIGN_TYPES:
 			if not valid_encounter_id(item.get("encounter_id")):
 				return false
-	
+
 			if item.has("extensions") or item.has("tiles"):
 				return false
-	
+
 		if not LIGHTS.valid(item) or not SKY.valid(item): return false
 		for color_field in ["ambient_color","background_color"]:
 			if item.has(color_field) and not valid_hex(item[color_field]): return false
@@ -250,10 +250,10 @@ static func build(data: Array, preview := false, attach_duel_script := true) -> 
 		var kind: String = item.type
 		if kind in CAMPAIGN_TYPES and not preview:
 			continue
-			
+
 		var node: Node3D
 		var size := vector(item.size)
-		
+
 		if kind in CAMPAIGN_TYPES:
 			node = build_campaign_preview(item)
 			map.add_child(node)
@@ -314,7 +314,7 @@ static func build(data: Array, preview := false, attach_duel_script := true) -> 
 			node.update_surface()
 			EXTENSIONS.attach(node,item,piece_color(item))
 			geometry.add_child(node)
-		
+
 		if (
 			not kind in CAMPAIGN_TYPES
 			and not kind in LIGHTS.TYPES
@@ -346,7 +346,7 @@ static func build(data: Array, preview := false, attach_duel_script := true) -> 
 	world.environment.ambient_light_energy = world_settings.get("ambient_energy",0.0)
 	map.add_child(world)
 	return map
-	
+
 static func issues(data: Array, require_player2 := true) -> PackedStringArray:
 	var result := PackedStringArray()
 	var required_types := ["spawn1", "kill_zone"]

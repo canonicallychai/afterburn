@@ -246,7 +246,7 @@ func run() -> void:
 		editor.pieces.size() == count_before,
 		"Enemy marker can be deleted"
 	)
-	
+
 		# Test encounter ID configuration.
 	test_encounter_configuration(editor)
 	# Test 4: Campaign objects reject surface editing.

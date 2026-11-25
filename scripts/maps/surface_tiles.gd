@@ -85,7 +85,7 @@ static func pick(data: Array, origin: Vector3, direction: Vector3, spacing: floa
 	var result := {}
 	for index in data.size():
 		var item: Dictionary = data[index]
-		
+
 		if item.type in [
 			"spawn1",
 			"spawn2",

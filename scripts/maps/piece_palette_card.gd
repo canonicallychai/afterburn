@@ -123,4 +123,3 @@ func _draw() -> void:
 	if kind == "kill_zone":
 		draw_line(center-Vector2(8,8),center+Vector2(8,8),Color.WHITE,3,true)
 		draw_line(center+Vector2(-8,8),center+Vector2(8,-8),Color.WHITE,3,true)
-	
