@@ -42,6 +42,10 @@ var snap_caption: Label
 var color_hex: LineEdit
 var color_status: Label
 var color_heading: Label
+
+var campaign_panel: VBoxContainer
+var encounter_id_field: SpinBox
+var encounter_info: Label
 var light_panel: VBoxContainer
 var light_fields := {}
 var light_shadows: CheckButton
@@ -115,6 +119,42 @@ func _ready() -> void:
 		row.add_child(spin)
 		fields.append(spin)
 		spin.value_changed.connect(edit_selected.bind(fields.size()-1))
+	
+	
+	campaign_panel = VBoxContainer.new()
+	campaign_panel.name = "CampaignSettings"
+	panel.add_child(campaign_panel)
+
+	label(campaign_panel, "CAMPAIGN SETTINGS")
+
+	encounter_id_field = settings_spin(
+		campaign_panel,
+		"Encounter ID",
+		1.0,
+		500.0,
+		1.0
+	)
+
+	encounter_id_field.name = "EncounterId"
+	encounter_id_field.allow_greater = false
+	encounter_id_field.allow_lesser = false
+	encounter_id_field.rounded = true
+
+	encounter_id_field.tooltip_text = (
+		"Assign this object to a campaign encounter."
+	)
+
+	encounter_id_field.value_changed.connect(
+		edit_encounter_id
+	)
+
+	encounter_info = Label.new()
+	encounter_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	campaign_panel.add_child(encounter_info)
+
+	campaign_panel.hide()
+
+	
 	light_panel = VBoxContainer.new()
 	panel.add_child(light_panel)
 	label(light_panel,"SELECTED LIGHT")
@@ -399,8 +439,24 @@ func refresh() -> void:
 	if edit_mode:
 		set_preview_grid(preview)
 		show_tile_selection()
+	
 	list.clear()
-	for i in pieces.size(): list.add_item("%d: %s" % [i+1,pieces[i].type.capitalize()])
+
+	for i in pieces.size():
+		var item: Dictionary = pieces[i]
+
+		var object_name := "%d: %s" % [
+			i + 1,
+			item.type.capitalize()
+		]
+
+		if item.type in DOC.CAMPAIGN_TYPES:
+			object_name += " [E%d]" % int(
+				item.get("encounter_id", 1)
+			)
+
+		list.add_item(object_name)
+
 	if selected >= pieces.size(): selected = pieces.size()-1
 	for index in selection_indices(): list.select(index,false)
 	update_fields()
@@ -431,6 +487,29 @@ func update_fields() -> void:
 			fields[i+3].value = item.size[i]
 		var rotation := DOC.rotation_degrees(item)
 		for i in 3: fields[i+6].value = rotation[i]
+	
+	
+	campaign_panel.visible = can_edit_encounter_id()
+
+	if campaign_panel.visible:
+		var campaign_item: Dictionary = pieces[selected]
+		var encounter_id := int(
+			campaign_item.get("encounter_id", 1)
+		)
+
+		encounter_id_field.set_value_no_signal(
+			encounter_id
+		)
+
+		if campaign_item.type == "encounter_trigger":
+			encounter_info.text = (
+				"Activates Encounter %d." % encounter_id
+			)
+		else:
+			encounter_info.text = (
+				"Enemy belongs to Encounter %d." % encounter_id
+			)
+
 	light_panel.visible = selected >= 0 and DOC.LIGHTS.is_light(pieces[selected]) and not edit_mode
 	if light_panel.visible:
 		var item: Dictionary = pieces[selected]
@@ -984,3 +1063,50 @@ func edit_light_setting(key: String, value: Variant) -> void:
 	checkpoint()
 	for index in indices: pieces[index][key] = value
 	refresh()
+
+
+func can_edit_encounter_id() -> bool:
+	if edit_mode:
+		return false
+
+	if selected < 0 or selected >= pieces.size():
+		return false
+
+	if selection_indices().size() != 1:
+		return false
+
+	return pieces[selected].type in DOC.CAMPAIGN_TYPES
+
+
+func edit_encounter_id(value: float) -> void:
+	if updating or not can_edit_encounter_id():
+		return
+
+	if not DOC.valid_encounter_id(value):
+		message.text = "Encounter ID must be a whole number from 1 to 500."
+		update_fields()
+		return
+
+	var encounter_id := int(value)
+	var old_id := int(
+		pieces[selected].get("encounter_id", 1)
+	)
+
+	if old_id == encounter_id:
+		return
+
+	var updated: Dictionary = pieces[selected].duplicate(true)
+	updated["encounter_id"] = encounter_id
+
+	if not DOC.valid([updated]):
+		message.text = "Invalid campaign object configuration."
+		update_fields()
+		return
+
+	checkpoint()
+
+	pieces[selected] = updated
+
+	refresh()
+
+	message.text = "Assigned object to Encounter %d." % encounter_id

@@ -246,7 +246,9 @@ func run() -> void:
 		editor.pieces.size() == count_before,
 		"Enemy marker can be deleted"
 	)
-
+	
+		# Test encounter ID configuration.
+	test_encounter_configuration(editor)
 	# Test 4: Campaign objects reject surface editing.
 	for kind in DOC.CAMPAIGN_TYPES:
 		var item: Dictionary = DOC.piece(kind)
@@ -373,3 +375,168 @@ func run() -> void:
 	await process_frame
 
 	finish()
+
+
+func test_encounter_configuration(editor) -> void:
+	# Test configuration for all campaign object types.
+	for kind in DOC.CAMPAIGN_TYPES:
+		editor.add_piece(kind)
+
+		var index: int = editor.selected
+
+		check(
+			editor.campaign_panel.visible,
+			kind + " displays Campaign Settings"
+		)
+
+		check(
+			editor.encounter_id_field.value == 1,
+			kind + " displays default encounter ID"
+		)
+
+		# Change the ID through the actual UI control.
+		editor.encounter_id_field.value = 3
+
+		check(
+			editor.pieces[index].encounter_id == 3,
+			kind + " supports encounter assignment"
+		)
+
+		check(
+			editor.encounter_id_field.value == 3,
+			"Encounter field displays updated ID"
+		)
+
+		check(
+			editor.list.get_item_text(index).contains("[E3]"),
+			"Object list displays updated encounter ID"
+		)
+
+	# Test valid encounter ID boundaries.
+	editor.add_piece("pursuer_spawn")
+	var enemy_index: int = editor.selected
+
+	editor.edit_encounter_id(500.0)
+
+	check(
+		editor.pieces[enemy_index].encounter_id == 500,
+		"Accepts maximum encounter ID"
+	)
+
+	# Test invalid encounter IDs.
+	for value in [0.0, -1.0, 1.5, 501.0]:
+		editor.edit_encounter_id(value)
+
+		check(
+			editor.pieces[enemy_index].encounter_id == 500,
+			"Rejects invalid encounter ID " + str(value)
+		)
+
+	editor.edit_encounter_id(1.0)
+
+	check(
+		editor.pieces[enemy_index].encounter_id == 1,
+		"Accepts minimum encounter ID"
+	)
+
+	# Test encounter ID undo and redo.
+	editor.edit_encounter_id(7.0)
+
+	check(
+		editor.pieces[enemy_index].encounter_id == 7,
+		"Encounter ID changes to 7"
+	)
+
+	editor.undo()
+	editor.select_object(enemy_index)
+
+	check(
+		editor.pieces[enemy_index].encounter_id == 1,
+		"Undo restores previous encounter ID"
+	)
+
+	check(
+		editor.encounter_id_field.value == 1,
+		"Undo updates encounter ID field"
+	)
+
+	editor.redo()
+	editor.select_object(enemy_index)
+
+	check(
+		editor.pieces[enemy_index].encounter_id == 7,
+		"Redo restores modified encounter ID"
+	)
+
+	check(
+		editor.encounter_id_field.value == 7,
+		"Redo updates encounter ID field"
+	)
+
+	# Test duplication with a non-default encounter ID.
+	var count_before: int = editor.pieces.size()
+
+	editor.duplicate_selected()
+
+	check(
+		editor.pieces.size() == count_before + 1,
+		"Configured enemy can be duplicated"
+	)
+
+	var duplicate_index: int = editor.selected
+
+	check(
+		editor.pieces[duplicate_index].encounter_id == 7,
+		"Duplicate preserves non-default encounter ID"
+	)
+
+	# Changing a duplicate should not change its original.
+	editor.edit_encounter_id(8.0)
+
+	check(
+		editor.pieces[duplicate_index].encounter_id == 8,
+		"Duplicate can receive a different encounter ID"
+	)
+
+	check(
+		editor.pieces[enemy_index].encounter_id == 7,
+		"Original enemy retains its encounter ID"
+	)
+
+	# Selecting another enemy updates the UI.
+	editor.select_object(enemy_index)
+
+	check(
+		editor.encounter_id_field.value == 7,
+		"Selecting original enemy displays Encounter 7"
+	)
+
+	editor.select_object(duplicate_index)
+
+	check(
+		editor.encounter_id_field.value == 8,
+		"Selecting duplicate displays Encounter 8"
+	)
+
+	# Ordinary geometry must not expose campaign settings.
+	editor.add_piece("wall")
+
+	var wall_index: int = editor.selected
+
+	check(
+		not editor.campaign_panel.visible,
+		"Ordinary geometry hides Campaign Settings"
+	)
+
+	editor.edit_encounter_id(4.0)
+
+	check(
+		not editor.pieces[wall_index].has("encounter_id"),
+		"Ordinary geometry cannot receive encounter ID"
+	)
+
+	# Ensure all edited objects remain valid.
+	check(
+		DOC.valid(editor.pieces),
+		"Encounter configuration preserves map validity"
+	)
