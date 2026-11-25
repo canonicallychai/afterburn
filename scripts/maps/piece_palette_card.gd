@@ -1,8 +1,43 @@
 extends Button
 ## Lightweight vector thumbnails stay sharp at any UI scale; no preview viewports.
 const PLAYER_REFERENCE = preload("res://scripts/maps/player_reference.gd")
-const LABELS = {"point_light":"Point light", "spot_light":"Spot light", "world_light":"World sun", "cube":"Cube", "floor":"Floor", "wall":"Wall", "platform":"Platform", "cover":"Cover", "ramp":"Ramp", "spawn1":"Player 1", "spawn2":"Player 2", "kill_zone":"Kill zone"}
-const DIMENSIONS = {"point_light":Vector3.ONE,"spot_light":Vector3.ONE,"world_light":Vector3.ONE,"cube":Vector3(2,2,2),"floor":Vector3(20,1,20),"wall":Vector3(10,8,1),"platform":Vector3(6,1,6),"cover":Vector3(3,3,2),"ramp":Vector3(6,3,4),"spawn1":PLAYER_REFERENCE.SIZE,"spawn2":PLAYER_REFERENCE.SIZE,"kill_zone":Vector3(100,4,100)}
+
+const LABELS = {
+	"point_light": "Point light",
+	"spot_light": "Spot light",
+	"world_light": "World sun",
+	"cube": "Cube",
+	"floor": "Floor",
+	"wall": "Wall",
+	"platform": "Platform",
+	"cover": "Cover",
+	"ramp": "Ramp",
+	"spawn1": "Player 1",
+	"spawn2": "Player 2",
+	"kill_zone": "Kill zone",
+	"pursuer_spawn": "Pursuer",
+	"gunner_spawn": "Gunner",
+	"encounter_trigger": "Encounter Trigger"
+}
+
+const DIMENSIONS = {
+	"point_light": Vector3.ONE,
+	"spot_light": Vector3.ONE,
+	"world_light": Vector3.ONE,
+	"cube": Vector3(2, 2, 2),
+	"floor": Vector3(20, 1, 20),
+	"wall": Vector3(10, 8, 1),
+	"platform": Vector3(6, 1, 6),
+	"cover": Vector3(3, 3, 2),
+	"ramp": Vector3(6, 3, 4),
+	"spawn1": PLAYER_REFERENCE.SIZE,
+	"spawn2": PLAYER_REFERENCE.SIZE,
+	"kill_zone": Vector3(100, 4, 100),
+	"pursuer_spawn": Vector3(1, 2.1, 1),
+	"gunner_spawn": Vector3(1, 2.1, 1),
+	"encounter_trigger": Vector3(6, 3, 9)
+}
+
 var kind := "floor"
 func configure(value: String) -> void:
 	kind = value
@@ -70,6 +105,9 @@ func _draw() -> void:
 	if kind == "spawn1": color = Color("36deed")
 	elif kind == "spawn2": color = Color("ffaa50")
 	elif kind == "kill_zone": color = Color("f26272")
+	elif kind == "pursuer_spawn": color = Color("e45b5b")
+	elif kind == "gunner_spawn": color = Color("e6ac45")
+	elif kind == "encounter_trigger": color = Color("36d9b4")
 	for i in faces.size():
 		var polygon := PackedVector2Array()
 		for vertex in faces[i]: polygon.append(projected[vertex])
@@ -85,3 +123,4 @@ func _draw() -> void:
 	if kind == "kill_zone":
 		draw_line(center-Vector2(8,8),center+Vector2(8,8),Color.WHITE,3,true)
 		draw_line(center+Vector2(-8,8),center+Vector2(8,-8),Color.WHITE,3,true)
+	

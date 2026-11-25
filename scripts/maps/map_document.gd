@@ -6,7 +6,26 @@ const LIGHTS = preload("res://scripts/maps/map_lights.gd")
 const EXTENSIONS = preload("res://scripts/maps/piece_extensions.gd")
 const TILES = preload("res://scripts/maps/surface_tiles.gd")
 const GRID = preload("res://scripts/maps/map_grid.gd")
-const TYPES = ["cube", "floor", "wall", "platform", "cover", "ramp", "spawn1", "spawn2", "kill_zone", "point_light", "spot_light", "world_light"]
+
+
+const TYPES = [
+	"cube",
+	"floor",
+	"wall",
+	"platform",
+	"cover",
+	"ramp",
+	"spawn1",
+	"spawn2",
+	"kill_zone",
+	"point_light",
+	"spot_light",
+	"world_light",
+	"pursuer_spawn",
+	"gunner_spawn",
+	"encounter_trigger"
+]
+
 
 const CAMPAIGN_TYPES = [
 	"pursuer_spawn",
@@ -83,7 +102,7 @@ static func valid(data: Variant) -> bool:
 		if not item is Dictionary:
 			return false
 	
-		if not item.get("type") in TYPES and not item.get("type") in CAMPAIGN_TYPES:
+		if not item.get("type") in TYPES:
 			return false
 	
 		if item.type in CAMPAIGN_TYPES:
@@ -160,7 +179,59 @@ static func visual_center(item: Dictionary) -> Vector3:
 		var dimensions := vector(item.size)
 		return Vector3(0,dimensions.y/2,-dimensions.z/2)
 	if item.type.begins_with("spawn"): return PLAYER_REFERENCE.CENTER
+	if item.type in ["pursuer_spawn", "gunner_spawn"]:
+		return Vector3(0, vector(item.size).y / 2.0, 0)
 	return Vector3.ZERO
+
+
+static func build_campaign_preview(item: Dictionary) -> Node3D:
+	var marker := Marker3D.new()
+	marker.name = item.type.to_pascal_case()
+
+	var dimensions := vector(item.size)
+	var mesh := MeshInstance3D.new()
+
+	mesh.name = "PreviewMesh"
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	if item.type == "encounter_trigger":
+		var box := BoxMesh.new()
+		box.size = dimensions
+		mesh.mesh = box
+
+		var material := ShaderMaterial.new()
+		material.shader = preload(
+			"res://scripts/maps/piece_edges_ghost.gdshader"
+		)
+
+		var tint := piece_color(item)
+		tint.a = 0.25
+
+		material.set_shader_parameter("base_color", tint)
+		material.set_shader_parameter("piece_size", dimensions)
+		material.set_shader_parameter("grid_spacing", GRID.STEP)
+
+		mesh.material_override = material
+	else:
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.5
+		capsule.height = 2.1
+
+		mesh.mesh = capsule
+		mesh.scale = dimensions / Vector3(1, 2.1, 1)
+		mesh.position.y = dimensions.y / 2.0
+
+		var material := StandardMaterial3D.new()
+		material.albedo_color = piece_color(item)
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+		mesh.material_override = material
+
+	marker.add_child(mesh)
+
+	return marker
+
+
 static func build(data: Array, preview := false, attach_duel_script := true) -> Node3D:
 	var map := Node3D.new()
 	map.name = "CustomMap"
@@ -177,14 +248,19 @@ static func build(data: Array, preview := false, attach_duel_script := true) -> 
 	for i in normalized.size():
 		var item: Dictionary = normalized[i]
 		var kind: String = item.type
-		if kind in CAMPAIGN_TYPES:
+		if kind in CAMPAIGN_TYPES and not preview:
 			continue
 			
 		var node: Node3D
 		var size := vector(item.size)
-		if kind in LIGHTS.TYPES:
-			node = LIGHTS.build(item,preview)
+		
+		if kind in CAMPAIGN_TYPES:
+			node = build_campaign_preview(item)
 			map.add_child(node)
+		elif kind in LIGHTS.TYPES:
+			node = LIGHTS.build(item, preview)
+			map.add_child(node)
+
 		elif kind.begins_with("spawn"):
 			node = Marker3D.new()
 			node.name = "Player" + kind.right(1)
@@ -238,8 +314,15 @@ static func build(data: Array, preview := false, attach_duel_script := true) -> 
 			node.update_surface()
 			EXTENSIONS.attach(node,item,piece_color(item))
 			geometry.add_child(node)
-		if not kind in LIGHTS.TYPES and not kind.begins_with("spawn") and (preview or kind != "kill_zone"):
-			TILES.attach(node,item)
+		
+		if (
+			not kind in CAMPAIGN_TYPES
+			and not kind in LIGHTS.TYPES
+			and not kind.begins_with("spawn")
+			and (preview or kind != "kill_zone")
+		):
+			TILES.attach(node, item)
+
 		node.position = vector(item.position)
 		node.basis = piece_basis(item)
 		node.set_meta("piece_index",i)

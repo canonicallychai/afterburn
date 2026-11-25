@@ -530,12 +530,25 @@ func add_piece(kind: String) -> void:
 				message.text = "Selected the existing world sun." if kind == "world_light" else "This player already has a spawn. Move the selected spawn to reposition it."
 				return
 	checkpoint()
-	var sizes := {"cube":Vector3(2,2,2),"floor":Vector3(20,1,20),"wall":Vector3(10,8,1),"cover":Vector3(3,3,2),"platform":Vector3(6,1,6),"ramp":Vector3(6,3,4),"kill_zone":Vector3(100,4,100)}
+	
+	var sizes := {
+		"cube": Vector3(2, 2, 2),
+		"floor": Vector3(20, 1, 20),
+		"wall": Vector3(10, 8, 1),
+		"cover": Vector3(3, 3, 2),
+		"platform": Vector3(6, 1, 6),
+		"ramp": Vector3(6, 3, 4),
+		"kill_zone": Vector3(100, 4, 100),
+		"pursuer_spawn": Vector3(1, 2.1, 1),
+		"gunner_spawn": Vector3(1, 2.1, 1),
+		"encounter_trigger": Vector3(6, 3, 9)
+	}
+
 	var dimensions: Vector3 = sizes.get(kind,Vector3.ONE)
 	var position := target.snapped(Vector3.ONE * tools.snap_step) if tools.snapping else target
 	# Boxes are centered on their origin: put their base on the placement plane.
 	# Ramps and spawn markers already have their base at local y=0.
-	if kind in ["cube","wall","cover","platform"]:
+	if kind in ["cube","wall","cover","platform","encounter_trigger"]:
 		position.y += dimensions.y * 0.5
 	if kind in ["point_light","spot_light"]: position.y += 2.0
 	pieces.append(DOC.piece(kind,position,dimensions))
