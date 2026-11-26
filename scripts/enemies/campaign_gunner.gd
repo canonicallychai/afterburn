@@ -15,16 +15,44 @@ const GUN_THREAT := preload("res://scripts/combat/gun_threat_source.gd")
 
 @onready var gun: Node3D = $Gun
 
+## Seconds after a shot that the body's revolver shows recoil before re-aiming.
+const RECOIL_SECONDS := 0.2
+
 var shot_elapsed: float = 0.0
 var shots_fired: int = 0
 var has_clear_shot: bool = false
+## Shots since line of sight was last regained; the first one draws the revolver.
+var engaged_shots: int = 0
 
 func _ready() -> void:
 	super._ready()
-	
+	# The body draws its own revolver. The old model stays hidden but still aims
+	# its muzzle, which remains the shot origin.
+	gun.hide()
+
 	var threat := GUN_THREAT.new(self, Callable(self, "is_gun_threat_active"), Callable(self, "get_gun_threat_timing"))
 	threat.name = "GunThreatSource"
 	add_child(threat)
+
+func body_tint() -> Color:
+	return ENEMY_BODY.GUNNER_TINT
+
+func _process(delta: float) -> void:
+	if is_instance_valid(body):
+		body.gun_active = not is_dead and is_instance_valid(current_target) and has_clear_shot
+		body.gun_elapsed = _gun_pose_time()
+	super._process(delta)
+
+## Drives the body's revolver from the shot timer. The first shot of a sighting
+## draws and aims over one interval; later shots recoil, settle back to aim and
+## fire on the timer. The pose fires at 1.0 s, so its flash matches the shot.
+func _gun_pose_time() -> float:
+	var interval: float = maxf(shot_interval, 0.1)
+	if engaged_shots == 0:
+		return clampf(shot_elapsed / interval, 0.0, 1.0)
+	if shot_elapsed < RECOIL_SECONDS:
+		return 1.0 + shot_elapsed
+	return 0.5 + 0.5 * clampf((shot_elapsed - RECOIL_SECONDS) / maxf(interval - RECOIL_SECONDS, 0.01), 0.0, 1.0)
 
 func is_gun_threat_active() -> bool:
 	return(not is_dead and is_instance_valid(current_target) and has_clear_shot)
@@ -47,6 +75,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(current_target):
 		shot_elapsed = 0.0
 		has_clear_shot = false
+		engaged_shots = 0
 		return
 
 	_aim_gun_at_player()
@@ -66,6 +95,7 @@ func _update_shooting(delta: float) -> void:
 	has_clear_shot = _has_line_of_sight(current_target)
 	if not has_clear_shot:
 		shot_elapsed = 0.0
+		engaged_shots = 0
 		return
 	
 	shot_elapsed += delta
@@ -138,6 +168,7 @@ func fire_at(player: Node3D) -> void:
 		flash.emitting = true
 
 	shots_fired += 1
+	engaged_shots += 1
 	print("Gunner: fired shot ", shots_fired)
 
 
@@ -161,6 +192,9 @@ func _update_movement(delta: float) -> void:
 
 			elif distance < preferred_min_distance:
 				move_direction = -direction
+
+	if not _has_ground_ahead(move_direction):
+		move_direction = Vector3.ZERO
 
 	velocity.x = move_direction.x * gunner_speed
 	velocity.z = move_direction.z * gunner_speed

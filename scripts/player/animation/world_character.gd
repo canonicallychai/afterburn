@@ -239,6 +239,34 @@ func _monochrome_material(original: Material) -> Material:
     monochrome_materials[key] = tinted
     return tinted
 
+var team_tint := Color.WHITE
+static var tinted_materials: Dictionary = {}
+
+## Grayscale copies multiplied by `tint`, used to mark campaign enemy types.
+## White restores the imported materials. Copies are shared between bodies.
+func set_team_tint(tint: Color) -> void:
+    team_tint = tint
+    team_monochrome = false
+    for mesh in model.find_children("*", "MeshInstance3D", true, false):
+        for surface in range(mesh.mesh.get_surface_count()):
+            var key := "%d:%d" % [mesh.get_instance_id(), surface]
+            if not original_materials.has(key):
+                original_materials[key] = mesh.get_active_material(surface)
+            var original: Material = original_materials[key]
+            mesh.set_surface_override_material(surface, original if tint == Color.WHITE else _tinted_material(original, tint))
+
+func _tinted_material(original: Material, tint: Color) -> Material:
+    var key := "%d:%s" % [original.get_instance_id() if original != null else 0, tint.to_html()]
+    if tinted_materials.has(key):
+        return tinted_materials[key]
+    var tinted := (_monochrome_material(original) as BaseMaterial3D).duplicate() as BaseMaterial3D
+    var base := tinted.albedo_color
+    tinted.albedo_color = Color(base.r * tint.r, base.g * tint.g, base.b * tint.b, base.a)
+    if tinted.emission_enabled:
+        tinted.emission = Color(tinted.emission.r * tint.r, tinted.emission.g * tint.g, tinted.emission.b * tint.b)
+    tinted_materials[key] = tinted
+    return tinted
+
 func _grayscale_texture(source: Texture2D) -> Texture2D:
     var key := source.get_instance_id()
     if not grayscale_textures.has(key):

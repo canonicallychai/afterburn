@@ -26,8 +26,26 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_dead:
 		return
-	
+
 	_update_melee(delta)
+
+func _process(delta: float) -> void:
+	if is_instance_valid(body):
+		body.swing_active = not is_dead and melee_phase != MeleePhase.READY
+		body.swing_elapsed = _swing_pose_time()
+	super._process(delta)
+
+## Maps windup, cut and recovery onto the sword animation's coil (0-0.18 s),
+## cut (0.18-0.34 s) and follow-through (0.34-0.5 s), so the blade lands on the hit.
+func _swing_pose_time() -> float:
+	match melee_phase:
+		MeleePhase.WINDUP:
+			return 0.18 * (1.0 - phase_timer / maxf(windup_seconds, 0.001))
+		MeleePhase.CUT:
+			return 0.18 + 0.16 * (1.0 - phase_timer / maxf(cut_seconds, 0.001))
+		MeleePhase.RECOVERY:
+			return 0.34 + 0.16 * (1.0 - phase_timer / maxf(recovery_seconds, 0.001))
+	return 0.0
 
 func _update_melee(delta: float) -> void:
 	if not is_instance_valid(current_target):

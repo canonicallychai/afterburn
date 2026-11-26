@@ -32,6 +32,7 @@ Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test,
 - Master, SFX, and Music buses with volume sliders, plus menu and match music that crossfades when you enter or leave gameplay. Missing audio files use generated placeholders.
 - Sounds for revolver draws and shots, sword swings, parries and deflections, dashes, slides, jumps, landings, and speed-based footsteps. The viewed player hears their own sounds unpanned and other players in 3D.
 - Hit feedback: hit, kill, and hurt sounds; a red edge flash scaled by damage; camera shake on big hits; and a 70 ms hit-stop on kills. Screen shake can be turned off in Settings.
+- Campaign enemies use the 3D character: red pursuers swing swords and amber gunners draw and fire revolvers. They ragdoll when defeated and stop at ledges.
 
 The **1v1 TEST** menu entry opens a map selector offering the default arena and saved maps from `Afterburn Maps/` (`res://Afterburn Maps`), then starts a local first-to-5 duel with two persistent players. Tab transfers local control; V shows the other POV; H toggles capsule overlays; R restarts the round or starts a rematch after match end. Both players can move, dash, slide, shoot, swing, and parry, with independent health and resources. Knockouts stop the round and reset both players after five seconds; the winning score ends the match. Opponents are monochrome in both POVs. Characters are scaled up 25%, and sword forward reach is 4 units. See [local 1v1 combat and independent input](docs/DUEL.md) for rules, checks, and the input interface intended for future online control.
 
@@ -83,6 +84,7 @@ Reusable previews live in `tools/previews/`; for example, `godot --path . --scri
 - [Movement tuning](docs/MOVEMENT.md)
 - [Audio buses, music, and sound files](docs/AUDIO.md)
 - [Hit sounds, edge flash, camera shake, and hit-stop](docs/HIT_FEEDBACK.md)
+- [Campaign levels and enemies](docs/CAMPAIGN.md)
 - [Development board](https://github.com/users/canonicallychai/projects/1)
 - [Retrospective issue records](https://github.com/canonicallychai/afterburn/issues?q=label%3Aretrospective)
 - `docs/github-retrospective.json`: reviewed implementation inventory.

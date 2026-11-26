@@ -16,7 +16,8 @@ func start(avatar: Node3D, camera: Camera3D, motion: Vector3, push: Vector3) -> 
     stop()
     character = avatar
     skeleton = avatar.skeleton
-    initial_camera = camera.global_transform
+    # Players follow the ragdoll's head; bodies without a camera (enemies) pass null.
+    initial_camera = camera.global_transform if camera != null else avatar.global_transform
     active = true
     saved_poses.clear()
     for i in range(skeleton.get_bone_count()): saved_poses.append(skeleton.get_bone_pose(i))
