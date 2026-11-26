@@ -86,6 +86,9 @@ func fire_at(player: Node3D) -> void:
 		return
 
 	var origin: Vector3 = muzzle.global_position
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_at(&"revolver_shot", origin)
 	var destination: Vector3 = (camera.global_position - Vector3.UP * 0.35)
 
 	var direction: Vector3 = (destination - origin).normalized()

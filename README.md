@@ -30,6 +30,7 @@ Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test,
 - Separate viewmodel rendering, muzzle flashes, tracers, metallic parry sparks, and hit effects.
 - Movement/combat training scenes, pause navigation, and saved graphics and audio settings.
 - Master, SFX, and Music buses with volume sliders, plus menu and match music that crossfades when you enter or leave gameplay. Missing audio files use generated placeholders.
+- Sounds for revolver draws and shots, sword swings, parries and deflections, dashes, slides, jumps, landings, and speed-based footsteps. The viewed player hears their own sounds unpanned and other players in 3D.
 
 The **1v1 TEST** menu entry opens a map selector offering the default arena and saved maps from `Afterburn Maps/` (`res://Afterburn Maps`), then starts a local first-to-5 duel with two persistent players. Tab transfers local control; V shows the other POV; H toggles capsule overlays; R restarts the round or starts a rematch after match end. Both players can move, dash, slide, shoot, swing, and parry, with independent health and resources. Knockouts stop the round and reset both players after five seconds; the winning score ends the match. Opponents are monochrome in both POVs. Characters are scaled up 25%, and sword forward reach is 4 units. See [local 1v1 combat and independent input](docs/DUEL.md) for rules, checks, and the input interface intended for future online control.
 

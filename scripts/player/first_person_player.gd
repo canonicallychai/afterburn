@@ -5,6 +5,7 @@ extends CharacterBody3D
 @export var automatic_respawn: bool = true
 var death_state: Node
 var avatar: Node3D
+var player_audio: Node3D
 var combat_enabled: bool = true
 var ragdoll: Node:
 	get: return death_state.ragdoll if is_instance_valid(death_state) else null
@@ -155,6 +156,10 @@ func _ready() -> void:
 	death_state.name = "PlayerDeathState"
 	add_child(death_state)
 	death_state.setup(self)
+	player_audio = preload("res://scripts/audio/player_audio.gd").new()
+	player_audio.name = "PlayerAudio"
+	add_child(player_audio)
+	player_audio.setup(self)
 
 # Input providers can override these without duplicating movement simulation.
 func _action_pressed(action: StringName) -> bool:

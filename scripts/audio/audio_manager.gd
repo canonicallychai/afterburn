@@ -1,6 +1,7 @@
 extends Node
-## Volume buses, saved volume preferences and the menu/match music.
-## A missing music file falls back to a loop generated on a worker thread.
+## Volume buses, saved volume preferences, the sound effect library and the
+## menu/match music. Missing effect files fall back to generated one-shots and
+## missing music to loops generated on a worker thread.
 ## See docs/AUDIO.md for file names and the track selection rule.
 
 signal music_changed(track: StringName)
@@ -13,7 +14,25 @@ const MUSIC_BUS := &"Music"
 const BUS_KEYS := {"master": MASTER_BUS, "sfx": SFX_BUS, "music": MUSIC_BUS}
 const DEFAULTS := {"master": 1.0, "sfx": 1.0, "music": 0.7}
 const MUSIC_DIRECTORY := "res://assets/audio/music/"
+const SFX_DIRECTORY := "res://assets/audio/sfx/"
 const EXTENSIONS: Array[String] = ["ogg", "wav", "mp3", "tres", "res"]
+## Numbered files (footstep_1, footstep_2, ...) are played in random order.
+const MAX_VARIANTS := 8
+## Effect -> mix level, random pitch range (1.1 = up to 10% either way),
+## whether it loops, and how many placeholder variants to generate.
+const SOUNDS := {
+	&"revolver_draw": {"volume_db": -6.0, "pitch": 1.02},
+	&"revolver_shot": {"volume_db": 0.0, "pitch": 1.04},
+	&"sword_swing": {"volume_db": -4.0, "pitch": 1.08},
+	&"parry": {"volume_db": -6.0, "pitch": 1.05},
+	&"parry_success": {"volume_db": -2.0, "pitch": 1.04},
+	&"dash": {"volume_db": -5.0, "pitch": 1.06},
+	&"slide": {"volume_db": -7.0, "pitch": 1.06},
+	&"slide_loop": {"volume_db": -10.0, "loop": true},
+	&"jump": {"volume_db": -9.0, "pitch": 1.06},
+	&"land": {"volume_db": -5.0, "pitch": 1.04},
+	&"footstep": {"volume_db": -11.0, "pitch": 1.1, "variants": 4},
+}
 ## Track -> file name without extension, and its mix level.
 const MUSIC_TRACKS := {
 	&"menu": {"file": "menu_music", "volume_db": -6.0},
@@ -25,6 +44,9 @@ const SILENT_DB := -80.0
 @export var music_fade_seconds: float = 1.5
 var values: Dictionary = DEFAULTS.duplicate()
 var music_directory: String = MUSIC_DIRECTORY
+var sfx_directory: String = SFX_DIRECTORY
+var effect_streams: Dictionary = {}
+var placeholder_effects: Dictionary = {}
 ## When enabled, every frame picks the track for the current scene.
 var automatic_music: bool = true
 ## Temporary offset applied to all music, for moments that should sit lower.
@@ -58,6 +80,9 @@ func _ready() -> void:
 	# Start loading or generating both loops so a match never waits for its music.
 	for track in MUSIC_TRACKS:
 		get_music_stream(track)
+	# Effects are short; building them now avoids a hitch on first use.
+	for id in SOUNDS:
+		get_effect_stream(id)
 
 
 func _exit_tree() -> void:
@@ -131,6 +156,64 @@ func load_audio_file(directory: String, file_name: String) -> AudioStream:
 			if stream != null:
 				return stream
 	return null
+
+
+func get_effect_stream(id: StringName) -> AudioStream:
+	if not effect_streams.has(id):
+		effect_streams[id] = _build_effect(id)
+	return effect_streams[id]
+
+
+func _build_effect(id: StringName) -> AudioStream:
+	var info: Dictionary = SOUNDS.get(id, {})
+	var variants: Array[AudioStream] = []
+	var single := load_audio_file(sfx_directory, String(id))
+	if single != null:
+		variants.append(single)
+	else:
+		for index in range(1, MAX_VARIANTS + 1):
+			var variant := load_audio_file(sfx_directory, "%s_%d" % [id, index])
+			if variant == null:
+				break
+			variants.append(variant)
+	if variants.is_empty():
+		placeholder_effects[id] = true
+		for index in int(info.get("variants", 1)):
+			variants.append(PLACEHOLDERS.effect(id, index))
+	if info.get("loop", false):
+		return make_looping(variants[0])
+	var randomizer := AudioStreamRandomizer.new()
+	randomizer.random_pitch = float(info.get("pitch", 1.0))
+	randomizer.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS if variants.size() > 1 else AudioStreamRandomizer.PLAYBACK_RANDOM
+	for variant in variants:
+		randomizer.add_stream(-1, variant)
+	return randomizer
+
+
+func effect_volume_db(id: StringName) -> float:
+	return float(SOUNDS.get(id, {}).get("volume_db", 0.0))
+
+
+func is_placeholder_effect(id: StringName) -> bool:
+	return placeholder_effects.has(id)
+
+
+## Fire-and-forget positional effect for world sources without their own
+## emitters, such as enemy guns. Frees itself when finished.
+func play_at(id: StringName, world_position: Vector3, volume_offset_db: float = 0.0, pitch: float = 1.0) -> AudioStreamPlayer3D:
+	var parent: Node = get_tree().current_scene if is_instance_valid(get_tree().current_scene) else get_tree().root
+	var emitter := AudioStreamPlayer3D.new()
+	emitter.stream = get_effect_stream(id)
+	emitter.bus = SFX_BUS
+	emitter.volume_db = effect_volume_db(id) + volume_offset_db
+	emitter.pitch_scale = pitch
+	emitter.unit_size = 9.0
+	emitter.max_distance = 110.0
+	parent.add_child(emitter)
+	emitter.global_position = world_position
+	emitter.finished.connect(emitter.queue_free)
+	emitter.play()
+	return emitter
 
 
 static func make_looping(stream: AudioStream) -> AudioStream:

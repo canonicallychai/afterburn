@@ -54,6 +54,9 @@ func fire_at(player: Node3D) -> void:
     var camera := player.get_node("Camera3D") as Camera3D
     var muzzle := gun.get_node("Muzzle") as Marker3D
     var origin := muzzle.global_position
+    var audio := get_node_or_null("/root/AudioManager")
+    if audio != null:
+        audio.play_at(&"revolver_shot", origin)
     var destination := camera.global_position - Vector3.UP * 0.35
     var direction := (destination - origin).normalized()
     var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 200.0, 1, [get_rid()])

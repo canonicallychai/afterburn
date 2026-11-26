@@ -81,7 +81,9 @@ the match; a rematch restores them. Missing avatars use P1/P2 placeholders.
 After a match, the host
 can press Esc and click **Start rematch**. Local Tab switching and R reset are
 disabled online. Ragdoll presentation runs locally on each PC; exact bone poses
-are not replicated.
+are not replicated. Movement and weapon sounds also play locally on each PC from
+the replicated state, with the opponent positioned in 3D. They add no network
+messages and need no protocol change ([audio](AUDIO.md)).
 Press Esc and click **Return to lobby** to end the test on both PCs; Esc alone
 toggles the menu without pausing the shared simulation. Disconnects or 15 seconds
 without traffic end the test. Rejoin and ready up if the lobby itself was lost.

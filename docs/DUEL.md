@@ -21,6 +21,10 @@ Submit a complete held-state command every physics tick, and omit action boolean
 
 This is a local simulation interface, not a network protocol. Online work still needs peer assignment, server authority, ordered/timestamped input, replicated snapshots and combat events, interpolation/prediction, and latency testing. Full-body animation is presentation driven by the local combat state; the arena HUD also identifies the opponent's attack/parry state for testing.
 
+## Audio
+
+Each actor plays its own movement and weapon sounds through a `PlayerAudio` node. The player on screen hears their own sounds unpanned and the opponent positioned in 3D, so Tab also swaps whose sounds are unpanned. The match music plays for the whole duel. See [audio](AUDIO.md).
+
 ## Checks
 
 Run `tests/integration/duel_match_test.gd` for simultaneous independent input, real sword/gun parries, knockout handling, round resets, and rematches. `tests/integration/duel_parry_test.gd` covers both players' timing/direction rules; `tests/integration/duel_test.gd` covers presentation, hitboxes, ownership, and hit feedback.

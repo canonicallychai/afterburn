@@ -4,9 +4,84 @@ extends RefCounted
 
 const MIX_RATE := 22050
 const MUSIC_PEAK := 0.7
+const SFX_PEAK := 0.85
 
 static func midi_frequency(midi: float) -> float:
 	return 440.0 * pow(2.0, (midi - 69.0) / 12.0)
+
+## Short one-shot for an effect id; `variant` changes the seed and tone.
+static func effect(id: StringName, variant: int = 0) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(id)) + variant * 7919
+	var buffer := PackedFloat32Array()
+	match id:
+		&"revolver_shot":
+			buffer.resize(int(0.5 * MIX_RATE))
+			add_noise(buffer, 0.0, 1.0, 0.012, 0.0, 9000.0, rng, false)
+			add_noise(buffer, 0.0, 0.8, 0.06, 0.0, 2600.0, rng, false)
+			add_sweep(buffer, 0.0, 0.25, 140.0, 45.0, 0.9, 0.07)
+			add_noise(buffer, 0.01, 0.18, 0.22, 200.0, 1800.0, rng, false)
+		&"revolver_draw":
+			buffer.resize(int(0.3 * MIX_RATE))
+			for click in [[0.0, 2900.0], [0.12, 2300.0]]:
+				add_noise(buffer, click[0], 0.7, 0.004, 1500.0, 9000.0, rng, false)
+				add_sweep(buffer, click[0], 0.05, click[1], click[1] * 0.97, 0.35, 0.012)
+		&"sword_swing":
+			buffer.resize(int(0.34 * MIX_RATE))
+			add_swish(buffer, 0.0, 0.3, 1.0, 500.0, 4200.0, 0.45, rng)
+		&"parry":
+			buffer.resize(int(0.24 * MIX_RATE))
+			add_swish(buffer, 0.0, 0.2, 0.8, 900.0, 5200.0, 0.3, rng)
+			add_sweep(buffer, 0.0, 0.06, 1900.0, 1850.0, 0.15, 0.02)
+		&"parry_success":
+			buffer.resize(int(0.8 * MIX_RATE))
+			add_noise(buffer, 0.0, 0.9, 0.006, 1000.0, 10000.0, rng, false)
+			for partial in [[1180.0, 1.0, 0.32], [1847.0, 0.7, 0.24], [2633.0, 0.5, 0.17], [3471.0, 0.35, 0.11], [4709.0, 0.2, 0.07]]:
+				add_sweep(buffer, 0.0, partial[2] * 5.0, partial[0], partial[0], partial[1], partial[2])
+		&"dash":
+			buffer.resize(int(0.3 * MIX_RATE))
+			add_swish(buffer, 0.0, 0.26, 1.0, 250.0, 2600.0, 0.25, rng)
+			add_sweep(buffer, 0.0, 0.12, 95.0, 60.0, 0.35, 0.05)
+		&"slide":
+			buffer.resize(int(0.26 * MIX_RATE))
+			add_noise(buffer, 0.0, 1.0, 0.09, 200.0, 2400.0, rng, false)
+			add_sweep(buffer, 0.0, 0.08, 85.0, 55.0, 0.4, 0.03)
+		&"slide_loop":
+			return _slide_loop(rng)
+		&"jump":
+			buffer.resize(int(0.18 * MIX_RATE))
+			add_noise(buffer, 0.0, 0.5, 0.035, 150.0, 1400.0, rng, false)
+			add_sweep(buffer, 0.0, 0.1, 170.0, 260.0, 0.45, 0.05)
+		&"land":
+			buffer.resize(int(0.32 * MIX_RATE))
+			add_sweep(buffer, 0.0, 0.25, 100.0, 48.0, 1.0, 0.075)
+			add_noise(buffer, 0.0, 0.7, 0.05, 0.0, 800.0, rng, false)
+			add_noise(buffer, 0.0, 0.25, 0.025, 2000.0, 7000.0, rng, false)
+		&"footstep":
+			buffer.resize(int(0.13 * MIX_RATE))
+			add_noise(buffer, 0.0, 1.0, 0.022, 90.0, [900.0, 1150.0, 780.0, 1320.0][variant % 4], rng, false)
+			add_sweep(buffer, 0.0, 0.05, 120.0 + variant * 9.0, 80.0, 0.35, 0.018)
+		_:
+			buffer.resize(int(0.12 * MIX_RATE))
+			add_sweep(buffer, 0.0, 0.12, 660.0, 660.0, 1.0, 0.04)
+	return to_stream(buffer, SFX_PEAK)
+
+## Steady friction noise with a crossfaded seam so it loops without a click.
+static func _slide_loop(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	var length := int(1.2 * MIX_RATE)
+	var overlap := int(0.15 * MIX_RATE)
+	var raw := PackedFloat32Array()
+	raw.resize(length + overlap)
+	add_noise(raw, 0.0, 1.0, 1000.0, 60.0, 700.0, rng, false)
+	add_noise(raw, 0.0, 0.25, 1000.0, 2500.0, 7000.0, rng, false)
+	var buffer := PackedFloat32Array()
+	buffer.resize(length)
+	for i in length:
+		buffer[i] = raw[i]
+	for i in overlap:
+		var blend := float(i) / overlap
+		buffer[i] = raw[i] * blend + raw[length + i] * (1.0 - blend)
+	return to_stream(buffer, SFX_PEAK * 0.8, true)
 
 static func music(track: StringName) -> AudioStreamWAV:
 	match track:
@@ -141,6 +216,46 @@ static func add_noise(buffer: PackedFloat32Array, start: float, amplitude: float
 		low_state += low_coefficient * (high_state - low_state)
 		buffer[index] += (high_state - low_state) * envelope * amplitude
 		envelope *= decay_factor
+
+## Sine gliding exponentially from `from_hz` to `to_hz` over `length`, with a
+## 2 ms attack and an exponential decay. Never wraps.
+static func add_sweep(buffer: PackedFloat32Array, start: float, length: float, from_hz: float, to_hz: float, amplitude: float, decay: float) -> void:
+	var size := buffer.size()
+	var first := int(start * MIX_RATE)
+	var count := int(length * MIX_RATE)
+	var decay_factor := exp(-1.0 / (decay * MIX_RATE))
+	var attack_samples := 0.002 * MIX_RATE
+	var ratio := to_hz / from_hz
+	var envelope := 1.0
+	var phase := 0.0
+	for i in count:
+		var index := first + i
+		if index >= size:
+			return
+		phase += TAU * from_hz * pow(ratio, float(i) / count) / MIX_RATE
+		buffer[index] += sin(phase) * envelope * minf(i / attack_samples, 1.0) * amplitude
+		envelope *= decay_factor
+
+## Air movement: noise through a low-pass whose cutoff rises and falls with a
+## swell that peaks at `peak` (0-1) of the sound's length. Never wraps.
+static func add_swish(buffer: PackedFloat32Array, start: float, length: float, amplitude: float, low_hz: float, high_hz: float, peak: float, rng: RandomNumberGenerator) -> void:
+	var size := buffer.size()
+	var first := int(start * MIX_RATE)
+	var count := int(length * MIX_RATE)
+	var rumble_coefficient := 1.0 - exp(-TAU * 120.0 / MIX_RATE)
+	var state := 0.0
+	var rumble := 0.0
+	for i in count:
+		var index := first + i
+		if index >= size:
+			return
+		var t := float(i) / count
+		var swell := sin(PI * 0.5 * t / peak) if t < peak else cos(PI * 0.5 * (t - peak) / (1.0 - peak))
+		swell *= swell
+		var cutoff := low_hz + (high_hz - low_hz) * swell
+		state += (1.0 - exp(-TAU * cutoff / MIX_RATE)) * (rng.randf_range(-1.0, 1.0) - state)
+		rumble += rumble_coefficient * (state - rumble)
+		buffer[index] += (state - rumble) * swell * amplitude
 
 ## Normalizes to `peak` and packs 16-bit PCM. Loops cover the whole buffer.
 static func to_stream(buffer: PackedFloat32Array, peak: float, loop: bool = false) -> AudioStreamWAV:

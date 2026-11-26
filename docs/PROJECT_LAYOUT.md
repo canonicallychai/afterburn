@@ -8,7 +8,7 @@
 - `scripts/player/`: gameplay controllers and capsule debug overlay. `animation/` holds full-body presentation and pose resource code.
 - `scripts/testing/`: arena, gallery layout/camera, and gallery animation-loop drivers.
 - `scripts/combat/`, `scripts/weapons/`, `scripts/ui/`, `scripts/settings/`: gameplay systems by feature.
-- `scripts/audio/`: the `AudioManager` autoload (buses, volume settings, music) and generated placeholder sounds.
+- `scripts/audio/`: the `AudioManager` autoload (buses, volume settings, effect library, music), the per-player `PlayerAudio` node, and generated placeholder sounds.
 - `tests/{animation,audio,combat,integration,movement,rendering,settings,ui,weapons}/`: regression suites by responsibility.
 - `tools/run_tests.ps1`: bounded headless suite runner with per-test logs and runtime-error detection.
 - `tools/previews/`: reusable rendered previews. Run with a graphics device; captures go under `artifacts/captures/`.
