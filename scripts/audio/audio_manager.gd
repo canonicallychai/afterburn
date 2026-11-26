@@ -91,14 +91,16 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	for track in music_tasks.keys():
 		_finish_music_task(track, false)
-	# The music players have already left the tree, which only pauses them. The
-	# mixer frees a stopped playback on a later pass; quitting before then makes
-	# Godot report the loop as leaked. Stop them and wait until it is released.
+	# At quit every sound player has already left the tree, which only pauses it.
+	# The mixer frees a stopped playback on a later pass; quitting before then
+	# makes Godot report a playing sound as leaked. So stop every player still in
+	# the hierarchy (music, footsteps, gunshots) and wait until they are released.
 	var released: Array[WeakRef] = []
-	for player in music_players:
-		if player.has_stream_playback():
-			released.append(weakref(player.get_stream_playback()))
-		player.stop()
+	for node in get_tree().root.find_children("*", "", true, false):
+		if node is AudioStreamPlayer or node is AudioStreamPlayer2D or node is AudioStreamPlayer3D:
+			if node.has_stream_playback():
+				released.append(weakref(node.get_stream_playback()))
+			node.stop()
 	var deadline := Time.get_ticks_msec() + 250
 	while Time.get_ticks_msec() < deadline and released.any(func(playback: WeakRef): return playback.get_ref() != null):
 		OS.delay_msec(5)
