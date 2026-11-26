@@ -61,6 +61,20 @@ static func effect(id: StringName, variant: int = 0) -> AudioStreamWAV:
 			buffer.resize(int(0.13 * MIX_RATE))
 			add_noise(buffer, 0.0, 1.0, 0.022, 90.0, [900.0, 1150.0, 780.0, 1320.0][variant % 4], rng, false)
 			add_sweep(buffer, 0.0, 0.05, 120.0 + variant * 9.0, 80.0, 0.35, 0.018)
+		&"hit_confirm":
+			buffer.resize(int(0.12 * MIX_RATE))
+			add_noise(buffer, 0.0, 0.4, 0.003, 2000.0, 9000.0, rng, false)
+			add_sweep(buffer, 0.0, 0.12, 1700.0, 1650.0, 0.8, 0.03)
+			add_sweep(buffer, 0.0, 0.08, 2550.0, 2500.0, 0.35, 0.02)
+		&"kill_confirm":
+			buffer.resize(int(0.55 * MIX_RATE))
+			add_noise(buffer, 0.0, 0.4, 0.004, 2000.0, 9000.0, rng, false)
+			for note in [[0.0, 990.0, 0.07], [0.06, 1480.0, 0.1], [0.12, 1980.0, 0.18]]:
+				add_sweep(buffer, note[0], note[2] * 5.0, note[1], note[1], 0.7, note[2])
+		&"hurt":
+			buffer.resize(int(0.3 * MIX_RATE))
+			add_sweep(buffer, 0.0, 0.25, 240.0, 110.0, 0.9, 0.1)
+			add_noise(buffer, 0.0, 0.5, 0.05, 200.0, 1500.0, rng, false)
 		_:
 			buffer.resize(int(0.12 * MIX_RATE))
 			add_sweep(buffer, 0.0, 0.12, 660.0, 660.0, 1.0, 0.04)

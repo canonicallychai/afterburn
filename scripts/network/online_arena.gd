@@ -354,6 +354,7 @@ func receive_combat(data: Dictionary) -> void:
 				if event.get("gun") is bool: gun.successful_hit.emit(event.gun)
 			"kill":
 				actor.get_node("Camera3D/ViewmodelRenderer").flash_kill(players[2-event.side])
+				gun.kill_confirmed.emit()
 			"slash":
 				if event.get("point") is Vector3 and event.point.is_finite() and event.get("index") is int:
 					var slash := MeshInstance3D.new()

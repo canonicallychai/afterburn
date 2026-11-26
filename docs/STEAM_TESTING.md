@@ -83,7 +83,10 @@ can press Esc and click **Start rematch**. Local Tab switching and R reset are
 disabled online. Ragdoll presentation runs locally on each PC; exact bone poses
 are not replicated. Movement and weapon sounds also play locally on each PC from
 the replicated state, with the opponent positioned in 3D. They add no network
-messages and need no protocol change ([audio](AUDIO.md)).
+messages and need no protocol change ([audio](AUDIO.md)). Hit feedback works the
+same way. The guest's hit and kill sounds and hit-stop come from the existing
+replicated hit and kill events. Its hurt cue, edge flash and camera shake come
+from authoritative health drops ([hit feedback](HIT_FEEDBACK.md)).
 Press Esc and click **Return to lobby** to end the test on both PCs; Esc alone
 toggles the menu without pausing the shared simulation. Disconnects or 15 seconds
 without traffic end the test. Rejoin and ready up if the lobby itself was lost.

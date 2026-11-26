@@ -44,6 +44,10 @@ A separate transparent HUD ring shows short white arcs toward active gun threats
 
 V now shows the opponent's actual HUD, first-person weapon, targeting, damage/gun-warning rings, world-label overlay, postprocessing, and kill effects inside the inset. Player-owned CanvasLayers are routed to that viewport; the active player's layers stay on the main viewport. The inset renders the full HUD layout before downscaling with aspect preserved. Tab reroutes presentation between the same actors without granting preview input or resetting state. Hiding the inset disables its extra HUD/weapon/world-UI rendering. Camera-specific damage-fill composites keep their own viewport routing. Checks: tests/integration/dual_pov_hud_test.gd; rendered preview: tools/previews/preview_dual_pov.gd.
 
+## Hit feedback
+
+Landing a hit plays a hit confirmation for the attacker, and taking one flashes the screen edges red and plays a hurt cue. Revolver hits also shake the victim's camera, and a knockout plays a kill confirmation with a 70 ms hit-stop. See [hit feedback](HIT_FEEDBACK.md).
+
 ## Death state
 
 A lethal hit leaves a physics-driven ragdoll visible to the opponent. Fifteen collision bodies with limited cone/twist joints drive the existing rig, including Rigify helper branches. The dead player's camera follows the physical head position and orientation. Their gameplay HUD and first-person weapons are hidden under a red overlay at exactly 50% opacity, routed to the main view or inset as appropriate; the pause menu remains above it. The default death/round delay is five seconds. Round reset restores the live skeleton and camera and removes the temporary bodies/joints. Match-end rematch behavior remains unchanged. Checks: tests/integration/player_ragdoll_test.gd; preview: tools/previews/preview_player_ragdoll.gd.

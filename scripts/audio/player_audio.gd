@@ -13,6 +13,7 @@ const CHEST_SOUNDS: Array[StringName] = [&"revolver_draw", &"revolver_shot", &"s
 const TELEPORT_DISTANCE := 6.0
 ## Phase after standing still, so the first footstep follows quickly.
 const FIRST_STEP_PHASE := 0.65
+enum Feedback { NONE, HIT, KILL }
 
 @export var footstep_stride: float = 4.6
 @export var max_footsteps_per_second: float = 4.4
@@ -35,6 +36,7 @@ var air_fall_speed: float = 0.0
 var footstep_phase: float = FIRST_STEP_PHASE
 var slide_loop_target: float = 0.0
 var slide_loop_level: float = 0.0
+var pending_feedback: Feedback = Feedback.NONE
 
 
 func setup(owner_player: CharacterBody3D) -> void:
@@ -44,6 +46,10 @@ func setup(owner_player: CharacterBody3D) -> void:
 	audio = get_node_or_null("/root/AudioManager")
 	# Replicated and predicted shots re-emit this signal exactly once per shot.
 	gun.shot_fired.connect(play.bind(&"revolver_shot"))
+	# Online, the guest re-emits hit and kill notices from replicated events.
+	gun.successful_hit.connect(func(_is_gun: bool): _queue_feedback(Feedback.HIT))
+	gun.kill_confirmed.connect(_queue_feedback.bind(Feedback.KILL))
+	player.get_node("CombatReceiver").damaged.connect(_on_damaged)
 	process_physics_priority = 100
 
 
@@ -143,6 +149,33 @@ func _play_landing(fall_speed: float) -> void:
 		return
 	var weight := clampf(inverse_lerp(min_landing_speed, hard_landing_speed, fall_speed), 0.0, 1.0)
 	play(&"land", lerpf(-10.0, 3.0, weight), lerpf(1.06, 0.86, weight))
+
+
+func _queue_feedback(kind: Feedback) -> void:
+	if pending_feedback == Feedback.NONE:
+		_flush_feedback.call_deferred()
+	pending_feedback = maxi(pending_feedback, kind) as Feedback
+
+
+## A kill also reports its hit in the same frame; the kill sound replaces it.
+func _flush_feedback() -> void:
+	var kind := pending_feedback
+	pending_feedback = Feedback.NONE
+	if kind == Feedback.KILL:
+		play_feedback(&"kill_confirm")
+	elif kind == Feedback.HIT:
+		play_feedback(&"hit_confirm")
+
+
+func _on_damaged(amount: float) -> void:
+	if amount > 0.0:
+		play_feedback(&"hurt", clampf(remap(amount, 25.0, 50.0, -3.0, 1.5), -4.0, 2.0))
+
+
+## Hit confirmations and the hurt cue are personal: only the viewed player hears them.
+func play_feedback(id: StringName, volume_offset_db: float = 0.0, pitch: float = 1.0) -> void:
+	if is_local_listener():
+		play(id, volume_offset_db, pitch)
 
 
 func is_local_listener() -> bool:

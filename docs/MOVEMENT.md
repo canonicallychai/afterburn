@@ -41,7 +41,7 @@ Controller: `scripts/player/first_person_player.gd`. Values below are current de
 
 FOV increases smoothly by 0.65 degrees per unit/s of actual travel, capped at +30 degrees. Sliding subtracts 8 degrees from the baseline. Walking bob, recoil, and spring-based dash/slide tilt layer on the camera without overwriting stored mouse aim.
 
-Grounded slide friction creates independent hand and camera vibration. Frequency and intensity build gradually with speed and are capped. The katana also transitions to a slide pose over 0.25 seconds, including during its idle return.
+Grounded slide friction creates independent hand and camera vibration. Frequency and intensity build gradually with speed and are capped. **Settings › Screen shake** turns off the camera part; the hands keep vibrating. The katana also transitions to a slide pose over 0.25 seconds, including during its idle return.
 
 ## Tests
 

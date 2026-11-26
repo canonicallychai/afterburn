@@ -16,7 +16,7 @@ func check(value: bool, description: String) -> void:
 func run() -> void:
     graphics = root.get_node("GraphicsSettings")
     var original: Dictionary = graphics.values.duplicate()
-    var invalid := {"vsync": "wrong", "fps_limit": -1, "window_mode": 77, "resolution": Vector2i(-1, 0), "render_scale": -3.0, "msaa": 99}
+    var invalid := {"vsync": "wrong", "fps_limit": -1, "window_mode": 77, "resolution": Vector2i(-1, 0), "render_scale": -3.0, "msaa": 99, "screen_shake": "wrong"}
     check(graphics.validate(invalid) == graphics.DEFAULTS, "Invalid saved values fall back to safe defaults")
     var candidate: Dictionary = graphics.DEFAULTS.duplicate()
     candidate["vsync"] = false
@@ -24,10 +24,12 @@ func run() -> void:
     candidate["render_scale"] = 0.75
     candidate["msaa"] = 2
     candidate["show_fps"] = true
+    candidate["screen_shake"] = false
     check(graphics.apply_settings(candidate, false) == OK, "Settings apply without writing a file during the test")
     check(not graphics.values["vsync"] and Engine.max_fps == 120, "VSync off and FPS cap are independent saved preferences")
     check(is_equal_approx(root.scaling_3d_scale, 0.75) and root.msaa_3d == 2, "Render scale and anti-aliasing apply to the viewport")
     check(graphics.fps_label.visible, "FPS counter can be enabled")
+    check(graphics.values["screen_shake"] == false, "Screen shake can be turned off")
     var config := ConfigFile.new()
     for key in candidate:
         config.set_value("graphics", key, candidate[key])
@@ -40,7 +42,7 @@ func run() -> void:
     paused = true
     graphics.open_menu()
     await process_frame
-    check(is_instance_valid(graphics.menu) and graphics.menu.choices.size() == 7, "Graphics menu opens with all seven controls while paused")
+    check(is_instance_valid(graphics.menu) and graphics.menu.choices.size() == 8 and graphics.menu.choices.has("screen_shake"), "Settings menu opens with all eight graphics and effects controls while paused")
     graphics.menu.choices["vsync"].button_pressed = false
     graphics.menu.choices["fps_limit"].select(graphics.FPS_LIMITS.find(60))
     graphics.menu.choices["render_scale"].select(0)

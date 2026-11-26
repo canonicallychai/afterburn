@@ -79,6 +79,8 @@ func _build_screen() -> void:
 	_add_options(rows, "render_scale", "3D render scale", ["50%", "75%", "100%", "125%", "150%"], graphics.RENDER_SCALES)
 	_add_options(rows, "msaa", "Anti-aliasing (MSAA)", ["Off", "2x", "4x", "8x"], [0, 1, 2, 3])
 	_add_toggle(rows, "show_fps", "Show FPS counter")
+	_add_section(rows, "Effects")
+	_add_toggle(rows, "screen_shake", "Screen shake")
 	if audio != null:
 		_add_section(rows, "Audio")
 		_add_slider(rows, "master", "Master volume")
@@ -87,6 +89,7 @@ func _build_screen() -> void:
 	var hint := Label.new()
 	hint.text = "VSync can limit FPS to your display refresh rate.
 Window resolution applies in windowed mode; render scale affects 3D only.
+Screen shake covers hit impacts and the slide camera vibration.
 Volume changes are heard immediately; Apply saves them."
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.modulate = Color(0.65, 0.73, 0.8)

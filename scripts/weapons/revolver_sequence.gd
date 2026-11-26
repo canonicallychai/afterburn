@@ -6,6 +6,10 @@ signal shot_resolved(hit: Dictionary)
 signal sequence_started
 signal sequence_finished
 signal enemy_killed
+## Presentation-only kill notice for sounds, hit-stop and replays. Emitted with
+## enemy_killed, and by the online guest for replicated kills, where
+## enemy_killed's healing must not run.
+signal kill_confirmed
 signal successful_hit(is_gun: bool)
 
 @export var hitscan_damage: float = 50.0
@@ -268,6 +272,7 @@ func _reward_damage(target: Object, hit_charge: float, is_gun: bool = false) -> 
     if killed:
         get_parent().get_node("ViewmodelRenderer").flash_kill(target)
         enemy_killed.emit()
+        kill_confirmed.emit()
 
 func _spawn_tracer(from: Vector3, to: Vector3) -> void:
     tracer_spawned.emit(from, to)

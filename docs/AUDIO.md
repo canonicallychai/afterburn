@@ -48,6 +48,11 @@ Changing tracks crossfades over `music_fade_seconds` (1.5 s) using two players a
 | `jump` | Leaving the ground at jump speed. Dash launches don't count |
 | `land` | Touching down after falling faster than 4 units/s. Harder falls are louder and lower, maxing out at 45 units/s |
 | `footstep` | Walking on the ground: about 3.4 steps/s at walking speed, up to 4.4/s, and louder as speed rises |
+| `hit_confirm` | Your sword or bullet damages anything. Only the player on screen hears it |
+| `kill_confirm` | Your hit kills, replacing `hit_confirm`. Only the player on screen hears it |
+| `hurt` | You take damage, louder for bigger hits. Only the player on screen hears it |
+
+The last three are covered in [hit feedback](HIT_FEEDBACK.md).
 
 The player whose camera is current hears their own sounds unpanned. Every other player is positioned in 3D on their body: movement sounds at the feet, weapon sounds at the chest. Pressing Tab in the local 1v1 swaps which player is heard unpanned, including a running slide loop. Player sounds pause with the game.
 
@@ -81,6 +86,9 @@ Supported formats are `.ogg` (recommended), `.wav`, `.mp3`, or a saved AudioStre
 | `jump.ogg` | `assets/audio/sfx/` | Jump takeoff |
 | `land.ogg` | `assets/audio/sfx/` | Landing thud |
 | `footstep_1.ogg` … `footstep_4.ogg` | `assets/audio/sfx/` | Footsteps, played in random order |
+| `hit_confirm.ogg` | `assets/audio/sfx/` | Your hit landed (short tick) |
+| `kill_confirm.ogg` | `assets/audio/sfx/` | Your hit killed (rising chime) |
+| `hurt.ogg` | `assets/audio/sfx/` | You took damage (dull thump) |
 
 Any effect can be one file (`dash.ogg`) or up to eight numbered variants (`dash_1.ogg`, `dash_2.ogg`, ...), which play in random order without immediate repeats. The single-file name wins if both exist. Every effect also gets a slight random pitch, and `slide_loop` always loops. Mix levels and pitch ranges live in `SOUNDS` in `audio_manager.gd`.
 

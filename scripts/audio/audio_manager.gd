@@ -32,6 +32,9 @@ const SOUNDS := {
 	&"jump": {"volume_db": -9.0, "pitch": 1.06},
 	&"land": {"volume_db": -5.0, "pitch": 1.04},
 	&"footstep": {"volume_db": -11.0, "pitch": 1.1, "variants": 4},
+	&"hit_confirm": {"volume_db": -6.0, "pitch": 1.03},
+	&"kill_confirm": {"volume_db": -3.0},
+	&"hurt": {"volume_db": -4.0, "pitch": 1.06},
 }
 ## Track -> file name without extension, and its mix level.
 const MUSIC_TRACKS := {

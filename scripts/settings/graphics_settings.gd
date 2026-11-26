@@ -9,6 +9,7 @@ const DEFAULTS := {
     "render_scale": 1.0,
     "msaa": 0,
     "show_fps": false,
+    "screen_shake": true,
 }
 const FPS_LIMITS := [0, 30, 60, 90, 120, 144, 165, 180, 240, 360]
 const RESOLUTIONS := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
@@ -54,7 +55,7 @@ func _ready() -> void:
 
 func validate(candidate: Dictionary) -> Dictionary:
     var clean := DEFAULTS.duplicate()
-    for key in ["vsync", "show_fps"]:
+    for key in ["vsync", "show_fps", "screen_shake"]:
         if candidate.get(key) is bool:
             clean[key] = candidate[key]
     if candidate.get("fps_limit") in FPS_LIMITS:

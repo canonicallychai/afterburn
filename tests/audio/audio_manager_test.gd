@@ -144,7 +144,7 @@ func run() -> void:
 	graphics.open_menu()
 	await process_frame
 	var menu = graphics.menu
-	check(menu.audio_choices.size() == 3 and menu.choices.size() == 7, "Settings adds three volume sliders beside the seven graphics controls")
+	check(menu.audio_choices.size() == 3 and menu.choices.size() == 8, "Settings adds three volume sliders beside the eight graphics and effects controls")
 	check(menu.find_children("*", "Label", true, false).any(func(label): return label.text == "SETTINGS"), "The menu is titled SETTINGS")
 	check(is_equal_approx(menu.audio_choices["music"].value, 70.0), "Sliders open at the current volumes")
 	menu.audio_choices["music"].value = 30.0

@@ -15,12 +15,18 @@ const HUD_RENDER_SCALE: float = 4.0
 const HUD_CLUSTER_ZOOM: float = 1.54
 const HEALTH_METER := preload("res://scripts/ui/player_health_meter.gd")
 const DAMAGE_INDICATOR := preload("res://scripts/ui/damage_direction_indicator.gd")
+const HIT_EDGE_FLASH := preload("res://scripts/combat/hit_edge_flash.gdshader")
+const HIT_FLASH_SECONDS: float = 0.22
+## Damage that gives the strongest edge flash; smaller hits scale down to 35%.
+const HIT_FLASH_FULL_DAMAGE: float = 50.0
+const HIT_FLASH_PEAK_ALPHA: float = 0.75
 var damage_indicator: Control
 var gun_sequence_indicator: Control
 var health_meter: Control
 var hud_motion: Node
 var hit_tint: ColorRect
 var hit_remaining: float = 0.0
+var hit_strength: float = 0.0
 
 func _ready() -> void:
     get_parent().add_to_group("combat_player")
@@ -31,7 +37,11 @@ func _ready() -> void:
     hit_tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hit_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hit_tint.color = Color("c42b4700")
+    var edge_flash := ShaderMaterial.new()
+    edge_flash.shader = HIT_EDGE_FLASH
+    hit_tint.material = edge_flash
     layer.add_child(hit_tint)
+    damaged.connect(_start_hit_flash)
     damage_indicator = Control.new()
     damage_indicator.name = "DamageDirectionIndicator"
     damage_indicator.set_script(DAMAGE_INDICATOR)
@@ -168,7 +178,15 @@ func heal(amount: float) -> void:
 func _on_enemy_killed() -> void:
     heal(KILL_HEAL)
 
+## Replicated damage reaches this through the same signal, so online hits flash too.
+func _start_hit_flash(amount: float) -> void:
+    if amount <= 0.0:
+        return
+    hit_strength = clampf(amount / HIT_FLASH_FULL_DAMAGE, 0.35, 1.0)
+    hit_remaining = HIT_FLASH_SECONDS
+
 func _process(delta: float) -> void:
     hit_remaining = maxf(hit_remaining - delta, 0.0)
-    hit_tint.color.a = 0.22 * hit_remaining / 0.15
+    var fade := hit_remaining / HIT_FLASH_SECONDS
+    hit_tint.color.a = HIT_FLASH_PEAK_ALPHA * hit_strength * fade * fade
 

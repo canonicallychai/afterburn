@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const HIT_STOP := preload("res://scripts/combat/hit_stop.gd")
+
 @export_group("Death")
 @export var death_state_seconds: float = 5.0
 @export var automatic_respawn: bool = true
@@ -118,6 +120,19 @@ var walk_bob_angles: Vector3 = Vector3.ZERO
 @export var revolver_recoil_distance: float = 0.085
 @export var revolver_recoil_duration: float = 0.32
 
+@export_group("Impact shake")
+## Hits dealing at least this much damage shake the camera; smaller hits only flash.
+@export var big_hit_damage: float = 40.0
+@export var impact_shake_distance := Vector3(0.06, 0.045, 0.0)
+@export var impact_shake_degrees := Vector3(2.4, 1.6, 3.0)
+@export var impact_shake_frequency: float = 12.0
+## Trauma lost per second; strength is trauma squared, so shakes end softly.
+@export var impact_shake_decay: float = 2.6
+var impact_trauma: float = 0.0
+var impact_shake_phase: float = 0.0
+var impact_shake_motion := Vector3.ZERO
+var graphics_settings: Node
+
 @onready var camera: Camera3D = $Camera3D
 @onready var collision: CollisionShape3D = $CollisionShape3D
 var spawn_transform: Transform3D
@@ -133,6 +148,7 @@ var revolver_recoil_roll: float = 0.0
 var revolver_recoil_back: float = 0.0
 
 func _ready() -> void:
+	graphics_settings = get_node_or_null("/root/GraphicsSettings")
 	spawn_transform = global_transform
 	standing_camera_height = camera.position.y
 	camera_eye_height = standing_camera_height
@@ -150,6 +166,8 @@ func _ready() -> void:
 	dash_display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dash_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	camera.get_node("WeaponHolder").shot_fired.connect(_start_revolver_camera_recoil)
+	camera.get_node("WeaponHolder").kill_confirmed.connect(_on_kill_confirmed)
+	get_node("CombatReceiver").damaged.connect(_on_impact_damage)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_reset_camera_follow()
 	death_state = preload("res://scripts/player/player_death_state.gd").new()
@@ -604,6 +622,7 @@ func _process(delta: float) -> void:
 	_update_slide_camera(delta)
 	_update_dash_camera(delta)
 	_update_walk_bob(delta, _presentation_velocity(), _presentation_grounded() and not is_sliding)
+	_update_impact_shake(delta)
 	_update_camera_follow(delta)
 	_update_world_character(delta)
 
@@ -694,11 +713,49 @@ func _update_slide_friction_shake(delta: float, motion: Vector3, floor_contact: 
 	) * slide_shake_strength
 
 func _update_camera_follow(_delta: float) -> void:
-	camera.global_position = get_global_transform_interpolated().origin + up_direction * camera_eye_height + global_basis.z * revolver_recoil_back + global_basis * (walk_bob_offset + slide_shake_motion * slide_camera_shake_distance + Vector3(slide_pendulum_angle * 0.12 - dash_pendulum_angle * 0.35, 0, 0))
+	var shake_offset := (slide_shake_motion * slide_camera_shake_distance + impact_shake_motion * impact_shake_distance) * _camera_shake_scale()
+	camera.global_position = get_global_transform_interpolated().origin + up_direction * camera_eye_height + global_basis.z * revolver_recoil_back + global_basis * (walk_bob_offset + shake_offset + Vector3(slide_pendulum_angle * 0.12 - dash_pendulum_angle * 0.35, 0, 0))
 	_sync_camera_orientation()
 
 func _sync_camera_orientation() -> void:
-	camera.global_basis = global_basis * Basis.from_euler(Vector3(camera_pitch + revolver_recoil_pitch + walk_bob_angles.x, 0, camera_roll + revolver_recoil_roll + walk_bob_angles.z + slide_pendulum_angle + dash_pendulum_angle) + slide_shake_motion * slide_camera_shake_degrees * (PI / 180.0))
+	var shake_angles := (slide_shake_motion * slide_camera_shake_degrees + impact_shake_motion * impact_shake_degrees) * (PI / 180.0) * _camera_shake_scale()
+	camera.global_basis = global_basis * Basis.from_euler(Vector3(camera_pitch + revolver_recoil_pitch + walk_bob_angles.x, 0, camera_roll + revolver_recoil_roll + walk_bob_angles.z + slide_pendulum_angle + dash_pendulum_angle) + shake_angles)
+
+## The Screen shake setting covers impact shake and slide camera vibration;
+## the hands' own slide vibration is not camera shake and stays on.
+func screen_shake_enabled() -> bool:
+	return not is_instance_valid(graphics_settings) or bool(graphics_settings.values.get("screen_shake", true))
+
+func _camera_shake_scale() -> float:
+	return 1.0 if screen_shake_enabled() else 0.0
+
+func add_impact_shake(trauma: float) -> void:
+	if trauma <= 0.0 or not screen_shake_enabled():
+		return
+	if impact_trauma <= 0.0:
+		impact_shake_phase = 0.9 # Start away from the sines' shared zero crossing.
+	impact_trauma = clampf(impact_trauma + trauma, 0.0, 1.0)
+
+func _update_impact_shake(delta: float) -> void:
+	if impact_trauma <= 0.0:
+		impact_shake_motion = Vector3.ZERO
+		return
+	impact_trauma = maxf(impact_trauma - impact_shake_decay * delta, 0.0)
+	impact_shake_phase = fposmod(impact_shake_phase + delta * impact_shake_frequency * TAU, 4096.0)
+	var t := impact_shake_phase
+	# Incommensurate sines: jittery, but smooth and repeatable between runs.
+	impact_shake_motion = Vector3(
+		sin(t) * 0.6 + sin(t * 2.37 + 1.3) * 0.4,
+		sin(t * 1.21 + 2.1) * 0.6 + sin(t * 2.91) * 0.4,
+		sin(t * 0.87 + 0.7) * 0.6 + sin(t * 2.53 + 2.6) * 0.4
+	) * impact_trauma * impact_trauma
+
+func _on_impact_damage(amount: float) -> void:
+	if amount >= big_hit_damage:
+		add_impact_shake(clampf(amount / 100.0, 0.35, 0.7))
+
+func _on_kill_confirmed() -> void:
+	HIT_STOP.trigger(get_tree())
 
 func _reset_camera_follow() -> void:
 	slide_shake_phase = 0.0
@@ -714,6 +771,8 @@ func _reset_camera_follow() -> void:
 	slide_mouse_turn_rate = 0.0
 	slide_pendulum_angle = 0.0
 	slide_pendulum_velocity = 0.0
+	impact_trauma = 0.0
+	impact_shake_motion = Vector3.ZERO
 	get_global_transform_interpolated()
 	reset_physics_interpolation()
 	camera_eye_height = standing_camera_height
