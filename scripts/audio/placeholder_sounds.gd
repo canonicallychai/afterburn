@@ -75,6 +75,12 @@ static func effect(id: StringName, variant: int = 0) -> AudioStreamWAV:
 			buffer.resize(int(0.3 * MIX_RATE))
 			add_sweep(buffer, 0.0, 0.25, 240.0, 110.0, 0.9, 0.1)
 			add_noise(buffer, 0.0, 0.5, 0.05, 200.0, 1500.0, rng, false)
+		&"level_complete":
+			buffer.resize(int(1.4 * MIX_RATE))
+			for step in 4:
+				var frequency := midi_frequency([72, 76, 79, 84][step])
+				add_sweep(buffer, step * 0.11, 1.4 - step * 0.11, frequency, frequency, 0.6, 0.3 + step * 0.12)
+				add_sweep(buffer, step * 0.11, 0.6, frequency * 2.0, frequency * 2.0, 0.15, 0.12)
 		_:
 			buffer.resize(int(0.12 * MIX_RATE))
 			add_sweep(buffer, 0.0, 0.12, 660.0, 660.0, 1.0, 0.04)

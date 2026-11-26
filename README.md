@@ -4,7 +4,7 @@ A fast first-person action prototype built with Godot 4.7, Forward+, and Jolt Ph
 
 ## Run the game
 
-Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test, or Animation Gallery.
+Import `project.godot` in Godot and press F5. Choose Movement, Combat, Campaign, 1v1 Test, or Animation Gallery.
 
 | Input | Action |
 |---|---|
@@ -33,10 +33,11 @@ Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test,
 - Sounds for revolver draws and shots, sword swings, parries and deflections, dashes, slides, jumps, landings, and speed-based footsteps. The viewed player hears their own sounds unpanned and other players in 3D.
 - Hit feedback: hit, kill, and hurt sounds; a red edge flash scaled by damage; camera shake on big hits; and a 70 ms hit-stop on kills. Screen shake can be turned off in Settings.
 - Campaign enemies use the 3D character: red pursuers swing swords and amber gunners draw and fire revolvers. They ragdoll when defeated and stop at ledges.
+- A two-level campaign with a level select and saved progress. Level 1 (The Climb) has three enemy fights, and finishing a level unlocks the next. See [campaign](docs/CAMPAIGN.md).
 
 The **1v1 TEST** menu entry opens a map selector offering the default arena and saved maps from `Afterburn Maps/` (`res://Afterburn Maps`), then starts a local first-to-5 duel with two persistent players. Tab transfers local control; V shows the other POV; H toggles capsule overlays; R restarts the round or starts a rematch after match end. Both players can move, dash, slide, shoot, swing, and parry, with independent health and resources. Knockouts stop the round and reset both players after five seconds; the winning score ends the match. Opponents are monochrome in both POVs. Characters are scaled up 25%, and sword forward reach is 4 units. See [local 1v1 combat and independent input](docs/DUEL.md) for rules, checks, and the input interface intended for future online control.
 
-Campaign progression, multiplayer, wall-running, and ground-pounding are not implemented. Some movement-lab geometry retains names from earlier experiments.
+Wall-running and ground-pounding are not implemented. Some movement-lab geometry retains names from earlier experiments.
 
 ## Project layout
 

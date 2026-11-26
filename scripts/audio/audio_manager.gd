@@ -35,6 +35,7 @@ const SOUNDS := {
 	&"hit_confirm": {"volume_db": -6.0, "pitch": 1.03},
 	&"kill_confirm": {"volume_db": -3.0},
 	&"hurt": {"volume_db": -4.0, "pitch": 1.06},
+	&"level_complete": {"volume_db": -4.0},
 }
 ## Track -> file name without extension, and its mix level.
 const MUSIC_TRACKS := {
@@ -201,6 +202,19 @@ func effect_volume_db(id: StringName) -> float:
 
 func is_placeholder_effect(id: StringName) -> bool:
 	return placeholder_effects.has(id)
+
+
+## Unpositioned one-shot for interface moments such as finishing a level. It
+## lives under this autoload, so it keeps playing through a scene change.
+func play_ui(id: StringName, volume_offset_db: float = 0.0) -> AudioStreamPlayer:
+	var emitter := AudioStreamPlayer.new()
+	emitter.stream = get_effect_stream(id)
+	emitter.bus = SFX_BUS
+	emitter.volume_db = effect_volume_db(id) + volume_offset_db
+	add_child(emitter)
+	emitter.finished.connect(emitter.queue_free)
+	emitter.play()
+	return emitter
 
 
 ## Fire-and-forget positional effect for world sources without their own

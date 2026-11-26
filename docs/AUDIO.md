@@ -51,6 +51,7 @@ Changing tracks crossfades over `music_fade_seconds` (1.5 s) using two players a
 | `hit_confirm` | Your sword or bullet damages anything. Only the player on screen hears it |
 | `kill_confirm` | Your hit kills, replacing `hit_confirm`. Only the player on screen hears it |
 | `hurt` | You take damage, louder for bigger hits. Only the player on screen hears it |
+| `level_complete` | You clear a campaign level's last encounter. Unpanned, and it keeps playing into the next level |
 
 The last three are covered in [hit feedback](HIT_FEEDBACK.md).
 
@@ -89,6 +90,7 @@ Supported formats are `.ogg` (recommended), `.wav`, `.mp3`, or a saved AudioStre
 | `hit_confirm.ogg` | `assets/audio/sfx/` | Your hit landed (short tick) |
 | `kill_confirm.ogg` | `assets/audio/sfx/` | Your hit killed (rising chime) |
 | `hurt.ogg` | `assets/audio/sfx/` | You took damage (dull thump) |
+| `level_complete.ogg` | `assets/audio/sfx/` | A campaign level is finished (short rising jingle) |
 
 Any effect can be one file (`dash.ogg`) or up to eight numbered variants (`dash_1.ogg`, `dash_2.ogg`, ...), which play in random order without immediate repeats. The single-file name wins if both exist. Every effect also gets a slight random pitch, and `slide_loop` always loops. Mix levels and pitch ranges live in `SOUNDS` in `audio_manager.gd`.
 

@@ -9,14 +9,32 @@ const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
 
 const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
+const LEVELS = preload("res://scripts/campaign/campaign_levels.gd")
+const ENEMY_BODY = preload("res://scripts/enemies/enemy_body.gd")
 
 @export var enable_enemies: bool = true
+## Seconds the "Level complete" banner shows before the next level loads.
+@export var complete_seconds: float = 4.0
+## Seconds the level's name shows when it starts.
+@export var intro_seconds: float = 2.5
 
 signal playtest_restart_requested
 signal playtest_exit_requested
+signal level_completed
 
 var is_editor_playtest: bool = false
 var playtest_pieces: Array = []
+
+## Position in the campaign, or -1 when this scene was opened directly.
+var level_index: int = -1
+## Where progress is saved; tests point this at a scratch file.
+var progress_path: String = LEVELS.SAVE_PATH
+var level_complete: bool = false
+var complete_remaining: float = 0.0
+var banner_remaining: float = 0.0
+var banner: CanvasLayer
+var banner_title: Label
+var banner_detail: Label
 
 
 
@@ -26,6 +44,10 @@ var next_encounter_index: int = 0
 
 
 func _ready() -> void:
+	if not is_editor_playtest and LEVELS.current_index >= 0:
+		level_index = LEVELS.current_index
+		map_path = LEVELS.level(level_index)["map"]
+
 	var map_data := _load_map_data()
 	if map_data.is_empty():
 		return
@@ -43,6 +65,11 @@ func _ready() -> void:
 
 	if enable_enemies:
 		_create_campaign_encounters(map_data["pieces"])
+		if not campaign_encounters.is_empty():
+			ENEMY_BODY.warm_up()
+
+	if level_index >= 0:
+		_show_banner(LEVELS.display_name(level_index).to_upper(), LEVELS.level(level_index)["summary"], intro_seconds)
 
 	print("Campaign level loaded successfully")
 
@@ -286,6 +313,92 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 		next_trigger.call("arm")
 	else:
 		print("All campaign encounters cleared!")
+		_complete_level()
+
+
+## Clearing the last encounter finishes the level. In the campaign that saves
+## progress and moves on; opened directly, it only announces the result.
+func _complete_level() -> void:
+	if level_complete:
+		return
+	level_complete = true
+	level_completed.emit()
+	if is_editor_playtest or level_index < 0:
+		_show_banner("LEVEL COMPLETE", "Every encounter cleared.")
+		return
+	LEVELS.complete(level_index, progress_path)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_ui(&"level_complete")
+	complete_remaining = complete_seconds
+	_update_complete_banner()
+
+
+func _update_complete_banner() -> void:
+	var seconds := ceili(complete_remaining)
+	if LEVELS.is_last(level_index):
+		_show_banner("CAMPAIGN COMPLETE", "Every level cleared. Back to level select in %d" % seconds)
+	else:
+		_show_banner("%s COMPLETE" % str(LEVELS.level(level_index)["title"]).to_upper(), "Next: %s in %d" % [LEVELS.display_name(level_index + 1), seconds])
+
+
+func _process(delta: float) -> void:
+	if banner_remaining > 0.0:
+		banner_remaining = maxf(banner_remaining - delta, 0.0)
+		var fade := clampf(banner_remaining / 0.5, 0.0, 1.0)
+		banner_title.modulate.a = fade
+		banner_detail.modulate.a = fade
+		if banner_remaining <= 0.0:
+			banner.hide()
+	if not level_complete or level_index < 0 or complete_remaining <= 0.0:
+		return
+	complete_remaining = maxf(complete_remaining - delta, 0.0)
+	_update_complete_banner()
+	if complete_remaining <= 0.0:
+		if LEVELS.is_last(level_index):
+			LEVELS.current_index = -1
+			get_tree().change_scene_to_file(LEVELS.SELECT_SCENE)
+		else:
+			LEVELS.start(get_tree(), level_index + 1)
+
+
+## Large centered message. `seconds` > 0 fades it out afterwards; 0 keeps it up.
+func _show_banner(title: String, detail: String, seconds: float = 0.0) -> void:
+	if not is_instance_valid(banner):
+		banner = CanvasLayer.new()
+		banner.name = "LevelBanner"
+		banner.layer = 1550 # Above the HUD and death tint, below the pause menu.
+		add_child(banner)
+		var column := VBoxContainer.new()
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		column.offset_left = -360
+		column.offset_right = 360
+		column.offset_top = 200
+		column.add_theme_constant_override("separation", 8)
+		banner.add_child(column)
+		banner_title = _banner_label(column, 40, Color(0.4, 0.9, 0.95))
+		banner_detail = _banner_label(column, 18, Color(0.86, 0.9, 0.95))
+	banner_title.text = title
+	banner_detail.text = detail
+	banner_title.modulate.a = 1.0
+	banner_detail.modulate.a = 1.0
+	banner_remaining = seconds
+	banner.show()
+
+
+func _banner_label(parent: Control, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	parent.add_child(label)
+	return label
 
 
 
