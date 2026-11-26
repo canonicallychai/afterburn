@@ -90,6 +90,17 @@ func run() -> void:
 	check(Engine.time_scale < 1.0, "A second request extends the hit-stop instead of ending it early")
 	await real_seconds(0.1)
 	check(Engine.time_scale == 1.0 and not HIT_STOP.is_active(), "The extended hit-stop still ends on time")
+	# A timer's first countdown step is the whole frame it was created in,
+	# including the part before the kill, so it can fire before the stop's
+	# clock time is up. A long frame just before the kill forces that case,
+	# which used to leave the whole game at 5% speed.
+	await process_frame
+	OS.delay_msec(60)
+	await process_frame
+	HIT_STOP.trigger(self)
+	await real_seconds(0.25)
+	check(Engine.time_scale == 1.0 and not HIT_STOP.is_active(), "A hit-stop whose timer fires early still restores normal speed")
+	Engine.time_scale = 1.0
 
 	var scene: Node = load("res://scenes/testing/duel_test.tscn").instantiate()
 	root.add_child(scene)

@@ -35,7 +35,7 @@ The shake is layered on the camera like recoil and never changes mouse aim. Tuni
 Every confirmed kill (players, dummies, campaign enemies) slows time to 5% for 70 ms of real time, using `scripts/combat/hit_stop.gd`.
 
 - A real-time timer restores `Engine.time_scale` to 1.0, so pausing or changing scenes can't leave the game slow.
-- Overlapping kills extend the stop instead of stacking.
+- Overlapping kills extend the stop instead of stacking. Only the newest kill's timer restores time, and it never checks the clock first. A timer can fire a frame early, and an earlier clock check there skipped the release and left the whole game at 5% speed.
 
 In a duel, the kill already ends the round with both players disabled, so the slowdown never affects the online simulation. Each PC applies its own.
 
@@ -53,5 +53,5 @@ Kills are signalled by the revolver's presentation-only `kill_confirmed`. The ho
 - The hurt cue only for the viewed player, and louder for bigger hits.
 - The edge flash: its shader, strength scaling, and fade.
 - The shake threshold and settling, that aim never changes, and the setting turning off impact and slide camera shake.
-- Hit-stop timing and extension.
+- Hit-stop timing and extension, and that a stop whose timer fires a frame early still restores normal speed.
 - The online guest getting all of these from a replicated hit, kill and damage.
