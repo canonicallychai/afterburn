@@ -3067,13 +3067,13 @@
 			"pitch": 0.0,
 			"position": [
 				185.0,
-				11.5,
+				16.0,
 				4.5
 			],
 			"roll": 0.0,
 			"size": [
 				12.5,
-				8.0,
+				17.5,
 				1.0
 			],
 			"type": "wall",
@@ -4149,6 +4149,41 @@
 			],
 			"type": "cover",
 			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				177.5,
+				19.5,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				5.0,
+				10.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -0.00000170754753980873
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 3,
+			"pitch": 0.0,
+			"position": [
+				166.0,
+				11.0,
+				-17.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				7.0,
+				7.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
 		}
 	],
 	"version": 1
