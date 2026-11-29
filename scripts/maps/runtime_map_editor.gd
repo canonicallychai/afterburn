@@ -50,6 +50,7 @@ var color_heading: Label
 var campaign_panel: VBoxContainer
 var encounter_id_field: SpinBox
 var encounter_info: Label
+var campaign_one_hit_enemies: CheckButton
 var light_panel: VBoxContainer
 var light_fields := {}
 var light_shadows: CheckButton
@@ -287,6 +288,15 @@ func _ready() -> void:
 	button(panel,"Load selected map",func(): ask(load_map))
 	button(panel,"Refresh saved maps",refresh_saved)
 	button(panel,"Validate map",validate_map)
+
+	campaign_one_hit_enemies = CheckButton.new()
+	campaign_one_hit_enemies.name = "CampaignOneHitEnemies"
+	campaign_one_hit_enemies.text = "One-hit enemies (campaign playtest)"
+	campaign_one_hit_enemies.tooltip_text = (
+		"Any positive hit defeats campaign enemies during campaign playtests."
+	)
+	panel.add_child(campaign_one_hit_enemies)
+	
 	button(panel,"PLAYTEST DUEL",playtest)
 	button(panel, "PLAYTEST CAMPAIGN", playtest_campaign)
 	message = Label.new()
@@ -1214,6 +1224,7 @@ func _make_campaign_playtest() -> Node3D:
 	)
 
 	campaign.enable_enemies = true
+	campaign.debug_one_hit_enemies = campaign_one_hit_enemies.button_pressed
 
 	campaign.playtest_restart_requested.connect(
 		_restart_campaign_playtest.bind(campaign),

@@ -11,6 +11,8 @@ const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
 
 @export var enable_enemies: bool = true
+@export_group("Developer Testing")
+@export var debug_one_hit_enemies: bool = false
 
 signal playtest_restart_requested
 signal playtest_exit_requested
@@ -161,6 +163,7 @@ func _create_campaign_encounters(pieces: Array) -> void:
 		encounter.name = str(group["name"])
 		encounter.auto_start = false
 		encounter.spawn_marker_enemies = false
+		encounter.debug_one_hit_enemies = debug_one_hit_enemies
 
 		encounter.set_meta(
 			"encounter_id",

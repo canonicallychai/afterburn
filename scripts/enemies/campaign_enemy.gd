@@ -26,6 +26,7 @@ enum AIState {
 
 var health: float = 0.0
 var is_dead: bool = false
+var debug_one_hit: bool = false
 var current_target: Node3D = null
 var time_without_sight: float = 0.0
 var ai_state: AIState = AIState.IDLE
@@ -141,7 +142,7 @@ func get_hit_feedback_meshes() -> Array[MeshInstance3D]:
 func apply_damage(amount: float, _hit_position: Vector3, _hit_normal: Vector3) -> void:
 	if is_dead or amount <= 0.0:
 		return
-	var dealt: float = minf(amount, health)
+	var dealt: float = health if debug_one_hit else minf(amount, health)
 	health = maxf(health - dealt, 0.0)
 	health_bar.set_health(health, maxf(max_health, 1.0))
 	damaged.emit(dealt, health)
