@@ -6,6 +6,7 @@ const PAUSE_MENU = preload("res://scenes/ui/training_navigation.tscn")
 const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
 @export_group("Campaign Map")
 @export_file("*.json") var map_path: String = MAP_PATH
+@export_file("*.tscn") var next_level_scene: String = ""
 
 const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
@@ -25,6 +26,7 @@ var playtest_pieces: Array = []
 var campaign_encounters: Array[Node3D] = []
 var campaign_triggers: Array[Area3D] = []
 var next_encounter_index: int = 0
+var is_advancing_to_next_level: bool = false
 
 
 func _ready() -> void:
@@ -288,7 +290,64 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 
 		next_trigger.call("arm")
 	else:
-		print("All campaign encounters cleared!")
+		if is_editor_playtest or next_level_scene.is_empty():
+			print("All campaign encounters cleared!")
+			return
+
+		print("Campaign level cleared. Loading next level.")
+		if is_advancing_to_next_level:
+			return
+		is_advancing_to_next_level = true
+		_show_next_level_countdown.call_deferred()
+
+
+func _show_next_level_countdown() -> void:
+	var countdown_layer := CanvasLayer.new()
+	countdown_layer.name = "NextLevelCountdown"
+	countdown_layer.layer = 1000
+	add_child(countdown_layer)
+
+	var countdown_label := Label.new()
+	countdown_label.name = "CountdownLabel"
+	countdown_label.anchor_left = 0.0
+	countdown_label.anchor_right = 1.0
+	countdown_label.anchor_top = 0.0
+	countdown_label.anchor_bottom = 0.0
+	countdown_label.offset_left = 24.0
+	countdown_label.offset_right = -24.0
+	countdown_label.offset_top = 32.0
+	countdown_label.offset_bottom = 88.0
+	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	countdown_label.add_theme_font_size_override("font_size", 34)
+	countdown_label.add_theme_color_override("font_color", Color.WHITE)
+	countdown_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	countdown_label.add_theme_constant_override("shadow_offset_x", 2)
+	countdown_label.add_theme_constant_override("shadow_offset_y", 2)
+	countdown_layer.add_child(countdown_label)
+
+	for seconds_left in range(5, 0, -1):
+		if not is_inside_tree():
+			return
+
+		countdown_label.text = "Next level in %d..." % seconds_left
+		await get_tree().create_timer(1.0, false).timeout
+
+	if not is_inside_tree():
+		return
+
+	_load_next_campaign_level()
+
+
+func _load_next_campaign_level() -> void:
+	if next_level_scene.is_empty():
+		return
+
+	var error := get_tree().change_scene_to_file(next_level_scene)
+	if error != OK:
+		push_error(
+			"Could not load next campaign level: " + next_level_scene
+		)
 
 
 
