@@ -8,6 +8,7 @@ signal encounter_failed(reason: String)
 
 @export var auto_start: bool = true
 @export var spawn_marker_enemies: bool = true
+@export var debug_one_hit_enemies: bool = false
 
 @export_group("Enemy Types")
 @export var pursuer_scene: PackedScene = preload("res://scenes/enemies/campaign_melee_enemy.tscn")
@@ -118,6 +119,8 @@ func _spawn_enemy(
 		enemy.free()
 		push_warning("Encounter enemy is missing defeated signal")
 		return
+
+	enemy.set("debug_one_hit", debug_one_hit_enemies)
 
 	add_child(enemy)
 	enemy.global_position = spawn_position
