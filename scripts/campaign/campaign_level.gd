@@ -6,6 +6,7 @@ const PAUSE_MENU = preload("res://scenes/ui/training_navigation.tscn")
 const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
 @export_group("Campaign Map")
 @export_file("*.json") var map_path: String = MAP_PATH
+@export_file("*.tscn") var next_level_scene: String = ""
 
 const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
@@ -288,7 +289,23 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 
 		next_trigger.call("arm")
 	else:
-		print("All campaign encounters cleared!")
+		if is_editor_playtest or next_level_scene.is_empty():
+			print("All campaign encounters cleared!")
+			return
+
+		print("Campaign level cleared. Loading next level.")
+		_load_next_campaign_level.call_deferred()
+
+
+func _load_next_campaign_level() -> void:
+	if next_level_scene.is_empty():
+		return
+
+	var error := get_tree().change_scene_to_file(next_level_scene)
+	if error != OK:
+		push_error(
+			"Could not load next campaign level: " + next_level_scene
+		)
 
 
 
