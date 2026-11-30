@@ -2028,7 +2028,7 @@
 			"pitch": 0.0,
 			"position": [
 				219.0,
-				3.0,
+				4.5,
 				-15.0
 			],
 			"roll": 0.0,
@@ -2045,7 +2045,7 @@
 			"pitch": 0.0,
 			"position": [
 				225.0,
-				3.0,
+				4.5,
 				-15.0
 			],
 			"roll": 0.0,
@@ -2513,7 +2513,7 @@
 		},
 		{
 			"color": "36d9b4",
-			"encounter_id": 1,
+			"encounter_id": 1.0,
 			"pitch": 0.0,
 			"position": [
 				18.5,
@@ -2531,7 +2531,7 @@
 		},
 		{
 			"color": "e45b5b",
-			"encounter_id": 1,
+			"encounter_id": 1.0,
 			"pitch": 0.0,
 			"position": [
 				38.0,
@@ -2549,7 +2549,7 @@
 		},
 		{
 			"color": "e45b5b",
-			"encounter_id": 1,
+			"encounter_id": 1.0,
 			"pitch": 0.0,
 			"position": [
 				47.5,
@@ -2567,7 +2567,7 @@
 		},
 		{
 			"color": "36d9b4",
-			"encounter_id": 2,
+			"encounter_id": 2.0,
 			"pitch": 0.0,
 			"position": [
 				59.0,
@@ -2585,7 +2585,7 @@
 		},
 		{
 			"color": "e6ac45",
-			"encounter_id": 2,
+			"encounter_id": 2.0,
 			"pitch": 0.0,
 			"position": [
 				67.0,
@@ -2603,7 +2603,7 @@
 		},
 		{
 			"color": "e6ac45",
-			"encounter_id": 2,
+			"encounter_id": 2.0,
 			"pitch": 0.0,
 			"position": [
 				85.5,
@@ -2617,6 +2617,922 @@
 				1.0
 			],
 			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				28.0,
+				0.0,
+				-1.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				113.0,
+				9.5,
+				-10.5
+			],
+			"roll": 0.0,
+			"size": [
+				13.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 150.000015258789
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				113.0,
+				11.5,
+				-10.5
+			],
+			"roll": 0.0,
+			"size": [
+				13.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 150.000015258789
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				113.0,
+				13.5,
+				-10.5
+			],
+			"roll": 0.0,
+			"size": [
+				13.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 150.000015258789
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				124.5,
+				9.5,
+				-7.5
+			],
+			"roll": 0.0,
+			"size": [
+				13.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				124.5,
+				11.5,
+				-7.5
+			],
+			"roll": 0.0,
+			"size": [
+				13.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				124.5,
+				13.5,
+				-7.5
+			],
+			"roll": 0.0,
+			"size": [
+				13.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				107.5,
+				6.5,
+				-14.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				15.5,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				107.5,
+				6.5,
+				-21.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				15.5,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				107.5,
+				2.0,
+				-17.5
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				12.5,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0000076293945
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				107.5,
+				9.5,
+				-17.5
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0000076293945
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				107.5,
+				11.5,
+				-17.5
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0000076293945
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				107.5,
+				13.5,
+				-17.5
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0000076293945
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 3,
+			"pitch": 0.0,
+			"position": [
+				108.5,
+				10.5,
+				-25.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				8.0,
+				9.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2,
+			"pitch": 0.0,
+			"position": [
+				73.5,
+				0.0,
+				-7.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 3,
+			"pitch": 0.0,
+			"position": [
+				117.5,
+				-0.5,
+				-29.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3,
+			"pitch": 0.0,
+			"position": [
+				123.0,
+				-0.5,
+				-29.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 3,
+			"pitch": 0.0,
+			"position": [
+				126.0,
+				-0.5,
+				-13.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3,
+			"pitch": 0.0,
+			"position": [
+				120.0,
+				-0.5,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3,
+			"pitch": 0.0,
+			"position": [
+				113.5,
+				-0.5,
+				-15.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 4,
+			"pitch": 0.0,
+			"position": [
+				144.0,
+				2.0,
+				-29.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.5,
+				6.5,
+				8.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 45.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 4,
+			"pitch": 0.0,
+			"position": [
+				152.5,
+				-0.5,
+				-34.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 4,
+			"pitch": 0.0,
+			"position": [
+				153.0,
+				-0.5,
+				-42.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 4,
+			"pitch": 0.0,
+			"position": [
+				157.0,
+				-0.5,
+				-36.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 5,
+			"pitch": 0.0,
+			"position": [
+				176.0,
+				3.5,
+				-44.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.5,
+				6.0,
+				8.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 5,
+			"pitch": 0.0,
+			"position": [
+				189.5,
+				-0.5,
+				-41.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 5,
+			"pitch": 0.0,
+			"position": [
+				187.0,
+				-0.5,
+				-47.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 5,
+			"pitch": 0.0,
+			"position": [
+				197.0,
+				-0.5,
+				-48.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 6,
+			"pitch": 0.0,
+			"position": [
+				209.0,
+				3.0,
+				-32.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.5,
+				8.5,
+				9.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 6,
+			"pitch": 0.0,
+			"position": [
+				221.5,
+				-0.5,
+				-27.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 6,
+			"pitch": 0.0,
+			"position": [
+				217.0,
+				3.0,
+				-35.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 6,
+			"pitch": 0.0,
+			"position": [
+				215.5,
+				-0.5,
+				-29.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				131.5,
+				10.5,
+				-3.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				8.0,
+				9.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				148.0,
+				7.0,
+				1.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				143.0,
+				7.0,
+				-3.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				161.5,
+				7.0,
+				2.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				155.5,
+				7.0,
+				8.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				168.5,
+				7.0,
+				15.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				164.0,
+				7.0,
+				9.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				180.5,
+				7.0,
+				1.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 7,
+			"pitch": 0.0,
+			"position": [
+				183.0,
+				12.0,
+				13.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 8,
+			"pitch": 0.0,
+			"position": [
+				203.5,
+				10.5,
+				16.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				8.0,
+				9.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 8,
+			"pitch": 0.0,
+			"position": [
+				220.0,
+				7.0,
+				1.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 8,
+			"pitch": 0.0,
+			"position": [
+				222.5,
+				12.0,
+				13.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.09999990463257,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				35.0,
+				7.5,
+				5.0
+			],
+			"roll": 0.0,
+			"size": [
+				96.0,
+				1.0,
+				46.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": -0.00000329462773152045,
+			"position": [
+				88.5,
+				15.0,
+				-13.9999990463257
+			],
+			"roll": -180.0,
+			"size": [
+				15.0,
+				7.0,
+				5.5
+			],
+			"type": "ramp",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				82.5,
+				11.0,
+				-9.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				86.0,
+				7.5,
+				-2.5
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				8.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				190.5,
+				15.5,
+				-9.0
+			],
+			"roll": 0.0,
+			"size": [
+				218.0,
+				1.0,
+				67.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				184.0,
+				7.5,
+				-37.5
+			],
+			"roll": 0.0,
+			"size": [
+				93.0,
+				1.0,
+				30.5
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0000012743263368975,
+			"position": [
+				219.5,
+				14.5,
+				-15.0
+			],
+			"roll": 180.0,
+			"size": [
+				13.5,
+				7.5,
+				5.0
+			],
+			"type": "ramp",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				141.0,
+				7.5,
+				-22.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
 			"yaw": 0.0
 		}
 	],
