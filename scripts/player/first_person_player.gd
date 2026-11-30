@@ -275,7 +275,7 @@ func _physics_process(delta: float) -> void:
 					slide_direction = bounced.normalized()
 				break
 	if global_position.y < -20.0:
-		_respawn()
+		death_state.enter()
 	dash_display.set_dash_state(dash_charges, 3, dash_recharge_elapsed / maxf(dash_recharge_seconds, 0.001))
 
 func _movement_grounded() -> bool:
