@@ -1,0 +1,5449 @@
+{
+	"pieces": [
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				0.0,
+				-0.5,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "00ffff",
+			"pitch": 0.0,
+			"position": [
+				0.0,
+				0.0500000007450581,
+				6.0
+			],
+			"roll": 0.0,
+			"size": [
+				0.536277115345001,
+				2.14894199371338,
+				0.536277115345001
+			],
+			"type": "spawn1",
+			"yaw": 0.0
+		},
+		{
+			"color": "ffa500",
+			"pitch": 0.0,
+			"position": [
+				0.0,
+				0.0500000007450581,
+				-6.0
+			],
+			"roll": 0.0,
+			"size": [
+				0.536277115345001,
+				2.14894199371338,
+				0.536277115345001
+			],
+			"type": "spawn2",
+			"yaw": 180.0
+		},
+		{
+			"color": "ff1a26",
+			"pitch": 0.0,
+			"position": [
+				186.5,
+				-12.0,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				433.0,
+				4.0,
+				100.0
+			],
+			"type": "kill_zone",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				20.0,
+				-0.5,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				49.0,
+				-0.5,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				40.0,
+				-0.5,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				49.0,
+				-0.5,
+				10.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				60.0,
+				-0.5,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				80.0,
+				-0.5,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				96.0,
+				-0.5,
+				-5.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": 30.0000019073486
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				96.0,
+				-0.5,
+				4.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": -30.0000019073486
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				112.0,
+				-0.5,
+				14.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				112.0,
+				-0.5,
+				-15.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				151.5,
+				-0.5,
+				-15.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				132.0,
+				-0.5,
+				14.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				151.5,
+				-0.5,
+				14.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				131.5,
+				-0.5,
+				-15.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				131.5,
+				-0.5,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				167.5,
+				-0.5,
+				10.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				167.5,
+				-0.5,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				173.5,
+				-0.5,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				192.5,
+				-0.5,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				207.5,
+				-0.5,
+				-5.0
+			],
+			"roll": 0.0,
+			"size": [
+				33.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				239.5,
+				-0.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				54.0,
+				1.0,
+				17.0
+			],
+			"type": "floor",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				330.0,
+				-0.5,
+				1.0
+			],
+			"roll": 0.0,
+			"size": [
+				33.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": -0.00000683018924974
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				303.0,
+				-0.5,
+				0.5
+			],
+			"roll": 0.0,
+			"size": [
+				28.0,
+				1.0,
+				26.5
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				277.5,
+				-0.5,
+				-6.5
+			],
+			"roll": 0.0,
+			"size": [
+				33.0,
+				1.0,
+				10.0
+			],
+			"type": "floor",
+			"yaw": -30.0000076293945
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				359.5,
+				-0.5,
+				0.5
+			],
+			"roll": 0.0,
+			"size": [
+				28.0,
+				1.0,
+				26.5
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				0.0,
+				4.0,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				10.0,
+				4.0,
+				-7.75
+			],
+			"roll": 0.0,
+			"size": [
+				5.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				10.0,
+				4.0,
+				7.25
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				0.0,
+				4.0,
+				10.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				-10.0,
+				4.0,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				20.0,
+				4.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				20.0,
+				4.0,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				49.0,
+				4.0,
+				-20.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				59.0,
+				4.0,
+				-15.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				39.0,
+				4.0,
+				-15.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				34.5,
+				4.0,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				9.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				34.5,
+				4.0,
+				10.0
+			],
+			"roll": 0.0,
+			"size": [
+				9.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				30.0,
+				4.0,
+				7.25
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				30.0,
+				4.0,
+				-7.75
+			],
+			"roll": 0.0,
+			"size": [
+				5.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				59.0,
+				4.0,
+				15.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				49.0,
+				4.0,
+				20.0
+			],
+			"roll": 0.0,
+			"size": [
+				20.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				39.0,
+				4.0,
+				15.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				64.5,
+				4.0,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				11.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				70.0,
+				4.0,
+				-7.75
+			],
+			"roll": 0.0,
+			"size": [
+				5.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				70.0,
+				4.0,
+				7.25
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				64.5,
+				4.0,
+				10.0
+			],
+			"roll": 0.0,
+			"size": [
+				11.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				78.433,
+				4.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				17.366,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				78.433,
+				4.0,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				17.366,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				94.433,
+				4.0,
+				-9.8688
+			],
+			"roll": 0.0,
+			"size": [
+				17.9752,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				102.5359,
+				4.0,
+				-3.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -150.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				102.5359,
+				4.0,
+				2.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				94.433,
+				4.0,
+				8.8688
+			],
+			"roll": 0.0,
+			"size": [
+				17.9752,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 150.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				116.683,
+				4.0,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.134,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				131.75,
+				4.0,
+				24.5
+			],
+			"roll": 0.0,
+			"size": [
+				60.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				102.0,
+				4.0,
+				18.8688
+			],
+			"roll": 0.0,
+			"size": [
+				11.7624,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				131.75,
+				4.0,
+				-25.5
+			],
+			"roll": 0.0,
+			"size": [
+				60.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				116.683,
+				4.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				20.134,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				102.0,
+				4.0,
+				-19.8688
+			],
+			"roll": 0.0,
+			"size": [
+				11.7624,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				161.5,
+				4.0,
+				-22.75
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				147.0,
+				4.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				21.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				147.0,
+				4.0,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				21.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				161.5,
+				4.0,
+				22.25
+			],
+			"roll": 0.0,
+			"size": [
+				5.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				126.5,
+				4.0,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				136.5,
+				4.0,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				177.5,
+				4.0,
+				15.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				169.5,
+				4.0,
+				20.0
+			],
+			"roll": 0.0,
+			"size": [
+				16.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				157.5,
+				4.0,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				169.5,
+				4.0,
+				-20.0
+			],
+			"roll": 0.0,
+			"size": [
+				16.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				177.5,
+				4.0,
+				-15.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				180.5,
+				4.0,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				183.5,
+				4.0,
+				-7.75
+			],
+			"roll": 0.0,
+			"size": [
+				5.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				183.5,
+				4.0,
+				7.25
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				180.5,
+				4.0,
+				10.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				193.0,
+				4.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				19.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				193.0,
+				4.0,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				19.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				202.5,
+				4.0,
+				8.0
+			],
+			"roll": 0.0,
+			"size": [
+				7.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				234.5,
+				16.5,
+				-21.5
+			],
+			"roll": 0.0,
+			"size": [
+				64.5,
+				35.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				212.5,
+				4.0,
+				3.5
+			],
+			"roll": 0.0,
+			"size": [
+				16.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				207.5,
+				4.0,
+				11.5
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				239.5,
+				16.5,
+				-4.5
+			],
+			"roll": 0.0,
+			"size": [
+				54.5,
+				34.5,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				266.5,
+				4.0,
+				-20.0622
+			],
+			"roll": 0.0,
+			"size": [
+				3.3756,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				266.5,
+				4.0,
+				-5.7887
+			],
+			"roll": 0.0,
+			"size": [
+				3.0774,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				331.25,
+				4.0,
+				-4.0
+			],
+			"roll": 0.0,
+			"size": [
+				29.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				331.25,
+				4.0,
+				6.0
+			],
+			"roll": 0.0,
+			"size": [
+				29.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				303.0,
+				4.0,
+				-12.75
+			],
+			"roll": 0.0,
+			"size": [
+				28.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				317.0,
+				4.0,
+				-8.375
+			],
+			"roll": 0.0,
+			"size": [
+				9.25,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				317.0,
+				4.0,
+				9.875
+			],
+			"roll": 0.0,
+			"size": [
+				8.25,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				303.0,
+				4.0,
+				13.75
+			],
+			"roll": 0.0,
+			"size": [
+				28.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				289.0,
+				4.0,
+				9.8315
+			],
+			"roll": 0.0,
+			"size": [
+				8.337,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				289.0,
+				4.0,
+				-9.192
+			],
+			"roll": 0.0,
+			"size": [
+				7.616,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				277.75,
+				4.0,
+				-12.1292
+			],
+			"roll": 0.0,
+			"size": [
+				26.4808,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				277.75,
+				4.0,
+				-0.5822
+			],
+			"roll": 0.0,
+			"size": [
+				26.4808,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 150.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				359.5,
+				4.0,
+				-12.75
+			],
+			"roll": 0.0,
+			"size": [
+				28.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				373.5,
+				4.0,
+				0.5
+			],
+			"roll": 0.0,
+			"size": [
+				27.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				359.5,
+				4.0,
+				13.75
+			],
+			"roll": 0.0,
+			"size": [
+				28.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				345.5,
+				4.0,
+				9.875
+			],
+			"roll": 0.0,
+			"size": [
+				8.25,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				345.5,
+				4.0,
+				-8.375
+			],
+			"roll": 0.0,
+			"size": [
+				9.25,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				18.5,
+				2.5,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				9.5,
+				9.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				76.5,
+				2.5,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				9.5,
+				9.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				190.0,
+				2.5,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				9.5,
+				9.0
+			],
+			"type": "encounter_trigger",
+			"yaw": 0.0
+		},
+		{
+			"color": "36d9b4",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				286.0,
+				2.5,
+				-2.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				9.5,
+				9.0
+			],
+			"type": "encounter_trigger",
+			"yaw": -15.0000019073486
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				35.5,
+				0.0,
+				-6.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				34.0,
+				0.0,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				34.0,
+				0.0,
+				8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				43.0,
+				0.0,
+				-7.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				45.5,
+				0.0,
+				8.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				54.0,
+				0.0,
+				-12.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				54.0,
+				0.0,
+				10.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				65.0,
+				0.0,
+				-6.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				43.0,
+				0.0,
+				-15.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				43.0,
+				0.0,
+				15.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				49.5,
+				4.5,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 1.0,
+			"pitch": 0.0,
+			"position": [
+				65.0,
+				0.0,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				108.0,
+				0.0,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				108.0,
+				0.0,
+				10.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				130.0,
+				0.0,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				132.0,
+				0.0,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				148.0,
+				0.0,
+				10.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				130.0,
+				0.0,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				150.0,
+				0.0,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				150.0,
+				0.0,
+				-15.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				108.0,
+				0.0,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				108.0,
+				0.0,
+				18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				130.0,
+				0.0,
+				18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				150.0,
+				0.0,
+				15.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				216.0,
+				19.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				216.0,
+				19.0,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				224.5,
+				7.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				224.5,
+				7.5,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				242.5,
+				14.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				242.5,
+				14.5,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				263.5,
+				11.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				263.5,
+				11.5,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				257.5,
+				25.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				257.5,
+				25.0,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				216.0,
+				19.0,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				224.5,
+				7.5,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				242.5,
+				14.5,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				263.5,
+				11.5,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 3.0,
+			"pitch": 0.0,
+			"position": [
+				257.5,
+				25.0,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				295.0,
+				0.0,
+				-3.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				297.0,
+				0.0,
+				8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				310.5,
+				0.0,
+				-7.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				307.0,
+				0.0,
+				-3.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				330.0,
+				0.0,
+				-2.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				296.5,
+				0.0,
+				-6.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				305.0,
+				0.0,
+				5.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 4.0,
+			"pitch": 0.0,
+			"position": [
+				317.0,
+				0.0,
+				3.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				49.0,
+				1.0,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				9.0,
+				7.5,
+				8.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				44.0,
+				1.0,
+				2.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				46.0,
+				1.0,
+				4.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				48.0,
+				1.0,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				52.5,
+				1.0,
+				4.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				54.0,
+				1.0,
+				3.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				54.0,
+				1.0,
+				-0.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				44.5,
+				0.5,
+				-4.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				2.5,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				53.0,
+				1.5,
+				-5.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				51.0,
+				0.5,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				50.5,
+				4.5,
+				-1.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				49.0,
+				4.5,
+				-2.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				44.5,
+				1.5,
+				3.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				3.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				44.0,
+				1.0,
+				-2.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.5,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				48.0,
+				0.5,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				4.5,
+				6.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": -12.952540397644,
+			"position": [
+				40.5,
+				2.0,
+				-9.5
+			],
+			"roll": 7.63073873519897,
+			"size": [
+				2.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 59.1325263977051
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": -25.6589050292969,
+			"position": [
+				33.0,
+				2.0,
+				-8.5
+			],
+			"roll": 16.1021137237549,
+			"size": [
+				2.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 56.3099365234375
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": -0.00000125223903069,
+			"position": [
+				29.5,
+				2.0,
+				-2.0
+			],
+			"roll": 30.0000019073486,
+			"size": [
+				7.0,
+				1.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 30.0000019073486,
+			"position": [
+				25.5,
+				2.0,
+				1.0
+			],
+			"roll": 30.0000019073486,
+			"size": [
+				8.0,
+				1.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				26.5,
+				1.0,
+				3.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.5,
+				2.0,
+				1.5
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				62.0,
+				2.5,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				5.0,
+				4.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				58.0,
+				2.5,
+				-15.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				5.0,
+				5.0
+			],
+			"type": "wall",
+			"yaw": 30.0000019073486
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				43.5,
+				2.5,
+				19.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				5.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				72.0,
+				2.5,
+				-7.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				5.0,
+				4.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				74.0,
+				2.5,
+				5.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				5.0,
+				4.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				57.0,
+				1.5,
+				18.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				51.0,
+				1.5,
+				-15.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				67.0,
+				1.5,
+				8.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				67.0,
+				1.5,
+				-8.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				40.5,
+				1.5,
+				18.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				71.0,
+				1.5,
+				6.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				73.0,
+				1.5,
+				-2.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				40.0,
+				1.5,
+				10.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				60.5,
+				1.0,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				3.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				66.0,
+				1.0,
+				6.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				70.0,
+				1.0,
+				-4.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				73.0,
+				1.0,
+				8.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				59.5,
+				0.5,
+				9.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				1.0,
+				3.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				58.0,
+				0.5,
+				16.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				1.0,
+				3.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				49.0,
+				1.5,
+				12.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 60.0000038146973
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": -12.952540397644,
+			"position": [
+				41.0,
+				1.5,
+				-18.0
+			],
+			"roll": -7.63074016571045,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 30.8674793243408
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				28.0,
+				3.0,
+				3.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				6.0,
+				4.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				34.5,
+				1.0,
+				-2.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.5,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				35.5,
+				1.0,
+				-1.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				112.0,
+				1.5,
+				-22.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				123.0,
+				1.0,
+				-22.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				2.0,
+				3.0
+			],
+			"type": "cube",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				140.0,
+				1.5,
+				-22.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				153.0,
+				1.5,
+				-22.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				3.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				159.0,
+				1.5,
+				-22.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				110.5,
+				1.5,
+				22.5
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				123.5,
+				1.0,
+				22.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				2.0,
+				3.0
+			],
+			"type": "cube",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				140.5,
+				1.5,
+				19.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				149.5,
+				1.5,
+				21.5
+			],
+			"roll": 0.0,
+			"size": [
+				4.5,
+				4.5,
+				5.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				159.0,
+				1.5,
+				22.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				165.0,
+				1.5,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				3.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				165.0,
+				1.5,
+				18.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				3.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				174.0,
+				1.0,
+				-18.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				2.0,
+				3.0
+			],
+			"type": "cube",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				174.0,
+				1.5,
+				18.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				179.0,
+				1.5,
+				-12.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				179.0,
+				4.0,
+				-12.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.5,
+				2.0,
+				1.5
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				179.0,
+				1.5,
+				12.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				179.0,
+				4.0,
+				12.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.5,
+				2.0,
+				1.5
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				112.0,
+				1.5,
+				-8.5
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				120.0,
+				1.25,
+				-7.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				2.5,
+				2.5
+			],
+			"type": "cube",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				113.0,
+				1.5,
+				6.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				4.0,
+				3.5
+			],
+			"type": "cover",
+			"yaw": -30.0000019073486
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				120.0,
+				1.25,
+				6.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				2.5,
+				2.5
+			],
+			"type": "cube",
+			"yaw": -30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				123.0,
+				1.5,
+				-7.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				124.0,
+				4.0,
+				-7.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				123.0,
+				1.5,
+				7.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				124.0,
+				4.5,
+				7.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				3.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				139.0,
+				1.5,
+				-7.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				139.0,
+				1.5,
+				7.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				3.0,
+				2.5
+			],
+			"type": "cube",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				142.0,
+				1.5,
+				-7.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				4.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				143.0,
+				1.0,
+				7.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				159.5,
+				1.5,
+				2.5
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				154.0,
+				1.0,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				2.0,
+				2.5
+			],
+			"type": "cube",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				158.5,
+				1.5,
+				-7.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				155.0,
+				1.5,
+				6.5
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -135.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				159.0,
+				1.25,
+				-1.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				2.5,
+				2.5
+			],
+			"type": "cube",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				118.5,
+				4.0,
+				21.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				133.5,
+				4.0,
+				7.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				135.5,
+				4.0,
+				-9.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 105.000007629395
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				117.0,
+				4.0,
+				-21.5
+			],
+			"roll": 0.0,
+			"size": [
+				8.5,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 120.000007629395
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				174.0,
+				4.0,
+				-7.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				168.0,
+				2.0,
+				6.5
+			],
+			"roll": 0.0,
+			"size": [
+				5.5,
+				4.0,
+				5.5
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				165.5,
+				1.5,
+				8.0
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -135.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				170.5,
+				1.5,
+				9.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				147.0,
+				4.0,
+				19.5
+			],
+			"roll": 0.0,
+			"size": [
+				10.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 75.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				162.5,
+				0.0,
+				15.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				162.5,
+				0.0,
+				-6.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e45b5b",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				164.5,
+				0.0,
+				-15.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "pursuer_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "e6ac45",
+			"encounter_id": 2.0,
+			"pitch": 0.0,
+			"position": [
+				170.0,
+				0.0,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				2.1,
+				1.0
+			],
+			"type": "gunner_spawn",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				100.0,
+				3.25,
+				-11.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				6.5,
+				2.5
+			],
+			"type": "cube",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				101.5,
+				3.0,
+				10.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				6.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				127.5,
+				3.5,
+				-15.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				7.0,
+				2.5
+			],
+			"type": "cube",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				145.0,
+				3.0,
+				-14.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				6.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				164.0,
+				3.5,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				7.0,
+				3.0
+			],
+			"type": "cube",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				172.0,
+				3.25,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				6.5,
+				2.5
+			],
+			"type": "cube",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				177.0,
+				3.0,
+				-5.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				6.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				169.0,
+				3.0,
+				-5.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				6.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				95.5,
+				3.0,
+				2.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				6.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				203.0,
+				16.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				16.0,
+				35.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				266.5,
+				21.0,
+				-13.5
+			],
+			"roll": 0.0,
+			"size": [
+				17.5,
+				25.5,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				215.5,
+				18.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				16.5
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				218.5,
+				20.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				212.5,
+				20.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				257.0,
+				24.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				16.5
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				254.0,
+				26.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				260.0,
+				26.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				243.0,
+				14.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				16.5
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				240.0,
+				16.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				246.0,
+				16.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				224.5,
+				7.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				16.5
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				221.5,
+				9.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				227.5,
+				9.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				263.5,
+				10.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				16.5
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				260.5,
+				12.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				266.5,
+				12.5,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				18.0,
+				1.0,
+				0.5
+			],
+			"type": "wall",
+			"yaw": 90.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				235.0,
+				10.0,
+				-17.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				6.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				253.5,
+				3.0,
+				-14.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				6.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				210.5,
+				11.0,
+				-9.5
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				6.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				237.0,
+				24.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				1.0,
+				6.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				220.0,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				210.5,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				220.0,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				229.5,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				229.5,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				239.0,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				239.0,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				248.5,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				248.5,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				258.0,
+				17.0,
+				-20.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				220.0,
+				17.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				229.5,
+				17.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				239.0,
+				17.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				248.5,
+				17.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				258.0,
+				17.0,
+				-5.5
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				34.0,
+				1.0
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				291.5,
+				4.0,
+				3.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 60.0000038146973
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				315.0,
+				4.0,
+				-1.5
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 60.0000038146973
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				311.5,
+				4.0,
+				12.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 150.000015258789
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				303.5,
+				4.0,
+				-10.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				8.0,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -104.999984741211
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				325.5,
+				2.5,
+				-1.0
+			],
+			"roll": 0.0,
+			"size": [
+				1.0,
+				5.0,
+				6.0
+			],
+			"type": "wall",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				295.0,
+				1.5,
+				-11.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				295.0,
+				1.5,
+				11.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				308.0,
+				1.5,
+				-11.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				308.0,
+				1.5,
+				11.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				314.0,
+				1.5,
+				-11.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				314.0,
+				1.5,
+				11.0
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				350.0,
+				1.5,
+				-11.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				350.0,
+				1.5,
+				11.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -15.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				360.0,
+				1.5,
+				-11.5
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				301.0,
+				1.5,
+				2.5
+			],
+			"roll": 0.0,
+			"size": [
+				4.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				370.0,
+				1.5,
+				-11.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				370.0,
+				1.5,
+				11.5
+			],
+			"roll": 0.0,
+			"size": [
+				3.0,
+				3.0,
+				2.0
+			],
+			"type": "cover",
+			"yaw": -45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				300.0,
+				1.0,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 30.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				301.0,
+				1.5,
+				1.5
+			],
+			"roll": 0.0,
+			"size": [
+				2.5,
+				3.0,
+				2.5
+			],
+			"type": "cube",
+			"yaw": 45.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				367.0,
+				1.0,
+				1.0
+			],
+			"roll": 0.0,
+			"size": [
+				2.0,
+				2.0,
+				2.0
+			],
+			"type": "cube",
+			"yaw": 15.0
+		},
+		{
+			"color": "f7d548",
+			"pitch": 0.0,
+			"position": [
+				359.0,
+				2.5,
+				2.0
+			],
+			"roll": 0.0,
+			"size": [
+				5.0,
+				4.5,
+				4.5
+			],
+			"type": "cube",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				314.5,
+				4.0,
+				3.5
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				4.5,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 120.000007629395
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				300.5,
+				5.5,
+				1.0
+			],
+			"roll": 0.0,
+			"size": [
+				6.0,
+				4.5,
+				1.0
+			],
+			"type": "wall",
+			"yaw": 105.000007629395
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				96.0,
+				8.5,
+				0.0
+			],
+			"roll": 0.0,
+			"size": [
+				212.5,
+				1.0,
+				53.5
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				207.5,
+				8.5,
+				4.0
+			],
+			"roll": 0.0,
+			"size": [
+				10.5,
+				1.0,
+				18.0
+			],
+			"type": "platform",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				206.0,
+				21.0,
+				-4.5
+			],
+			"roll": 0.0,
+			"size": [
+				16.0,
+				24.5,
+				1.0
+			],
+			"type": "wall",
+			"yaw": -180.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				234.0,
+				33.0,
+				-13.0
+			],
+			"roll": 0.0,
+			"size": [
+				65.0,
+				1.0,
+				20.0
+			],
+			"type": "floor",
+			"yaw": 0.0
+		},
+		{
+			"color": "b8bfc9",
+			"pitch": 0.0,
+			"position": [
+				321.0,
+				8.5,
+				-5.0
+			],
+			"roll": 0.0,
+			"size": [
+				108.0,
+				1.0,
+				42.5
+			],
+			"type": "floor",
+			"yaw": 0.0
+		}
+	],
+	"version": 1
+}
