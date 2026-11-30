@@ -5,3 +5,4 @@
 [node name="CampaignLevel2" type="Node3D"]
 script = ExtResource("1_p1ck3")
 map_path = "res://Afterburn Maps/s_lvl2.json"
+next_level_scene = "res://scenes/campaign/campaign_level_3.tscn"
