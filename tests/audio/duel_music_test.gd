@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MUSIC = preload("res://scripts/audio/crossfade_music.gd")
-const TRACK = preload("res://music/telemist - envy.mp3")
+const TRACK = preload("res://assets/music/telemist - envy.mp3")
 var failures := 0
 var overlaps := 0
 var completions := 0

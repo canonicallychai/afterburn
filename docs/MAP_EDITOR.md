@@ -4,11 +4,11 @@
 
 Run the project and choose **DEV MAP EDITOR** from the training menu. Add pieces from the two-column visual palette; each tile has an isometric thumbnail, a name, and a size tooltip. Click a tile to place that piece at the view center; click pieces in the 3D view or select them in the list (yellow highlights the selection). Drag the selected piece to move it on a horizontal plane at its current height. Use **Move / Rotate / Scale** in the viewport toolbar: drag the red X, green Y, or blue Z handles to move; red, green, and blue rings rotate around world X, Y, and Z respectively; square handles resize dimensions along the piece's local axes. Spawn markers have a fixed player-size preview, so scale geometry rather than spawns. The **Snap** slider selects **0 (Off), 0.5, 1, or 2 units** for placement, movement, and sizing. Rotation uses 15-degree increments while snapping is enabled. Each drag is one undo step; Esc cancels a drag. Numeric field arrows remain available for position, dimensions, pitch, yaw, and roll. Duplicate/Delete and Undo/Redo are available. Hold **right mouse** and drag to orbit, **middle mouse** to pan, and scroll the **wheel** to zoom. Focus Selected centers the camera on a piece; view and zoom buttons also remain available. A ground grid provides a scale reference. To build farther away, move a piece with X/Y/Z and focus it: new pieces are added at the view center. Each player can have only one spawn: its palette tile selects and focuses the existing spawn, and Duplicate/Ctrl+D cannot copy it. If deleted, its tile adds a replacement. Loading files with duplicate player spawns is rejected. Cyan/orange blocks mark the two spawns; translucent red shows lethal volumes. Player modules are fixed-size capsule references for sizing the world; their dimensions are read-only and do not scale gameplay players.
 
-Name the map and click **Save map**. Select a saved filename and click **Load selected map** to reopen it. Maps are versioned JSON in `Afterburn Maps/` (`res://Afterburn Maps`), separate from source scenes. Existing saves require overwrite confirmation. New/load/menu actions confirm before discarding the current view. Validation checks required pieces; playtest clearance and collisions yourself.
+Name the map and click **Save map**. Select a saved filename and click **Load selected map** to reopen it. Maps are versioned JSON in `maps/` (`res://maps`), separate from source scenes. Existing saves require overwrite confirmation. New/load/menu actions confirm before discarding the current view. Validation checks required pieces; playtest clearance and collisions yourself.
 
 **PLAYTEST DUEL** runs the current edits immediately; press Esc to release the mouse, then click **STOP PLAYTEST / Return to map editor** to continue editing. Playtesting retains your edits but does not save them automatically. Both mouse tools and buttons are available for editing; actual duel movement still uses normal gameplay controls.
 
-The entry is available when running from Godot or an export with the custom `dev_maps` feature. Normal exports hide the entry and block direct editor entry. JSON maps use a fixed list of piece types and bounded numeric fields. They are not automatically published or converted to scene files. Saved maps in `Afterburn Maps/` (`res://Afterburn Maps`) appear in the 1v1 map selector.
+The entry is available when running from Godot or an export with the custom `dev_maps` feature. Normal exports hide the entry and block direct editor entry. JSON maps use a fixed list of piece types and bounded numeric fields. They are not automatically published or converted to scene files. Saved maps in `maps/` (`res://maps`) appear in the 1v1 map selector.
 
 ## Godot scene workflow
 
@@ -26,11 +26,11 @@ The plugin is enabled in project.godot. If the Tools entries are absent, enable 
 
 Validation checks scene structure, required spawn markers, spawn scale/separation, a nonempty geometry container, and a named kill zone. It does not prove that geometry has valid collision or that spawns and routes are clear. Playtest both sides, dash/slide routes, cover, falls, and round resets. The starter floor is 20 by 20 units; expand as needed for fast movement. CSG is intended for blockouts; detailed art and optimized static meshes can replace it later.
 
-Scene maps run directly from the Godot editor. Runtime JSON maps saved in `Afterburn Maps/` (`res://Afterburn Maps`) are available through the game's 1v1 map selector. This uses the existing local duel runtime; online synchronization remains separate work.
+Scene maps run directly from the Godot editor. Runtime JSON maps saved in `maps/` (`res://maps`) are available through the game's 1v1 map selector. This uses the existing local duel runtime; online synchronization remains separate work.
 
 ## Save/load and keyboard shortcuts
 
-Save, Save As, Open, Undo, and Redo are always available above the viewport. **Open** browses saved JSON maps; **Save As** lets you choose a new filename. Ctrl+S updates the current named map without another overwrite prompt; replacing a different existing map still asks. Save As uses the file dialog's overwrite confirmation. Files default to `Afterburn Maps/` (`res://Afterburn Maps`).
+Save, Save As, Open, Undo, and Redo are always available above the viewport. **Open** browses saved JSON maps; **Save As** lets you choose a new filename. Ctrl+S updates the current named map without another overwrite prompt; replacing a different existing map still asks. Save As uses the file dialog's overwrite confirmation. Files default to `maps/` (`res://maps`).
 
 | Shortcut | Action |
 |---|---|
@@ -48,7 +48,7 @@ Command can replace Ctrl on macOS. Text and numeric inputs keep their own editin
 
 ## Using a saved map in 1v1
 
-Save your map, return to the training menu, and choose **1v1 TEST**. Select your saved map and press **START 1v1**. The list includes the original **Default arena**; **Refresh maps** rescans `Afterburn Maps/` (`res://Afterburn Maps`). Valid custom maps use their own geometry, two player spawns, and kill zone, with the existing first-to-5 scoring and round resets. Invalid maps show an error and cannot start. Saved files are checked again at launch. This launches the local duel mode; it does not add online multiplayer.
+Save your map, return to the training menu, and choose **1v1 TEST**. Select your saved map and press **START 1v1**. The list includes the original **Default arena**; **Refresh maps** rescans `maps/` (`res://maps`). Valid custom maps use their own geometry, two player spawns, and kill zone, with the existing first-to-5 scoring and round resets. Invalid maps show an error and cannot start. Saved files are checked again at launch. This launches the local duel mode; it does not add online multiplayer.
 
 ## Object colors
 
@@ -136,6 +136,6 @@ Under **World Lighting > Sky preset**, choose **Blue Day**, **Cotton Candy Dawn*
 
 ## Sharing maps through Git
 
-When running from Godot, new maps save in the project's **Afterburn Maps/** folder. JSON files here can be reviewed, committed, and pushed with the game; saving does not automatically run Git. The editor and 1v1 selector use the same file discovery. Legacy `user://maps` saves remain available as a fallback, with project files preferred for duplicate filenames. The current `protoduel.json` save was moved into the project folder without changing its contents.
+When running from Godot, new maps save in the project's **maps/** folder. JSON files here can be reviewed, committed, and pushed with the game; saving does not automatically run Git. The editor and 1v1 selector use the same file discovery. Legacy `user://maps` saves remain available as a fallback, with project files preferred for duplicate filenames. The current `protoduel.json` save was moved into the project folder without changing its contents.
 
-Open/Save As start in this folder. Exports load bundled project maps and use a writable **Afterburn Maps** folder next to the executable for new saves. Include `Afterburn Maps/*.json` in the export preset's non-resource file filter so maps ship with packaged games.
+Open/Save As start in this folder. Exports load bundled project maps from `res://maps` and save custom maps to `user://maps`, outside the application bundle. Existing Windows-side **Afterburn Maps** folders remain readable as a fallback. Include `maps/*.json` in the export preset's non-resource file filter so maps ship with packaged games.

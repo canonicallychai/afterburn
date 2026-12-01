@@ -5,7 +5,7 @@ signal damaged(amount: float)
 
 var health: float = 150.0
 var blocked_shots: int = 0
-const PARRY_SOUND := preload("res://sound_effects/parry_success.wav")
+const PARRY_SOUND := preload("res://assets/sound_effects/parry_success.wav")
 var parry_sound: AudioStreamPlayer
 
 const PARRY_SPARKS := preload("res://scripts/combat/parry_sparks.gd")

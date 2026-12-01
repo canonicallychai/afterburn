@@ -73,7 +73,7 @@ func test_legacy_maps() -> void:
 
 	var legacy_map: Variant = JSON.parse_string(
 		FileAccess.get_file_as_string(
-			"res://Afterburn Maps/s_lvlattempt2.json"
+			"res://maps/s_lvlattempt2.json"
 		)
 	)
 

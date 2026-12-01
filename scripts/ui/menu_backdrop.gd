@@ -1,7 +1,7 @@
 extends Control
 ## A scenery-only world. Menu navigation never recreates or pauses its camera.
 const DOCUMENT = preload("res://scripts/maps/map_document.gd")
-const MAP_ROOT := "res://Afterburn Maps/"
+const MAP_ROOT := "res://maps/"
 const FADE_SECONDS := 0.65
 const PREVIEW_FADE_SECONDS := 0.18
 const LEVEL_MAPS := ["s_lvlattempt2.json", "s_lvl2.json", "s_lvl3.json"]

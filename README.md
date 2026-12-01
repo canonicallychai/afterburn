@@ -34,7 +34,7 @@ SINGLEPLAYER switches the same menu to three right-aligned level buttons after a
 - Separate viewmodel rendering, muzzle flashes, tracers, metallic parry sparks, and hit effects.
 - Movement/combat training scenes, pause navigation, and saved graphics settings.
 
-The **1v1 TEST** menu entry opens a map selector offering the default arena and saved maps from `Afterburn Maps/` (`res://Afterburn Maps`), then starts a local first-to-5 duel with two persistent players. Tab transfers local control; V shows the other POV; H toggles capsule overlays; R restarts the round or starts a rematch after match end. Both players can move, dash, slide, shoot, swing, and parry, with independent health and resources. Knockouts stop the round and reset both players after five seconds; the winning score ends the match. Opponents are monochrome in both POVs. Characters are scaled up 25%, and sword forward reach is 4 units. See [local 1v1 combat and independent input](docs/DUEL.md) for rules, checks, and the input interface intended for future online control.
+The **1v1 TEST** menu entry opens a map selector offering the default arena and saved maps from `maps/` (`res://maps`), then starts a local first-to-5 duel with two persistent players. Tab transfers local control; V shows the other POV; H toggles capsule overlays; R restarts the round or starts a rematch after match end. Both players can move, dash, slide, shoot, swing, and parry, with independent health and resources. Knockouts stop the round and reset both players after five seconds; the winning score ends the match. Opponents are monochrome in both POVs. Characters are scaled up 25%, and sword forward reach is 4 units. See [local 1v1 combat and independent input](docs/DUEL.md) for rules, checks, and the input interface intended for future online control.
 
 Campaign progression, multiplayer, wall-running, ground-pounding, and audio are not implemented. Some movement-lab geometry retains names from earlier experiments.
 
@@ -60,7 +60,7 @@ Pause menus use a centered PAUSED title with RESUME, OPTIONS, and LEAVE, matchin
 
 ## Graphics settings
 
-Open Graphics settings from the selector or pause menu. Controls include VSync, FPS cap, window mode, window resolution, volume, music volume, sound effects volume, and a live FPS counter. Music files go in `music/`; tracks are assigned to specific screens separately. Apply saves to `user://graphics.cfg`; Back discards unapplied changes. Native display behavior and visual effects need interactive playtesting.
+Open Graphics settings from the selector or pause menu. Controls include VSync, FPS cap, window mode, window resolution, volume, music volume, sound effects volume, and a live FPS counter. Music files go in `assets/music/`; tracks are assigned to specific screens separately. Apply saves to `user://graphics.cfg`; Back discards unapplied changes. Native display behavior and visual effects need interactive playtesting.
 
 ## Verification
 
@@ -96,9 +96,13 @@ The retrospective records describe the implementation when recorded; they are no
 
 Choose **DEV MAP EDITOR** in game to build, save, load, and playtest maps using buttons. Available from Godot or exports with the `dev_maps` feature. For scene-based editing, duplicate `scenes/maps/duel_template.tscn`. See [map editing](docs/MAP_EDITOR.md).
 
-1v1 gameplay uses `music/telemist - envy.mp3` through the Music bus, with a two-second equal-power crossfade at every loop. Playback continues between rounds and while paused, and stops when leaving the arena.
+1v1 gameplay uses `assets/music/telemist - envy.mp3` through the Music bus, with a two-second equal-power crossfade at every loop. Playback continues between rounds and while paused, and stops when leaving the arena.
 
 Campaign checkpoints are recorded after each cleared area. Death restores the last safe grounded position at that clear, full health, and completed encounters; the unfinished encounter resets. RETRY starts the whole level over. Checkpoints are scoped to the current level and map, including editor campaign playtests.
+
+## Windows and macOS builds
+
+Shared presets export Windows x86_64 and macOS universal builds from this project. Install matching Godot export templates, then use **Project > Export** or `tools/build.ps1`. Output goes to ignored `builds/windows/` and `builds/macos/`. See [build instructions](docs/BUILDING.md).
 
 ## Music credits
 

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://do7lkb1d6qfgd"
+path="res://.godot/imported/MAB-502 - It won't come back.mp3-4f941c5db52e351a40a3ca0c5f57db80.mp3str"
+
+[deps]
+
+source_file="res://assets/music/MAB-502 - It won't come back.mp3"
+dest_files=["res://.godot/imported/MAB-502 - It won't come back.mp3-4f941c5db52e351a40a3ca0c5f57db80.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

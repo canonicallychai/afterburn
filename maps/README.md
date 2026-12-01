@@ -7,8 +7,8 @@ and pushed with the rest of the repository. Saving a map does not commit or push
 `protoduel.json` is the existing map moved from Godot's local user-data folder.
 Its contents were preserved byte for byte.
 
-For packaged games, include `Afterburn Maps/*.json` in the export preset's
-non-resource file filters. Packaged dev builds save new maps to an `Afterburn Maps`
-folder next to the executable, since bundled project resources are read-only.
-Legacy local saves remain readable as a fallback, but repository maps take priority
-when filenames match.
+For packaged games, include `maps/*.json` in the export preset's
+non-resource file filters. Packaged builds save new maps to `user://maps`, outside the installed game
+and macOS application bundle. Custom maps take priority over bundled maps
+with the same filename. Legacy Windows-side `Afterburn Maps` folders remain
+readable as a fallback.

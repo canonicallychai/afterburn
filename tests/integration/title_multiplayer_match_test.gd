@@ -89,7 +89,7 @@ func run() -> void:
     await create_timer(0.3).timeout
     menu.start_button.pressed.emit()
     check(net.state == "idle", "Client cannot initiate a match")
-    var map_info: Dictionary = net.describe_map("res://Afterburn Maps/protoduel.json")
+    var map_info: Dictionary = net.describe_map("res://maps/protoduel.json")
     var prepare := {"type": "prepare", "protocol": 1, "lobby": 900, "token": "client-start", "map": "protoduel.json", "hash": map_info.hash, "physics_hz": Engine.physics_ticks_per_second}
     net.receive_packet(202, prepare)
     check(net.state == "preparing", "Client verifies the host's protoduel map")

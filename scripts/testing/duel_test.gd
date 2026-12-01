@@ -2,7 +2,7 @@ extends Node3D
 ## Two persistent local actors; Tab transfers control without moving either actor.
 const PLAYER := preload("res://scenes/player/first_person_player.tscn")
 const AVATAR := preload("res://scripts/player/animation/world_character.gd")
-const DUEL_TRACK := preload("res://music/telemist - envy.mp3")
+const DUEL_TRACK := preload("res://assets/music/telemist - envy.mp3")
 const MUSIC_PLAYER := preload("res://scripts/audio/crossfade_music.gd")
 var duel_music: Node
 

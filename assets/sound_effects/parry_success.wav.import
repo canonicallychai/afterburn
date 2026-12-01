@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dt1u2dx3sb5sl"
-path="res://.godot/imported/parry_success.wav-1076cb89243dad60d61f67582086ce33.sample"
+path="res://.godot/imported/parry_success.wav-c2bfc9d9a3147ee082ec38ad2622cc71.sample"
 
 [deps]
 
-source_file="res://sound_effects/parry_success.wav"
-dest_files=["res://.godot/imported/parry_success.wav-1076cb89243dad60d61f67582086ce33.sample"]
+source_file="res://assets/sound_effects/parry_success.wav"
+dest_files=["res://.godot/imported/parry_success.wav-c2bfc9d9a3147ee082ec38ad2622cc71.sample"]
 
 [params]
 

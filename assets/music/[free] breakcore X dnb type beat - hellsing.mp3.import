@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b5wckgsehnfrv"
+path="res://.godot/imported/[free] breakcore X dnb type beat - hellsing.mp3-45f3402d9dcd0b95c1616bf5895c5dfe.mp3str"
+
+[deps]
+
+source_file="res://assets/music/[free] breakcore X dnb type beat - hellsing.mp3"
+dest_files=["res://.godot/imported/[free] breakcore X dnb type beat - hellsing.mp3-45f3402d9dcd0b95c1616bf5895c5dfe.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

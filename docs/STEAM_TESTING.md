@@ -47,7 +47,7 @@ incompatible protocol versions under App ID 480.
 
 After both players are ready, the host chooses a map and clicks **Start 1v1**.
 Both PCs must have exactly the same JSON file (including filename) in
-their `Afterburn Maps` folder. The guest compares its file's SHA-256 against the
+their writable `user://maps` folder (or project `maps/` folder when running from the editor). The guest compares its file's SHA-256 against the
 host's before loading; mismatch or missing files return an error instead of
 starting different worlds. There is no automatic map transfer yet. The default
 arena is also available and requires no saved map file.

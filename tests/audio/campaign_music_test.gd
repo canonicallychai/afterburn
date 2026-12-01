@@ -14,7 +14,7 @@ func run() -> void:
     root.add_child(level)
     current_scene = level
     var music = level.level_music
-    check(music != null and music.running and music.stream.resource_path == "res://music/RFM Beats - 3 minute.mp3", "Campaign level 1 plays the new track")
+    check(music != null and music.running and music.stream.resource_path == "res://assets/music/RFM Beats - 3 minute.mp3", "Campaign level 1 plays the new track")
     check(is_equal_approx(db_to_linear(music.volume_db), 0.1) and music.voices[0].bus == "Music", "Campaign music uses 10 percent base volume and the Music bus")
     check(music.crossfade_seconds == 2.0 and not music.stream.loop, "Campaign music uses crossfaded looping")
     paused = true

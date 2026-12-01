@@ -146,7 +146,7 @@ func receive_packet(sender: int, data: Dictionary) -> void:
 					map_info = candidate
 		if map_info.is_empty():
 			send_packet({"type": "reject"}, true)
-			announce("Map mismatch. Copy the host's saved map into Afterburn Maps on this PC, then retry.")
+			announce("Map mismatch. Copy the host's saved map into your maps folder on this PC, then retry.")
 			return
 		state = "preparing"
 		last_received = Time.get_ticks_msec()

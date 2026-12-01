@@ -553,7 +553,7 @@ func _start_match() -> void:
     if not match_node.is_host() or match_node.state != "idle":
         return
     match_node.return_scene = "res://scenes/ui/multiplayer_menu.tscn"
-    match_node.start_test("res://Afterburn Maps/protoduel.json")
+    match_node.start_test("res://maps/protoduel.json")
 
 func _animate_start(wanted: bool, value: String) -> void:
     if _start_wanted == wanted and _start_label == value:

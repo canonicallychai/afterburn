@@ -1,15 +1,15 @@
 extends RefCounted
-## Source maps live in the repository; exported dev builds use a sibling folder.
-const PROJECT_DIRECTORY := "res://Afterburn Maps"
+## Bundled maps are read-only in exports; custom maps use writable user data.
+const PROJECT_DIRECTORY := "res://maps"
 const LEGACY_DIRECTORY := "user://maps"
 static func writable_directory() -> String:
 	if OS.has_feature("editor"): return PROJECT_DIRECTORY
-	return OS.get_executable_path().get_base_dir().path_join("Afterburn Maps")
+	return "user://maps"
 static func ensure_directory() -> Error:
 	return DirAccess.make_dir_recursive_absolute(writable_directory())
 static func list_maps(directories: Array[String] = []) -> Array[String]:
 	if directories.is_empty():
-		directories = [writable_directory(),PROJECT_DIRECTORY,LEGACY_DIRECTORY]
+		directories = [writable_directory(),PROJECT_DIRECTORY,OS.get_executable_path().get_base_dir().path_join("Afterburn Maps"),LEGACY_DIRECTORY]
 	var seen_names := {}
 	var seen_directories := {}
 	var result: Array[String] = []

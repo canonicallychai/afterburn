@@ -1,6 +1,6 @@
 extends Control
 
-const MENU_TRACK = preload("res://music/MAB-502 - It won't come back.mp3")
+const MENU_TRACK = preload("res://assets/music/MAB-502 - It won't come back.mp3")
 const MUSIC_PLAYER = preload("res://scripts/audio/crossfade_music.gd")
 
 const MENU_STYLE = preload("res://scripts/ui/menu_style.gd")

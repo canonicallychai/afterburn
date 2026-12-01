@@ -8,7 +8,7 @@ func check(ok: bool, text: String) -> void:
 		failures += 1
 func _initialize() -> void: run.call_deferred()
 func run() -> void:
-	check(STORAGE.writable_directory() == "res://Afterburn Maps","Development saves target repository maps folder")
+	check(STORAGE.writable_directory() == "res://maps","Development saves target repository maps folder")
 	check(STORAGE.ensure_directory() == OK,"Map folder is available")
 	var project := "res://artifacts/storage-test/project"
 	var legacy := "res://artifacts/storage-test/legacy"
@@ -25,8 +25,8 @@ func run() -> void:
 	var editor = load("res://scenes/ui/map_editor.tscn").instantiate()
 	root.add_child(editor)
 	current_scene = editor
-	check(editor.map_path().begins_with("res://Afterburn Maps/"),"Editor save path uses Git-shareable folder")
-	check(editor.save_dialog.access == FileDialog.ACCESS_FILESYSTEM and editor.save_dialog.current_dir.ends_with("Afterburn Maps"),"Save As opens repository map folder")
+	check(editor.map_path().begins_with("res://maps/"),"Editor save path uses Git-shareable folder")
+	check(editor.save_dialog.access == FileDialog.ACCESS_FILESYSTEM and editor.save_dialog.current_dir.ends_with("maps"),"Save As opens repository map folder")
 	var selector = load("res://scripts/ui/duel_map_select.gd").new()
 	var fixture := project.path_join("valid.json")
 	var file := FileAccess.open(fixture,FileAccess.WRITE)

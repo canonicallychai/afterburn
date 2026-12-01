@@ -4,7 +4,7 @@ const MAP_DOCUMENT = preload("res://scripts/maps/map_document.gd")
 const PLAYER_SCENE = preload("res://scenes/player/first_person_player.tscn")
 const PAUSE_MENU = preload("res://scenes/ui/training_navigation.tscn")
 const CAMPAIGN_PROGRESS = preload("res://scripts/campaign/campaign_progress.gd")
-const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
+const MAP_PATH := "res://maps/s_lvlattempt2.json"
 @export_group("Campaign Map")
 @export_file("*.json") var map_path: String = MAP_PATH
 @export_file("*.tscn") var next_level_scene: String = ""
