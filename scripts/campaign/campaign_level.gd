@@ -50,6 +50,7 @@ func _ready() -> void:
 	if map_data.is_empty():
 		return
 
+	# Checkpoint: get the saved checkpoint, if we just died.
 	var checkpoint := _take_saved_checkpoint()
 
 	var map: Node3D = MAP_DOCUMENT.build(map_data["pieces"], false, false)
@@ -67,20 +68,24 @@ func _ready() -> void:
 		_create_campaign_encounters(map_data["pieces"])
 
 		if restored_from_checkpoint:
+			# Checkpoint: mark fights already won as done.
 			_restore_encounter_progress(int(checkpoint.get("cleared", 0)))
 
 		# After any restore, so it points at the fight the player is on.
 		_create_next_fight_marker()
 
 	if restored_from_checkpoint:
+		# Checkpoint: tell the player they respawned.
 		_show_notice("RESPAWNED AT CHECKPOINT")
 
 	print("Campaign level loaded successfully")
 
 
+# Every physics frame: if the player is on the ground, remember that spot. This spot becomes the checkpoint.
 func _physics_process(_delta: float) -> void:
 	var player := get_node_or_null("CampaignPlayer") as CharacterBody3D
 
+	# is_on_floor(): Godot CharacterBody3D check, true when standing on the ground.
 	if player != null and player.is_on_floor():
 		last_grounded_transform = player.global_transform
 
@@ -206,6 +211,7 @@ func _has_campaign_objects(pieces: Array) -> bool:
 func _spawn_player(map: Node3D, checkpoint: Dictionary = {}) -> void:
 	var spawn_transform: Transform3D
 
+	# Checkpoint: respawn at the checkpoint instead of the normal start.
 	if checkpoint.get("transform") is Transform3D:
 		spawn_transform = checkpoint["transform"]
 		has_checkpoint = true
@@ -300,6 +306,7 @@ func _create_campaign_encounters(pieces: Array) -> void:
 			group["id"]
 		)
 
+		# Checkpoint: walking into a fight saves a checkpoint. connect() runs the function when the signal fires.
 		trigger.connect("triggered", _on_checkpoint_reached.bind(i))
 
 		campaign_triggers.append(trigger)
@@ -388,8 +395,10 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 		_on_all_encounters_cleared()
 
 
+# All fights won: save progress, then show Campaign Complete (last level) or count down to the next level.
 func _on_all_encounters_cleared() -> void:
 	if not is_editor_playtest:
+		# Saves this level as beaten, which unlocks the next one.
 		CAMPAIGN_PROGRESS.record_cleared(scene_file_path)
 
 	if is_editor_playtest or next_level_scene.is_empty():
@@ -496,13 +505,17 @@ func _on_campaign_death_finished() -> void:
 		playtest_restart_requested.emit()
 		return
 
+	# Checkpoint: remember the checkpoint before the level reloads.
 	_save_checkpoint_for_restart()
+	# reload_current_scene(): deletes and rebuilds the whole level.
 	get_tree().call_deferred("reload_current_scene")
 
 
+# Player walked into a fight: save the last ground spot as the checkpoint, so you never respawn mid-air or over a pit.
 func _on_checkpoint_reached(encounter_index: int) -> void:
 	has_checkpoint = true
 	checkpoint_transform = last_grounded_transform
+	# emit(): sends the checkpoint_reached signal (the tests listen for it).
 	checkpoint_reached.emit(encounter_index)
 	_show_notice("CHECKPOINT")
 	print("Campaign checkpoint saved at encounter ", encounter_index + 1)
@@ -510,10 +523,12 @@ func _on_checkpoint_reached(encounter_index: int) -> void:
 
 ## Saves where to respawn and how many fights are already won. With no
 ## checkpoint yet, nothing is saved and the level restarts from the beginning.
+# Called on death. Stores the respawn spot and fights won on the SceneTree.
 func _save_checkpoint_for_restart() -> void:
 	if not has_checkpoint:
 		return
 
+	# set_meta(): stores data on the SceneTree. The tree survives the reload, the level does not.
 	get_tree().set_meta(CHECKPOINT_META, {
 		"scene": scene_file_path,
 		"map": map_path,
@@ -524,16 +539,19 @@ func _save_checkpoint_for_restart() -> void:
 
 ## Reads and removes the saved checkpoint so it is used exactly once. A
 ## checkpoint from a different level or map is discarded.
+# Called when the level loads after a death.
 func _take_saved_checkpoint() -> Dictionary:
 	if is_editor_playtest:
 		return {}
 
 	var tree := get_tree()
 
+	# has_meta(): true if a checkpoint was saved.
 	if not tree.has_meta(CHECKPOINT_META):
 		return {}
 
 	var data: Variant = tree.get_meta(CHECKPOINT_META)
+	# remove_meta(): deletes it so it is only used once.
 	tree.remove_meta(CHECKPOINT_META)
 
 	if not data is Dictionary:
@@ -547,6 +565,7 @@ func _take_saved_checkpoint() -> Dictionary:
 
 ## Marks the first `cleared` fights as already won without spawning their
 ## enemies, and arms the next fight so it restarts when the player walks in.
+# Called after respawning at a checkpoint.
 func _restore_encounter_progress(cleared: int) -> void:
 	cleared = clampi(cleared, 0, campaign_encounters.size())
 
@@ -567,6 +586,7 @@ func _restore_encounter_progress(cleared: int) -> void:
 		_on_all_encounters_cleared.call_deferred()
 
 
+# Shows popup text (like CHECKPOINT) that fades out after 1.5 seconds.
 func _show_notice(text: String) -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "CheckpointNotice"
@@ -589,6 +609,7 @@ func _show_notice(text: String) -> void:
 	label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(label)
 
+	# Tween (Godot): animates over time. Wait 1.5s, fade out over 0.6s, then delete the popup.
 	var tween := label.create_tween()
 	tween.tween_interval(1.5)
 	tween.tween_property(label, "modulate:a", 0.0, 0.6)
@@ -672,6 +693,7 @@ func request_editor_playtest_exit() -> void:
 
 ## Pause menu "Restart level": restart this level from its start,
 ## ignoring any checkpoint. Fights won so far are reset too.
+# Used by the pause menu Restart level button.
 func restart_from_beginning() -> void:
 	get_tree().paused = false
 
@@ -687,6 +709,7 @@ func restart_from_beginning() -> void:
 
 ## Shown after the final level: a clear ending with routes onward, instead of
 ## leaving the player standing in an empty map.
+# Builds the dark Campaign Complete screen with Level select and Main menu buttons.
 func _show_campaign_complete() -> void:
 	if get_node_or_null("CampaignComplete") != null:
 		return
@@ -697,6 +720,7 @@ func _show_campaign_complete() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "CampaignComplete"
 	layer.layer = 1900
+	# PROCESS_MODE_ALWAYS: keeps these buttons working while the game is paused.
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(layer)
 
@@ -745,6 +769,7 @@ func _show_campaign_complete() -> void:
 		if first == null:
 			first = button
 
+	# paused = true: freezes the game behind this screen.
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	first.grab_focus()
