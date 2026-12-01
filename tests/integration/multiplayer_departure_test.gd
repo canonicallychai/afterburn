@@ -19,10 +19,12 @@ func load_round(as_host: bool) -> void:
     fake.owner = 101 if as_host else 202
     fake.advertised_host = 0
     fake.users = [101, 202]
+    fake.admitted_guest = 202
     fake.ready = {101: "1", 202: "1"}
     session.lobby_id = 900
     session.lobby_code = "0123"
     session.local_ready = true
+    session.admission.guest_id = 202 if as_host else 101
     session.refresh_members()
     await create_timer(0.7).timeout
     net.host = as_host

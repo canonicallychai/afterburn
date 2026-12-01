@@ -23,14 +23,10 @@ is passed directly; no `steam_appid.txt` is required for this initialization.
 Use the GDExtension with stock Godot, not a custom editor containing another
 copy of GodotSteam. Keep the package's license files with redistributed builds.
 
-For lobby testing, open the same build on both PCs before sending an invite.
-The host clicks **Host 1v1 lobby**, then **Invite Friend**. The guest accepts the
-Steam invite while Afterburn is running. Alternatively the host uses **Copy
-Lobby ID**, sends the ID, and the guest pastes it into **Join by Lobby ID**.
-Friends-only lobbies have exactly two slots; both testers should be Steam
-friends. Overlay availability can depend on how Godot was launched; joining by
-ID avoids relying on the overlay. An invite that launches Spacewar instead of
-Afterburn is a limitation of sharing test App ID 480; launch Afterburn first.
+For lobby testing, open the same build on both PCs. The host creates a lobby
+and shares its four-digit code. The guest enters that code; host verification
+is required before the guest is admitted. Steam invites do not bypass code
+entry. See [code admission](LOBBY_ADMISSION.md) for details and limits.
 
 Both names should appear, with the host marked.
 Steam profile pictures appear beside the local account and each lobby member.

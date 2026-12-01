@@ -10,7 +10,7 @@ class FakeSteam extends RefCounted:
 	var packets: Array = []
 	func leaveLobby(id: int) -> void: left.append(id)
 	func getLobbyData(_id: int, key: String) -> String:
-		return {"game": "afterburn-dev-1v1", "protocol": "4", "host": "202"}.get(key, "")
+		return {"game": "afterburn-dev-1v1", "protocol": "5", "host": "202", "guest": "101"}.get(key, "")
 	func joinLobby(_id: int) -> void: pass
 	func getLobbyOwner(_id: int) -> int: return 202
 	func getNumLobbyMembers(_id: int) -> int: return 2
@@ -98,7 +98,9 @@ func run() -> void:
 	# Steam can confirm a join after the player has left the setup screen.
 	change_scene_to_file("res://scenes/ui/steam_setup.tscn")
 	await scene_changed
-	session.join_lobby(901)
+	session._joining_by_code = true
+	session._requested_code = "0123"
+	session.join_lobby(901, "0123")
 	check(session.busy, "A lobby join is pending")
 	current_scene.find_child("BackButton", true, false).pressed.emit()
 	check(not session.busy and session.pending_id == 0, "Back cancels the pending join")
@@ -120,7 +122,7 @@ func run() -> void:
 	await scene_changed
 	net.receive_packet(202, prepare)
 	net.receive_packet(202, begin)
-	await process_frame
+	await root.get_node("LevelTransition").finished
 	check(is_instance_valid(net.arena) and current_scene == net.arena, "Starting normally opens the arena")
 	check(session.lobby_id == 900, "Loading into a match keeps the lobby")
 	net.state = "idle"

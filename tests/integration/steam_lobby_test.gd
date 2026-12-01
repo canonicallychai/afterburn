@@ -10,6 +10,7 @@ class FakeSteam extends RefCounted:
 	var left := []
 	var ready := {202: "0"}
 	var limit := 0
+	func sendMessageToUser(_peer: int, _payload: PackedByteArray, _flags: int, _channel: int) -> int: return 1
 	func createLobby(_type: int, count: int) -> void: limit = count
 	func addRequestLobbyListStringFilter(_key: String, _value: String, _comparison: int) -> void: pass
 	func addRequestLobbyListDistanceFilter(_distance: int) -> void: pass
@@ -52,11 +53,13 @@ func run() -> void:
 	session.steam_id = 101
 	session.host_lobby()
 	session._on_code_lobbies([])
-	check(session.busy and fake.limit == 2, "Hosting should request exactly two lobby slots")
+	check(session.busy and fake.limit == SESSION.RAW_LOBBY_CAPACITY, "Hosting reserves raw Steam capacity for admission")
 	session._on_created(1, 900)
 	session._on_joined(900, 0, false, 1)
-	check(session.lobby_id == 900 and session.members.size() == 2, "Host should enter and enumerate lobby")
+	check(session.lobby_id == 900 and session.members.size() == 1, "Host should enter without admitting an unverified guest")
 	check(not session.all_ready(), "Joining should reset readiness")
+	var nonce: String = session.admission._challenges[202].nonce
+	session.admission.receive(202, {"type": "proof", "protocol": SESSION.PROTOCOL, "lobby": 900, "proof": SESSION.ADMISSION.proof(session.lobby_code, nonce, 900, 101, 202)})
 	session.toggle_ready()
 	check(not session.all_ready(), "One ready player cannot start")
 	fake.ready[202] = "1"
@@ -80,8 +83,7 @@ func run() -> void:
 	session.join_lobby_text("garbage")
 	check(not session.busy, "Invalid lobby ID must not trigger a request")
 	fake.users = [101,202]
-	session.join_lobby(904)
-	session._on_joined(904, 0, false, 1)
+	session.lobby_id = 904
 	fake.owner = 202
 	session._on_members_changed(904, 101, 101, 2)
 	check(session.lobby_id == 0 and session.message.contains("host left"), "Host departure should close the session")

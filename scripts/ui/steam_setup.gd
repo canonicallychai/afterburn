@@ -61,16 +61,17 @@ func _ready() -> void:
 	content.add_child(connect_button)
 	host_button = add_button(content, "Host 1v1 lobby", session.host_lobby)
 	lobby_input = LineEdit.new()
-	lobby_input.placeholder_text = "Paste your friend's lobby ID"
+	lobby_input.placeholder_text = "Enter your friend's four-digit code"
+	lobby_input.max_length = 4
 	content.add_child(lobby_input)
 	lobby_input.text_submitted.connect(func(value): session.join_lobby_text(value))
-	join_button = add_button(content, "Join by Lobby ID", func(): session.join_lobby_text(lobby_input.text))
+	join_button = add_button(content, "Join by code", func(): session.join_lobby_text(lobby_input.text))
 	lobby_panel = VBoxContainer.new()
 	lobby_panel.add_theme_constant_override("separation", 12)
 	content.add_child(lobby_panel)
 	lobby_label = Label.new()
 	lobby_panel.add_child(lobby_label)
-	add_button(lobby_panel, "Copy Lobby ID", func(): DisplayServer.clipboard_set(str(session.lobby_id)))
+	add_button(lobby_panel, "Copy Lobby Code", func(): DisplayServer.clipboard_set(session.lobby_code))
 	add_button(lobby_panel, "Invite Friend", session.invite_friend)
 	members_list = VBoxContainer.new()
 	members_list.add_theme_constant_override("separation", 8)
@@ -138,7 +139,7 @@ func refresh() -> void:
 	join_button.disabled = host_button.disabled
 	lobby_input.editable = not host_button.disabled
 	lobby_panel.visible = in_lobby
-	lobby_label.text = "Lobby ID: %d / %d of 2 players" % [session.lobby_id, session.members.size()]
+	lobby_label.text = "Lobby code: %s / %d of 2 players" % [session.lobby_code, session.members.size()]
 	avatar_views.clear()
 	for child in members_list.get_children():
 		members_list.remove_child(child)

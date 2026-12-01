@@ -7,6 +7,8 @@ One Godot project supports both platforms. Open `project.godot` in the same Godo
 - **Windows Desktop**: x86_64, outputs `builds/windows/Afterburn.exe` and its accompanying files.
 - **macOS**: Universal 2 (Intel and Apple Silicon), outputs `builds/macos/Afterburn.zip` containing an application bundle.
 
+Texture imports enable both S3TC/BPTC for desktop GPUs and ETC2/ASTC for Apple Silicon. Keep both enabled when exporting the universal Mac preset.
+
 Both presets include `maps/*.json` and the platform's GodotSteam native libraries. Tests, tools, documentation, captures, and build output are excluded from the game data. Music and sound effects are imported from `assets/music/` and `assets/sound_effects/`.
 
 Open **Project > Export**, select either preset, and choose **Export Project**. Choose a release export when distributing the game. Keep the entire Windows output folder together, including the PCK and Steam DLLs.

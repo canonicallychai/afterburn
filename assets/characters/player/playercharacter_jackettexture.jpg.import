@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dc124rc7235ua"
 path.s3tc="res://.godot/imported/playercharacter_jackettexture.jpg-6b435cb8806e50d7e238a575043294a7.s3tc.ctex"
+path.etc2="res://.godot/imported/playercharacter_jackettexture.jpg-6b435cb8806e50d7e238a575043294a7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/player/playercharacter_jackettexture.jpg"
-dest_files=["res://.godot/imported/playercharacter_jackettexture.jpg-6b435cb8806e50d7e238a575043294a7.s3tc.ctex"]
+dest_files=["res://.godot/imported/playercharacter_jackettexture.jpg-6b435cb8806e50d7e238a575043294a7.s3tc.ctex", "res://.godot/imported/playercharacter_jackettexture.jpg-6b435cb8806e50d7e238a575043294a7.etc2.ctex"]
 
 [params]
 

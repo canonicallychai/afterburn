@@ -11,6 +11,10 @@ class FakeSteam:
     var joins: Array = []
     var left: Array = []
     var ready := {101: "0", 202: "0"}
+    var packets: Array = []
+    func sendMessageToUser(_peer: int, payload: PackedByteArray, _flags: int, _channel: int) -> int:
+        packets.append(bytes_to_var(payload))
+        return 1
     func addRequestLobbyListStringFilter(key: String, value: String, _comparison: int) -> void: filters[key] = value
     func addRequestLobbyListDistanceFilter(_distance: int) -> void: pass
     func requestLobbyList() -> void: pass
@@ -48,22 +52,26 @@ func run() -> void:
     var invalid: Array[int] = []
     session.code_join_failed.connect(func(): invalid.append(1))
     session.host_lobby()
-    check(session.busy and fake.filters.code.length() == 4, "Host searches for an unused four-digit code")
+    check(session.busy and session._requested_code.length() == 4 and fake.filters.code_lookup.length() == 64, "Host searches for an unused four-digit code")
     check(fake.filters.game == SESSION.LOBBY_GAME and fake.filters.protocol == SESSION.PROTOCOL, "Lookup isolates this game and protocol")
     session._on_code_lobbies([])
-    check(fake.created == [[2, 2]], "Host requests a discoverable two-player Steam lobby")
+    check(fake.created == [[2, SESSION.RAW_LOBBY_CAPACITY]], "Host creates discoverable Steam space while admission limits gameplay slots")
     session._on_created(1, 900)
-    check(fake.data[900].code == session.lobby_code, "Host publishes its code in Steam metadata")
+    check(not fake.data[900].has("code") and fake.data[900].code_lookup == SESSION.ADMISSION.lookup(session.lobby_code), "Host publishes lookup metadata without its plaintext code")
     session._on_joined(900, 0, false, 1)
     check(session.lobby_id == 900 and session.lobby_code.length() == 4, "Host enters with a four-digit code")
     session.leave_lobby()
-    fake.data[901] = {"game": SESSION.LOBBY_GAME, "protocol": SESSION.PROTOCOL, "host": "202", "code": "0123"}
+    fake.data[901] = {"game": SESSION.LOBBY_GAME, "protocol": SESSION.PROTOCOL, "host": "202", "code_lookup": SESSION.ADMISSION.lookup("0123"), "guest": "101"}
     session.join_lobby_code("0123")
-    check(fake.filters.code == "0123", "Lookup preserves leading zeroes")
+    check(fake.filters.code_lookup == SESSION.ADMISSION.lookup("0123"), "Lookup preserves leading zeroes")
     session._on_code_lobbies([901])
     check(fake.joins.back() == 901 and session.pending_id == 901, "Code resolves to the actual Steam lobby ID")
     session._on_joined(901, 0, false, 1)
-    check(session.lobby_id == 901 and session.lobby_code == "0123", "Client enters the matching code lobby")
+    check(session.busy and session.lobby_id == 0, "Client waits for host admission after entering Steam")
+    var nonce := "01".repeat(24)
+    session.admission.receive(202, {"type": "challenge", "protocol": SESSION.PROTOCOL, "lobby": 901, "nonce": nonce})
+    session.admission.receive(202, {"type": "accepted", "protocol": SESSION.PROTOCOL, "lobby": 901, "nonce": nonce})
+    check(session.lobby_id == 901 and session.lobby_code == "0123", "Client enters only after host validates its code proof")
     session.leave_lobby()
     session.join_lobby_code("9999")
     session._on_code_lobbies([])
@@ -77,13 +85,14 @@ func run() -> void:
     var join_count := fake.joins.size()
     session._on_code_lobbies([901])
     check(fake.joins.size() == join_count, "Back cancels an outstanding code lookup")
+    session._join_requests.clear()
     session.join_lobby_code("0123")
     session._on_code_lobbies([901])
     session._on_joined(901, 0, false, 4)
     check(invalid.size() == 3 and not session.busy, "Full or failed joins trigger invalid-code feedback")
     session.host_lobby()
-    var colliding_code: String = fake.filters.code
-    fake.data[903] = {"game": SESSION.LOBBY_GAME, "protocol": SESSION.PROTOCOL, "host": "202", "code": colliding_code}
+    var colliding_code: String = fake.filters.code_lookup
+    fake.data[903] = {"game": SESSION.LOBBY_GAME, "protocol": SESSION.PROTOCOL, "host": "202", "code_lookup": colliding_code}
     var create_count := fake.created.size()
     session._on_code_lobbies([903])
     check(fake.created.size() == create_count and session.busy, "Host retries an occupied code before creating a lobby")

@@ -47,7 +47,7 @@ foreach ($target in $targets) {
         $ErrorActionPreference = $previousPreference
     }
     if ($exportExitCode -ne 0) {
-        throw "Export failed for $($target.Name). Install matching templates under Editor > Manage Export Templates, then inspect the errors above."
+        throw "Export failed for $($target.Name). See the Godot errors above. Missing templates can be installed under Editor > Manage Export Templates; other errors may require fixing the export or project settings."
     }
     $licenseDirectory = Join-Path $destination 'licenses'
     New-Item -ItemType Directory -Path $licenseDirectory -Force | Out-Null

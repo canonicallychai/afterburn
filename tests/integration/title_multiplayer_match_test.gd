@@ -9,6 +9,7 @@ class FakeSteam:
     var packets: Array = []
     var left: Array = []
     var closed: Array[int] = []
+    var admitted_guest := 202
     func sendMessageToUser(_peer: int, payload: PackedByteArray, _flags: int, _channel: int) -> int:
         packets.append(bytes_to_var(payload))
         return 1
@@ -18,7 +19,10 @@ class FakeSteam:
     func leaveLobby(id: int) -> void: left.append(id)
     func getPlayerAvatar(_size: int, _id: int) -> void: pass
     func getLobbyData(_id: int, key: String) -> String:
-        return {"game": "afterburn-dev-1v1", "protocol": "4", "host": str(owner if advertised_host == 0 else advertised_host), "code": "0123"}.get(key, "")
+        return {"game": "afterburn-dev-1v1", "protocol": "5", "host": str(owner if advertised_host == 0 else advertised_host), "code_lookup": "0123".sha256_text(), "guest": str(admitted_guest if owner == 101 else 101)}.get(key, "")
+    func setLobbyData(_id: int, key: String, value: String) -> bool:
+        if key == "guest": admitted_guest = value.to_int()
+        return true
     func getLobbyOwner(_id: int) -> int: return owner
     func getNumLobbyMembers(_id: int) -> int: return users.size()
     func getLobbyMemberByIndex(_id: int, index: int) -> int: return users[index]
@@ -50,6 +54,7 @@ func run() -> void:
     session.lobby_id = 900
     session.lobby_code = "0123"
     session.local_ready = true
+    session.admission.guest_id = 202
     session.refresh_members()
     change_scene_to_file("res://scenes/ui/multiplayer_menu.tscn")
     await scene_changed
