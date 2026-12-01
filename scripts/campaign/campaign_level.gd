@@ -3,6 +3,7 @@ extends Node3D
 const MAP_DOCUMENT = preload("res://scripts/maps/map_document.gd")
 const PLAYER_SCENE = preload("res://scenes/player/first_person_player.tscn")
 const PAUSE_MENU = preload("res://scenes/ui/training_navigation.tscn")
+const CAMPAIGN_PROGRESS = preload("res://scripts/campaign/campaign_progress.gd")
 const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
 @export_group("Campaign Map")
 @export_file("*.json") var map_path: String = MAP_PATH
@@ -290,6 +291,9 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 
 		next_trigger.call("arm")
 	else:
+		if not is_editor_playtest:
+			CAMPAIGN_PROGRESS.record_cleared(scene_file_path)
+
 		if is_editor_playtest or next_level_scene.is_empty():
 			print("All campaign encounters cleared!")
 			return
