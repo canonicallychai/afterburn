@@ -8,10 +8,13 @@ class FakeSteam:
     var ready := {101: "1", 202: "1"}
     var packets: Array = []
     var left: Array = []
+    var closed: Array[int] = []
     func sendMessageToUser(_peer: int, payload: PackedByteArray, _flags: int, _channel: int) -> int:
         packets.append(bytes_to_var(payload))
         return 1
-    func closeSessionWithUser(_peer: int) -> bool: return true
+    func closeSessionWithUser(id: int) -> bool:
+        closed.append(id)
+        return true
     func leaveLobby(id: int) -> void: left.append(id)
     func getPlayerAvatar(_size: int, _id: int) -> void: pass
     func getLobbyData(_id: int, key: String) -> String:
@@ -77,6 +80,7 @@ func run() -> void:
     check(not session.local_ready and menu.ready_button.text == "READY", "Returning requires a fresh ready confirmation")
     check(not session.members[0].ready and not session.members[1].ready and not menu.start_button.visible, "Match completion returns both player slots to unready")
     check(fake.packets.back().type == "stop" and not fake.packets.back().left_lobby, "Host tells the client to return while preserving the lobby")
+    check(fake.closed.is_empty(), "Returning to a shared lobby keeps Steam transport open for queued end messages")
 
     fake.owner = 202
     fake.ready = {101: "1", 202: "1"}
@@ -95,11 +99,17 @@ func run() -> void:
     net.receive_packet(202, {"type": "go", "protocol": 1, "lobby": 900, "token": "client-start"})
     check(net.state == "playing", "Client begins on the host's go message")
     check(net.arena.duel_music.running, "Client also starts the 1v1 song when play begins")
-    net.receive_packet(202, {"type": "stop", "protocol": 1, "lobby": 900, "token": "client-start", "left_lobby": false})
+    # The host's final stop message is deliberately absent. The authoritative
+    # match-over snapshot must be sufficient to return the client on its own.
+    var final_snapshot: Dictionary = net.arena.make_snapshot()
+    final_snapshot.phase = net.arena.MatchPhase.MATCH_OVER
+    final_snapshot.winner = 1
+    final_snapshot.score = [final_snapshot.goal, 0]
+    net.arena.receive_snapshot(final_snapshot)
     await scene_changed
     await create_timer(0.7).timeout
     menu = current_scene.get_node("Multiplayer")
-    check(menu.visible and current_scene.scene_file_path == "res://scenes/ui/multiplayer_menu.tscn", "Client returns to the new multiplayer screen")
+    check(menu.visible and current_scene.scene_file_path == "res://scenes/ui/multiplayer_menu.tscn", "Client returns to the lobby after match results even without a host stop packet")
     check(not session.local_ready and not session.members[0].ready and not session.members[1].ready, "Client also resets both slots when the host ends the match")
     session.local_ready = true
     fake.ready[101] = "1"

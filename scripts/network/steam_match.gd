@@ -223,7 +223,9 @@ func stop(reason: String, tell_peer := true, leave_session := false) -> void:
 		# Send without recursive error handling during teardown.
 		var packet := {"type":"stop", "protocol":PROTOCOL, "lobby":session.lobby_id, "token":token, "left_lobby":leave_session}
 		session.steam.call("sendMessageToUser", peer, var_to_bytes(packet), 8, CONTROL_CHANNEL)
-	if peer != 0 and session.initialized:
+	# Keep the transport alive while both users stay in the same lobby. Closing
+	# immediately after sending the stop packet can discard that queued message.
+	if peer != 0 and session.initialized and (leave_session or session.lobby_id == 0 or session.members.size() != 2):
 		session.steam.call("closeSessionWithUser", peer)
 	state = "idle"
 	token = ""

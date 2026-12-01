@@ -205,22 +205,19 @@ func _on_eliminated(side: int) -> void:
 	if net != null and net.host:
 		super._on_eliminated(side)
 		queue_event({"kind":"state"})
-		if phase == MatchPhase.MATCH_OVER and not _match_return_pending:
-			_match_return_pending = true
-			_finish_online_match.call_deferred()
 
 func _match_result_followup() -> String:
 	return "RETURNING TO LOBBY..."
 
 func _finish_online_match() -> void:
-	# Both peers see the result before the host starts the return transition.
+	# Each peer finishes its results and can return without a separate stop packet.
 	var popups := get_node("/root/Popups")
 	while phase == MatchPhase.MATCH_OVER and net != null and net.state == "playing":
 		var message: String = await popups.popup_finished
 		if message == _match_result_followup():
 			break
-	if net != null and net.host and net.state == "playing" and phase == MatchPhase.MATCH_OVER:
-		net.stop("Match complete. Ready up to play again.")
+	if net != null and net.state == "playing" and phase == MatchPhase.MATCH_OVER:
+		net.stop("Match complete. Ready up to play again.", net.host)
 
 func begin_match() -> void:
 	duel_music.start()
@@ -246,6 +243,9 @@ func _update_status() -> void:
 	_update_match_popup()
 	_refresh_scoreboard()
 	status.text = "ONLINE 1v1 / Player %d\nLMB: sword / F: parry / Q: revolver / Esc: menu" % active_side
+	if phase == MatchPhase.MATCH_OVER and net.state == "playing" and not _match_return_pending:
+		_match_return_pending = true
+		_finish_online_match.call_deferred()
 
 func make_snapshot() -> Dictionary:
 	net.sequence += 1
