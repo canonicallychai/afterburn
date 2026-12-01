@@ -8,6 +8,7 @@ const LEVEL_SELECT_SCENE := "res://scenes/ui/campaign_level_select.tscn"
 @onready var graphics: Node = get_node("/root/GraphicsSettings")
 @onready var overlay: Control = $Overlay
 var resume_button: Button
+var retry_button: Button
 var options_button: Button
 var leave_button: Button
 var panel: ColorRect
@@ -61,6 +62,8 @@ func _ready() -> void:
     buttons.add_theme_constant_override("separation", 12)
     center.add_child(buttons)
     resume_button = _add_button("RESUME", "ResumeButton", _resume)
+    if _find_campaign_level() != null:
+        retry_button = _add_button("RETRY", "RetryButton", _retry_campaign)
     options_button = _add_button("OPTIONS", "GraphicsButton", _open_options)
     leave_button = _add_button("LEAVE", "SelectButton", _select_training)
     options_view = Control.new()
@@ -174,3 +177,18 @@ func _select_training() -> void:
         campaign.call("request_editor_playtest_exit")
         return
     get_node("/root/LevelTransition").change_level(LEVEL_SELECT_SCENE if _find_campaign_level() != null else SELECT_SCENE)
+
+func _retry_campaign() -> void:
+    if _transitioning or _in_options or not overlay.visible:
+        return
+    var campaign := _find_campaign_level()
+    if campaign == null:
+        return
+    _transitioning = true
+    get_node("/root/Popups").clear()
+    var transition := get_node("/root/LevelTransition")
+    if campaign.call("is_campaign_editor_playtest"):
+        transition.run_action(campaign.restart_from_beginning)
+    else:
+        # Keep the old level paused until the curtain covers its replacement.
+        transition.change_level(campaign.scene_file_path)

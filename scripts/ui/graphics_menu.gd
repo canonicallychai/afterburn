@@ -43,12 +43,12 @@ func _build_screen() -> void:
 	content.add_theme_constant_override("separation", 12)
 	panel.add_child(content)
 	var title := Label.new()
-	title.text = "GRAPHICS"
+	title.text = "OPTIONS"
 	title.add_theme_font_size_override("font_size", 32)
 	title.modulate = Color(0.4, 0.9, 0.95)
 	content.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "Display, performance and image quality"
+	subtitle.text = "Display, performance and audio"
 	subtitle.add_theme_font_size_override("font_size", 16)
 	content.add_child(subtitle)
 	var scroll := ScrollContainer.new()
@@ -69,15 +69,18 @@ func _build_screen() -> void:
 	for resolution in graphics.RESOLUTIONS:
 		resolution_labels.append("%d x %d" % [resolution.x, resolution.y])
 	_add_options(rows, "resolution", "Window resolution", resolution_labels, graphics.RESOLUTIONS)
-	var scale_labels: Array[String] = []
-	for scale_value in graphics.RENDER_SCALES:
-		scale_labels.append("%d%%" % roundi(float(scale_value) * 100.0))
-	_add_options(rows, "render_scale", "3D render scale", scale_labels, graphics.RENDER_SCALES)
-	_add_options(rows, "msaa", "Anti-aliasing (MSAA)", ["Off", "2x", "4x", "8x"], [0, 1, 2, 3])
+	var volume_labels: Array[String] = []
+	var volume_values: Array[int] = []
+	for level in range(11):
+		volume_labels.append(str(level))
+		volume_values.append(level)
+	_add_options(rows, "volume", "Volume", volume_labels, volume_values)
+	_add_options(rows, "music_volume", "Music", volume_labels, volume_values)
+	_add_options(rows, "sfx_volume", "Sound effects", volume_labels, volume_values)
 	_add_toggle(rows, "show_fps", "Show FPS counter")
 	var hint := Label.new()
 	hint.text = "VSync can limit FPS to your display refresh rate.
-Window resolution applies in windowed mode; render scale affects 3D only."
+Window resolution applies in windowed mode. Volume controls all audio; Music controls music."
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.modulate = Color(0.65, 0.73, 0.8)
 	content.add_child(hint)
@@ -146,7 +149,7 @@ func _load_controls(settings: Dictionary) -> void:
 
 
 func _apply(save_to_disk: bool = true) -> void:
-	var candidate: Dictionary = {}
+	var candidate: Dictionary = graphics.values.duplicate()
 	for key in choices:
 		var control: Control = choices[key]
 		if control is CheckButton:

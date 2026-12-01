@@ -93,3 +93,21 @@ func change_to_node(build_scene: Callable) -> void:
     curtain.hide()
     _set_phase("idle")
     finished.emit()
+
+# Editor campaign playtests rebuild their embedded level instead of changing scenes.
+func run_action(action: Callable) -> void:
+    while phase != "idle":
+        await finished
+    curtain.show()
+    _set_phase("covering")
+    await _animate(0.0, 1.0)
+    _set_phase("loading")
+    if action.is_valid():
+        action.call()
+    await get_tree().process_frame
+    await get_tree().process_frame
+    _set_phase("revealing")
+    await _animate(1.0, 0.0)
+    curtain.hide()
+    _set_phase("idle")
+    finished.emit()

@@ -5,6 +5,9 @@ signal damaged(amount: float)
 
 var health: float = 150.0
 var blocked_shots: int = 0
+const PARRY_SOUND := preload("res://sound_effects/parry_success.wav")
+var parry_sound: AudioStreamPlayer
+
 const PARRY_SPARKS := preload("res://scripts/combat/parry_sparks.gd")
 var last_parry_point: Vector3
 const MAX_HEALTH: float = 150.0
@@ -24,6 +27,13 @@ var hit_remaining: float = 0.0
 
 func _ready() -> void:
     get_parent().add_to_group("combat_player")
+    parry_sound = AudioStreamPlayer.new()
+    parry_sound.name = "SuccessfulParrySound"
+    parry_sound.stream = PARRY_SOUND
+    parry_sound.bus = "SFX"
+    parry_sound.volume_db = -10.0
+    parry_sound.max_polyphony = 2
+    add_child(parry_sound)
     var layer := CanvasLayer.new()
     layer.layer = 50
     add_child(layer)
@@ -154,6 +164,7 @@ func try_parry(source: Vector3) -> bool:
         blocked_shots += 1
         blade.successful_parry()
         last_parry_point = blade.get_parry_impact_point(source)
+        play_parry_sound()
         var sparks := PARRY_SPARKS.new()
         var scene: Node = get_tree().current_scene
         if scene == null:
@@ -164,6 +175,12 @@ func try_parry(source: Vector3) -> bool:
         shot_blocked.emit()
         return true
     return false
+
+func play_parry_sound() -> void:
+    var actor := get_parent()
+    if actor.has_method("set_controlled") and not actor.controlled:
+        return
+    parry_sound.play()
 
 func heal(amount: float) -> void:
     if health <= 0.0:

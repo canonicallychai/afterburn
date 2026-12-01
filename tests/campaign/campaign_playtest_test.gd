@@ -392,6 +392,15 @@ func test_authored_playtest(editor) -> void:
 		editor.stop_playtest()
 		return
 
+	var retry_instance_id: int = restarted.get_instance_id()
+	await navigation.open_pause()
+	navigation.get_node("%RetryButton").pressed.emit()
+	await root.get_node("LevelTransition").finished
+	restarted = editor.live
+	check(restarted.get_instance_id() != retry_instance_id and current_scene == editor, "RETRY rebuilds the embedded campaign behind the white transition")
+	check(restarted.next_encounter_index == 0 and restarted.playtest_pieces == original and not paused, "RETRY restores the original editor campaign from the start")
+	navigation = find_navigation(restarted)
+
 	var select_button := navigation.get_node_or_null(
 		"%SelectButton"
 	) as Button

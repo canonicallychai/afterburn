@@ -12,6 +12,10 @@ const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
 const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
 
+@export_group("Music")
+@export var music_track: AudioStream
+var level_music: Node
+
 @export var enable_enemies: bool = true
 @export_group("Developer Testing")
 @export var debug_one_hit_enemies: bool = false
@@ -48,6 +52,13 @@ func _ready() -> void:
 		return
 
 	add_child(PAUSE_MENU.instantiate())
+	if music_track != null and not is_editor_playtest:
+		level_music = preload("res://scripts/audio/crossfade_music.gd").new()
+		level_music.name = "LevelMusic"
+		level_music.stream = music_track
+		level_music.volume_db = linear_to_db(0.1)
+		add_child(level_music)
+		level_music.start()
 
 	if enable_enemies:
 		_create_campaign_encounters(map_data["pieces"])

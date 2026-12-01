@@ -4,7 +4,7 @@ A fast first-person action prototype built with Godot 4.7, Forward+, and Jolt Ph
 
 ## Run the game
 
-Import `project.godot` in Godot and press F5. On the title screen, choose SINGLEPLAYER for campaign level select, MULTIPLAYER for the DUEL menu and automatic Steam connection, or TESTING to open the existing selector for Movement, Combat, 1v1 Test, or Animation Gallery. OPTIONS is a placeholder; EXIT closes the game.
+Import `project.godot` in Godot and press F5. On the title screen, choose SINGLEPLAYER for campaign level select, MULTIPLAYER for the DUEL menu and automatic Steam connection, or TESTING to open the existing selector for Movement, Combat, 1v1 Test, or Animation Gallery. OPTIONS opens the shared settings screen; EXIT closes the game.
 
 SINGLEPLAYER switches the same menu to three right-aligned level buttons after an animated triangle transition. Locked levels appear dimmed until the preceding level is cleared. BACK or Esc reverses the transition to the main menu. MULTIPLAYER expands a centered panel with Steam avatar slots and centered HOST/JOIN options. HOST creates a Steam lobby with a four-digit code; JOIN looks up that code. The code button copies it and briefly displays COPIED. READY/UNREADY syncs player readiness and changes the avatar frames to green. When both players are ready, the host sees START and the client sees passive WAITING. START verifies protoduel and loads the existing Steam 1v1 on both PCs. Readiness is locked during setup; BACK cancels it. Reaching the winning score automatically returns both players to this lobby with both players unready. The in-round Leave 1v1 action exits the lobby: if the client leaves, the host returns to its existing hosted lobby; if the host leaves, the client returns to HOST/JOIN. Steam disconnects use the same routes. The left + retries Steam when disconnected; the existing functional Steam lobby setup remains available through TESTING.
 
@@ -56,11 +56,11 @@ Campaign progression, multiplayer, wall-running, ground-pounding, and audio are 
 
 The older `revolver.fbx` and `revolver_viewmodel.tscn` are still used by the ranged dummy. Keep source assets, `.import` settings, and script/shader `.uid` files together. Godot manages the ignored `.godot/` cache; it is not source content.
 
-Pause menus use a centered PAUSED title with RESUME, OPTIONS, and LEAVE, matching the title menu's panel, fonts, pixel edges, and typing animations. Local games pause; online 1v1 keeps running. OPTIONS switches the same panel to inline graphics controls. Fullscreen, VSync, and FPS COUNT toggle ON/OFF; FPS limit, render scale, MSAA, and resolution cycle through arrow-only click areas. Only the value retypes when changed. APPLY appears for pending changes and saves/applies them; BACK discards unapplied edits without a warning. Resolution changes stretch the fixed canvas rather than clipping it. LEAVE returns campaigns to level select, editor playtests to the editor, training to the selector, and online players out of the 1v1 lobby.
+Pause menus use a centered PAUSED title with RESUME, OPTIONS, and LEAVE, matching the title menu's panel, fonts, pixel edges, and typing animations. Campaign pause also includes RETRY, which restarts the current level from its beginning behind the white transition. Local games pause; online 1v1 keeps running. OPTIONS switches the same panel to inline graphics controls. Fullscreen, VSync, and FPS COUNT toggle ON/OFF; FPS limit, VOLUME, MUSIC, SOUND EFFECTS, and resolution cycle through arrow-only click areas. VOLUME, MUSIC, and SOUND EFFECTS range from 0 to 10; VOLUME controls all audio, while MUSIC and SOUND EFFECTS control their own buses. Only the value retypes when changed. APPLY appears for pending changes and saves/applies them; BACK discards unapplied edits without a warning. Resolution changes stretch the fixed canvas rather than clipping it. LEAVE returns campaigns to level select, editor playtests to the editor, training to the selector, and online players out of the 1v1 lobby.
 
 ## Graphics settings
 
-Open Graphics settings from the selector or pause menu. Controls include VSync, FPS cap, window mode, window resolution, render scale, MSAA, and a live FPS counter. Apply saves to `user://graphics.cfg`; Back discards unapplied changes. Native display behavior and visual effects need interactive playtesting.
+Open Graphics settings from the selector or pause menu. Controls include VSync, FPS cap, window mode, window resolution, volume, music volume, sound effects volume, and a live FPS counter. Music files go in `music/`; tracks are assigned to specific screens separately. Apply saves to `user://graphics.cfg`; Back discards unapplied changes. Native display behavior and visual effects need interactive playtesting.
 
 ## Verification
 
@@ -95,3 +95,5 @@ The retrospective records describe the implementation when recorded; they are no
 ## Dev map toolkit
 
 Choose **DEV MAP EDITOR** in game to build, save, load, and playtest maps using buttons. Available from Godot or exports with the `dev_maps` feature. For scene-based editing, duplicate `scenes/maps/duel_template.tscn`. See [map editing](docs/MAP_EDITOR.md).
+
+1v1 gameplay uses `music/telemist - envy.mp3` through the Music bus, with a two-second equal-power crossfade at every loop. Playback continues between rounds and while paused, and stops when leaving the arena.

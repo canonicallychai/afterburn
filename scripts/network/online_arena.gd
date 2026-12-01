@@ -182,8 +182,6 @@ static func valid_state(item: Variant) -> bool:
 func _process(delta: float) -> void:
 	if net != null:
 		super._process(delta)
-		if phase == MatchPhase.MATCH_OVER:
-			round_banner.text = "%s WINS THE MATCH\n%s" % [_player_display_name(last_winner), "Returning to lobby..."]
 	if net == null or net.host or targets.is_empty(): return
 	for i in 2:
 		var actor: Node = players[i]
@@ -211,11 +209,21 @@ func _on_eliminated(side: int) -> void:
 			_match_return_pending = true
 			_finish_online_match.call_deferred()
 
+func _match_result_followup() -> String:
+	return "RETURNING TO LOBBY..."
+
 func _finish_online_match() -> void:
+	# Both peers see the result before the host starts the return transition.
+	var popups := get_node("/root/Popups")
+	while phase == MatchPhase.MATCH_OVER and net != null and net.state == "playing":
+		var message: String = await popups.popup_finished
+		if message == _match_result_followup():
+			break
 	if net != null and net.host and net.state == "playing" and phase == MatchPhase.MATCH_OVER:
 		net.stop("Match complete. Ready up to play again.")
 
 func begin_match() -> void:
+	duel_music.start()
 	for actor in players: actor.set_combat_enabled(true)
 	_update_status()
 
@@ -235,6 +243,7 @@ func restart_match() -> void:
 
 func _update_status() -> void:
 	if not is_instance_valid(status): return
+	_update_match_popup()
 	_refresh_scoreboard()
 	status.text = "ONLINE 1v1 / Player %d\nLMB: sword / F: parry / Q: revolver / Esc: menu" % active_side
 
@@ -356,6 +365,7 @@ func receive_combat(data: Dictionary) -> void:
 					var sparks := preload("res://scripts/combat/parry_sparks.gd").new()
 					add_child(sparks)
 					sparks.setup(event.point, -actor.global_basis.z, actor)
+					actor.combat.play_parry_sound()
 			"reject":
 				actor.get_node("Camera3D/BladeHolder").parry_rejected.emit()
 

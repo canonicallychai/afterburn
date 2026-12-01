@@ -52,7 +52,7 @@ func run() -> void:
 	var menu: Node = level.find_child("TrainingNavigation", true, false)
 	check(menu != null, "Campaign has a pause menu")
 	check(menu.get_node("Overlay/Center/Title").text == "PAUSED", "Campaign pause has a PAUSED title")
-	check(menu.buttons.get_child_count() == 3, "Pause has only RESUME, OPTIONS, and LEAVE")
+	check(menu.buttons.get_child_count() == 4, "Campaign pause offers RESUME, RETRY, OPTIONS, and LEAVE")
 	check(menu.get_node("%SelectButton").text == "LEAVE", "Campaign pause offers LEAVE")
 
 	# --- NEXT FIGHT marker ---
@@ -72,8 +72,10 @@ func run() -> void:
 	check(root.get_node("Popups").current_message == "AREA CLEARED", "Clearing a campaign encounter triggers AREA CLEARED")
 
 	# --- Restart level reloads from the start ---
-	level.restart_from_beginning()
-	await frames(4)
+	await menu.open_pause()
+	menu.retry_button.pressed.emit()
+	check(root.get_node("LevelTransition").phase == "covering" and paused and current_scene == level, "RETRY freezes the old level while the white curtain fills")
+	await root.get_node("LevelTransition").finished
 	check(current_scene != level and current_scene.scene_file_path == LEVEL_1, "Restart level reloads the level")
 	check(not paused, "Restart level unpauses")
 	check(current_scene.next_encounter_index == 0, "Restarted level begins at the first fight")

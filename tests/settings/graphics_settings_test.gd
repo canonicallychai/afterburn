@@ -16,7 +16,7 @@ func check(value: bool, description: String) -> void:
 func run() -> void:
     graphics = root.get_node("GraphicsSettings")
     var original: Dictionary = graphics.values.duplicate()
-    var invalid := {"vsync": "wrong", "fps_limit": -1, "window_mode": 77, "resolution": Vector2i(-1, 0), "render_scale": -3.0, "msaa": 99}
+    var invalid := {"vsync": "wrong", "fps_limit": -1, "window_mode": 77, "resolution": Vector2i(-1, 0), "render_scale": -3.0, "msaa": 99, "volume": -1, "music_volume": 11, "sfx_volume": 99}
     check(graphics.validate(invalid) == graphics.DEFAULTS, "Invalid saved values fall back to safe defaults")
     var candidate: Dictionary = graphics.DEFAULTS.duplicate()
     candidate["vsync"] = false
@@ -24,9 +24,14 @@ func run() -> void:
     candidate["render_scale"] = 0.7
     candidate["msaa"] = 2
     candidate["show_fps"] = true
+    candidate["volume"] = 7
+    candidate["music_volume"] = 3
+    candidate["sfx_volume"] = 5
     check(graphics.apply_settings(candidate, false) == OK, "Settings apply without writing a file during the test")
     check(not graphics.values["vsync"] and Engine.max_fps == 120, "VSync off and FPS cap are independent saved preferences")
     check(is_equal_approx(root.scaling_3d_scale, 0.7) and root.msaa_3d == 2, "Render scale and anti-aliasing apply to the viewport")
+    check(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(0)), 0.7) and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))), 0.3), "Audio levels apply to Master and Music independently")
+    check(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))), 0.5), "Sound effects has its own independent volume bus")
     check(graphics.fps_label.visible, "FPS counter can be enabled")
     var config := ConfigFile.new()
     for key in candidate:
@@ -40,14 +45,15 @@ func run() -> void:
     paused = true
     graphics.open_menu()
     await process_frame
-    check(is_instance_valid(graphics.menu) and graphics.menu.choices.size() == 7, "Graphics menu opens with all seven controls while paused")
+    check(is_instance_valid(graphics.menu) and graphics.menu.choices.size() == 8, "Graphics menu opens with all eight controls while paused")
     graphics.menu.choices["vsync"].button_pressed = false
     graphics.menu.choices["fps_limit"].select(graphics.FPS_LIMITS.find(60))
-    graphics.menu.choices["render_scale"].select(0)
-    graphics.menu.choices["msaa"].select(2)
+    check(not graphics.menu.choices.has("render_scale") and not graphics.menu.choices.has("msaa"), "Legacy menu also removes render scale and anti-aliasing")
+    graphics.menu.choices["volume"].select(5)
+    graphics.menu.choices["music_volume"].select(0)
     graphics.menu._apply(false)
-    check(Engine.max_fps == 60 and is_equal_approx(root.scaling_3d_scale, 0.1) and root.msaa_3d == Viewport.MSAA_4X, "Apply reads menu selections and changes actual engine settings")
-    check(graphics.menu.status_label.text.contains("FPS cap 60") and graphics.menu.status_label.text.contains("Render 10%"), "Menu reports actual runtime settings after Apply")
+    check(Engine.max_fps == 60 and graphics.values.volume == 5 and AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")), "Apply reads menu selections and changes actual engine settings")
+    check(graphics.menu.status_label.text.contains("FPS cap 60") and graphics.menu.status_label.text.contains("Volume 5"), "Menu reports actual runtime settings after Apply")
     check(graphics.menu.choices["vsync"].text == "Off", "Disabled VSync toggle clearly says Off")
     var first_menu = graphics.menu
     graphics.open_menu()

@@ -5,7 +5,7 @@ signal back_requested
 const STYLE = preload("res://scripts/ui/menu_style.gd")
 const ROW = preload("res://scripts/ui/setting_row.gd")
 const FPS := [30, 60, 120, 144, 180, 240, 0]
-const AA := ["OFF", "MSAA 2X", "MSAA 4X", "MSAA 8X"]
+const AUDIO_LEVELS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 var graphics: Node
 var draft: Dictionary
 var baseline: Dictionary
@@ -36,27 +36,31 @@ func _ready() -> void:
     list.anchor_right = 0.5
     list.anchor_top = 0.28
     list.anchor_bottom = 0.28
-    list.offset_left = -470
-    list.offset_right = 470
+    list.offset_left = -400
+    list.offset_right = 400
     list.grow_horizontal = Control.GROW_DIRECTION_BOTH
-    list.add_theme_constant_override("separation", 6)
+    list.add_theme_constant_override("separation", 4)
     add_child(list)
     rows.window_mode = _row("FULLSCREEN: ", "OFF", ["ON", "OFF"], false)
     rows.vsync = _row("VSYNC: ", "ON", ["ON", "OFF"], false)
     rows.fps_limit = _row("FPS LIMIT: ", "INF", ["30", "60", "120", "144", "180", "240", "INF"], true)
     rows.show_fps = _row("FPS COUNT: ", "OFF", ["ON", "OFF"], false)
-    rows.render_scale = _row("RENDER SCALE: ", "10", ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], true)
-    rows.msaa = _row("ANTI ALIASING: ", "OFF", AA, true)
+    var volume_labels: Array[String] = []
+    for level in AUDIO_LEVELS:
+        volume_labels.append(str(level))
+    rows.volume = _row("VOLUME: ", "10", volume_labels, true)
+    rows.music_volume = _row("MUSIC: ", "10", volume_labels, true)
+    rows.sfx_volume = _row("SOUND EFFECTS: ", "10", volume_labels, true)
     var resolutions: Array[String] = []
     for resolution in graphics.RESOLUTIONS:
         resolutions.append("%d X %d" % [resolution.x, resolution.y])
     rows.resolution = _row("RESOLUTION: ", resolutions[0], resolutions, true)
     for key in ["window_mode", "vsync", "show_fps"]:
         rows[key].pressed.connect(_toggle.bind(key))
-    for key in ["fps_limit", "render_scale", "msaa", "resolution"]:
+    for key in ["fps_limit", "volume", "music_volume", "sfx_volume", "resolution"]:
         rows[key].cycle_requested.connect(func(step: int): _cycle(key, step))
     var gap := Control.new()
-    gap.custom_minimum_size.y = 22
+    gap.custom_minimum_size.y = 18
     gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
     list.add_child(gap)
     apply_button = _row("", "APPLY", ["APPLY"], false)
@@ -82,12 +86,20 @@ func _ready() -> void:
     hide()
 
 func _row(prefix: String, value: String, values: Array, cycle: bool) -> Button:
-    var row = STYLE.make_button("", 28, false, true)
+    var row = STYLE.make_button("", 22, false, true)
     row.set_script(ROW)
     row.size_flags_horizontal = Control.SIZE_FILL
     var strings: Array[String] = []
     strings.assign(values)
     row.configure(prefix, value, strings, cycle)
+    row.custom_minimum_size.y = 44
+    for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+        var style := row.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+        style.content_margin_left = 52
+        style.content_margin_right = 52
+        style.content_margin_top = 6
+        style.content_margin_bottom = 6
+        row.add_theme_stylebox_override(state, style)
     list.add_child(row)
     return row
 
@@ -144,8 +156,7 @@ func _cycle(key: String, step: int) -> void:
     var values: Array
     match key:
         "fps_limit": values = FPS
-        "render_scale": values = graphics.RENDER_SCALES
-        "msaa": values = [0, 1, 2, 3]
+        "volume", "music_volume", "sfx_volume": values = AUDIO_LEVELS
         "resolution": values = graphics.RESOLUTIONS
     var index := values.find(draft[key])
     draft[key] = values[posmod(index + step, values.size())]
@@ -157,8 +168,7 @@ func _value_text(key: String) -> String:
         "window_mode": return "ON" if draft[key] != 0 else "OFF"
         "vsync", "show_fps": return "ON" if draft[key] else "OFF"
         "fps_limit": return "INF" if draft[key] == 0 else str(draft[key])
-        "render_scale": return str(roundi(float(draft[key]) * 10.0))
-        "msaa": return AA[int(draft[key])]
+        "volume", "music_volume", "sfx_volume": return str(draft[key])
         "resolution": return "%d X %d" % [draft[key].x, draft[key].y]
     return ""
 

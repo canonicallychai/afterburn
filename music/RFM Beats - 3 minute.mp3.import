@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dqko67n4h8x7u"
+path="res://.godot/imported/RFM Beats - 3 minute.mp3-6f515562433b73da2647d4a105976207.mp3str"
+
+[deps]
+
+source_file="res://music/RFM Beats - 3 minute.mp3"
+dest_files=["res://.godot/imported/RFM Beats - 3 minute.mp3-6f515562433b73da2647d4a105976207.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -64,8 +64,10 @@ func run() -> void:
     net.receive_packet(202, {"type": "prepared", "protocol": 1, "lobby": 900, "token": token})
     await root.get_node("LevelTransition").finished
     check(current_scene == net.arena and session.lobby_id == 900 and fake.left.is_empty(), "Loading the arena preserves the Steam lobby")
+    check(not net.arena.duel_music.running, "Online music waits until the match begins")
     net.receive_packet(202, {"type": "loaded", "protocol": 1, "lobby": 900, "token": token})
     check(net.state == "playing", "Host begins when the client confirms loading")
+    check(net.arena.duel_music.running, "Host starts the 1v1 song when play begins")
     net.arena.rounds_to_win = 1
     net.arena._on_eliminated(2)
     await scene_changed
@@ -92,6 +94,7 @@ func run() -> void:
     check(current_scene == net.arena and session.lobby_id == 900, "Client also loads without losing its lobby")
     net.receive_packet(202, {"type": "go", "protocol": 1, "lobby": 900, "token": "client-start"})
     check(net.state == "playing", "Client begins on the host's go message")
+    check(net.arena.duel_music.running, "Client also starts the 1v1 song when play begins")
     net.receive_packet(202, {"type": "stop", "protocol": 1, "lobby": 900, "token": "client-start", "left_lobby": false})
     await scene_changed
     await create_timer(0.7).timeout

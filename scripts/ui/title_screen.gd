@@ -1,5 +1,8 @@
 extends Control
 
+const MENU_TRACK = preload("res://music/MAB-502 - It won't come back.mp3")
+const MUSIC_PLAYER = preload("res://scripts/audio/crossfade_music.gd")
+
 const MENU_STYLE = preload("res://scripts/ui/menu_style.gd")
 const TITLE_FONT = preload("res://assets/fonts/OverusedGrotesk-Medium.otf")
 const TRIANGLE_PANEL = preload("res://scripts/ui/title_triangle_panel.gd")
@@ -11,6 +14,7 @@ const TEXT_INSET := 16.0
 const LEVEL_TRIANGLE_REST_X := 360.0
 const PROGRESS = preload("res://scripts/campaign/campaign_progress.gd")
 
+var menu_music: Node
 var level_buttons: Array[Button] = []
 var _level_margin: MarginContainer
 var _right_panel: Control
@@ -32,6 +36,12 @@ func _ready() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     background.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(background)
+    menu_music = MUSIC_PLAYER.new()
+    menu_music.name = "MenuMusic"
+    menu_music.stream = MENU_TRACK
+    menu_music.volume_db = linear_to_db(0.1)
+    add_child(menu_music)
+    menu_music.start()
 
     var left_panel := Control.new()
     left_panel.set_script(TRIANGLE_PANEL)

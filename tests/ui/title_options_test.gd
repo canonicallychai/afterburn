@@ -23,7 +23,7 @@ func run() -> void:
     await create_timer(1.2).timeout
     check(screen._in_options and screen._options.visible, "Main-menu OPTIONS opens the shared settings screen")
     check(not screen.get_node("Title").visible and not screen.get_node("Menu").visible, "Main menu types out before settings appear")
-    check(screen._options.rows.size() == 7 and not screen._options.transitioning, "All seven settings are available")
+    check(screen._options.rows.size() == 8 and not screen._options.transitioning, "All eight settings are available")
     screen._options._toggle("vsync")
     await create_timer(0.6).timeout
     check(screen._options.apply_button.visible, "Editing a setting reveals APPLY")

@@ -58,6 +58,7 @@ func run() -> void:
 	current_scene = placeholder
 	net.start_test("")
 	net.receive_packet(202,{"type":"prepared","protocol":1,"lobby":900,"token":net.token})
+	await root.get_node("LevelTransition").finished
 	net.receive_packet(202,{"type":"loaded","protocol":1,"lobby":900,"token":net.token})
 	var arena: Node = net.arena
 	arena.rounds_to_win = 2
@@ -107,30 +108,31 @@ func run() -> void:
 	p1.receive_attack(p2.camera.global_position,150,p2)
 	check(arena.kills == [0,1] and arena.phase == arena.MatchPhase.ROUND_OVER, "Lethal damage should score one online round")
 	arena._process(0)
-	check(arena.round_banner.text.begins_with("Guest WINS THE ROUND"), "Round announcement should use the winner's Steam name")
+	check(arena._last_result_message.begins_with("Guest WINS THE ROUND"), "Round announcement should use the winner's Steam name")
 	var finished_round: int = arena.round_id
 	await frames(15)
 	check(arena.round_id > finished_round and p1.health == 150 and gun2.ammo_charge == 0, "Host should respawn both actors and clear ammo for the next round")
 	p1.receive_attack(p2.camera.global_position,150,p2)
 	check(arena.phase == arena.MatchPhase.MATCH_OVER and arena.kills == [0,2], "Host should finish the match at the winning score")
 	arena._process(0)
-	check(arena.round_banner.text.begins_with("Guest WINS THE MATCH"), "Match announcement should use the winner's Steam name")
+	check(arena._last_result_message.begins_with("Guest WINS THE MATCH"), "Match announcement should use the winner's Steam name")
 	var final_state: Dictionary = arena.make_snapshot()
 	arena.restart_match()
 	await frames(2)
 	var rematch_state: Dictionary = arena.make_snapshot()
 	check(arena.kills == [0,0] and p1.health == 150 and arena.phase == arena.MatchPhase.ACTIVE, "Host rematch should reset scores and players")
 	net.stop("Host test finished",false)
-	await frames(2)
+	await root.get_node("LevelTransition").finished
 	# Guest playback must animate outcomes without running damage queries.
 	session.steam_id = 202
 	net.host = false
 	net.peer = 101
 	net.token = "guest-combat"
-	net.state = "playing"
+	net.state = "loading"
 	net.last_snapshot = -1
 	net.map_info = net.describe_map("")
-	net.load_arena()
+	await net.load_arena()
+	net.state = "playing"
 	arena = net.arena
 	arena.begin_match()
 	var local: Node = arena.player
@@ -140,11 +142,21 @@ func run() -> void:
 	arena.receive_combat(shot_event)
 	arena.receive_combat(shot_event)
 	check(flashes[0] == 1, "Reliable shot effects must play once even if replayed")
+	var parry_event := {"id": arena.last_event + 1, "snapshot": shot_event.snapshot.duplicate(true), "events": [{"kind": "parry", "side": 2, "round": arena.round_id, "point": local.global_position + Vector3.UP}]}
+	arena.receive_combat(parry_event)
+	check(local.combat.parry_sound.playing and local.combat.parry_sound.bus == "SFX", "Guest hears an authoritative successful parry through SFX")
+	local.combat.parry_sound.stop()
+	arena.receive_combat(parry_event)
+	check(not local.combat.parry_sound.playing, "Duplicate reliable parry packets do not replay the sound")
+	parry_event.id += 1
+	parry_event.events[0].side = 1
+	arena.receive_combat(parry_event)
+	check(not arena.opponent.combat.parry_sound.playing and not local.combat.parry_sound.playing, "Opponent parries do not play the local HUD sound")
 	arena.receive_snapshot(final_state)
 	check(local.health == 150 and arena.players[0].health == 0 and arena.players[0].death_state.active, "Guest must apply authoritative health and death")
 	check(arena.kills == [0,2] and arena.phase == arena.MatchPhase.MATCH_OVER and arena.rounds_to_win == 2, "Guest must display the authoritative match result")
 	arena._process(0)
-	check(arena.round_banner.text.begins_with("Guest WINS THE MATCH"), "Guest should display the same winner's Steam name")
+	check(arena._last_result_message.begins_with("Guest WINS THE MATCH"), "Guest should display the same winner's Steam name")
 	check(arena.scoreboard.remaining == [0,2] and arena.scoreboard.profile_ids == [101,202], "Guest scoreboard must remove the loser's lives and map Steam portraits by side")
 	arena.receive_snapshot(rematch_state)
 	check(not arena.players[0].death_state.active and arena.players[0].health == 150 and arena.kills == [0,0], "Guest must revive and reset on authoritative rematch")

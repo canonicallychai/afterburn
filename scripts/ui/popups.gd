@@ -12,7 +12,9 @@ var bar: Control
 var label: Label
 var phase := "idle"
 var current_message := ""
-var _queue: Array[String] = []
+var _queue: Array[Dictionary] = []
+var _context := ""
+var _dismissed := false
 var _busy := false
 var _generation := 0
 var _animation: Tween
@@ -42,12 +44,20 @@ func _ready() -> void:
     bar.add_child(label)
     bar.hide()
 
-func notify(message: String) -> void:
+func notify(message: String, display_seconds: float = DISPLAY_SECONDS, context: String = "") -> void:
     if message.strip_edges().is_empty():
         return
-    _queue.append(message)
+    _queue.append({"message": message, "duration": maxf(display_seconds, 0.0), "context": context})
     if not _busy:
         _play_queue()
+
+# Remove obsolete messages from one gameplay flow without touching other popups.
+func dismiss(context: String) -> void:
+    if context.is_empty():
+        return
+    _queue = _queue.filter(func(item: Dictionary): return item.context != context)
+    if _busy and _context == context:
+        _dismissed = true
 
 func clear() -> void:
     _generation += 1
@@ -56,6 +66,8 @@ func clear() -> void:
         _animation.kill()
     _busy = false
     current_message = ""
+    _context = ""
+    _dismissed = false
     bar.hide()
     bar.fill = 0.0
     label.text = ""
@@ -69,7 +81,10 @@ func _play_queue() -> void:
     _busy = true
     var generation := _generation
     while not _queue.is_empty():
-        current_message = _queue.pop_front()
+        var item: Dictionary = _queue.pop_front()
+        current_message = item.message
+        _context = item.context
+        _dismissed = false
         var message := current_message
         var width := ceilf(clampf(FONT.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x + 144.0, 240.0, 1296.0) / BAR.PIXEL_SIZE) * BAR.PIXEL_SIZE
         bar.offset_left = -width * 0.5
@@ -86,7 +101,11 @@ func _play_queue() -> void:
         if generation != _generation:
             return
         _set_phase("holding")
-        await get_tree().create_timer(DISPLAY_SECONDS, true, false, true).timeout
+        var hold := get_tree().create_timer(float(item.duration), true, false, true)
+        while hold.time_left > 0.0 and not _dismissed:
+            await get_tree().process_frame
+            if generation != _generation:
+                return
         if generation != _generation:
             return
         _set_phase("closing")
@@ -98,6 +117,9 @@ func _play_queue() -> void:
             return
         bar.hide()
         popup_finished.emit(message)
+        if generation != _generation:
+            return
+    _context = ""
     current_message = ""
     _busy = false
     _set_phase("idle")

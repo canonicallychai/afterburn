@@ -64,6 +64,7 @@ func run() -> void:
             break
         orb._physics_process(0.025)
     check(receiver.blocked_shots == 1, "Incoming orb uses the real blade parry window")
+    check(receiver.parry_sound.playing and receiver.parry_sound.bus == "SFX", "Reflecting an orb plays the successful-parry sound")
     check(is_equal_approx(receiver.health, receiver.MAX_HEALTH), "Parry prevents player damage")
     check(shooter.health == 20.0, "Reflected orb damages its original shooter")
     check(nearby.health == 20.0, "Small reflected blast damages nearby enemies")
@@ -115,5 +116,7 @@ func run() -> void:
     expiring.set_physics_process(false)
     expiring._physics_process(expiring.lifetime)
     check(expiring._finished and expiring._hostile_finished, "Expired orbs finish their lifecycle")
+    receiver.parry_sound.stop()
+    await process_frame
     print("Total failures: ", failures)
     quit(1 if failures else 0)
