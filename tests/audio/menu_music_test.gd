@@ -31,6 +31,6 @@ func run() -> void:
     transition.change_level("res://scenes/testing/duel_test.tscn")
     await transition.finished
     check(not is_instance_valid(music), "Entering gameplay removes the menu music")
-    check(current_scene.duel_music.running and is_equal_approx(db_to_linear(current_scene.duel_music.volume_db), 0.1), "1v1 takes over with its own song at 10 percent")
+    check(current_scene.duel_music.running and is_equal_approx(db_to_linear(current_scene.duel_music.volume_db), 0.08), "1v1 takes over with its own song at 8 percent")
     print("Total failures: ", failures)
     quit(1 if failures else 0)

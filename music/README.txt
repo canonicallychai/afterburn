@@ -1,7 +1,7 @@
 Place music files in this folder. Tracks will be assigned to menus or gameplay as requested.
 Music playback should use the Music audio bus.
 
-telemist - envy.mp3: 1v1 gameplay music, routed through Music at 10% base volume.
+telemist - envy.mp3: 1v1 gameplay music, routed through Music at 8% base volume.
 Two voices overlap for a 2-second equal-power crossfade at each loop.
 Music keeps playing between rounds and during pause, and stops when leaving the arena.
 

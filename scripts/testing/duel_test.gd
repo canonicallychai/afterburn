@@ -34,7 +34,7 @@ func _ready() -> void:
 	duel_music = MUSIC_PLAYER.new()
 	duel_music.name = "DuelMusic"
 	duel_music.stream = DUEL_TRACK
-	duel_music.volume_db = linear_to_db(0.1)
+	duel_music.volume_db = linear_to_db(0.08)
 	add_child(duel_music)
 	if not has_method("is_online_match"):
 		duel_music.start()
