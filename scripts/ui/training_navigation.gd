@@ -185,6 +185,7 @@ func _retry_campaign() -> void:
     if campaign == null:
         return
     _transitioning = true
+    campaign.clear_respawn_checkpoint()
     get_node("/root/Popups").clear()
     var transition := get_node("/root/LevelTransition")
     if campaign.call("is_campaign_editor_playtest"):

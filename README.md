@@ -97,3 +97,5 @@ The retrospective records describe the implementation when recorded; they are no
 Choose **DEV MAP EDITOR** in game to build, save, load, and playtest maps using buttons. Available from Godot or exports with the `dev_maps` feature. For scene-based editing, duplicate `scenes/maps/duel_template.tscn`. See [map editing](docs/MAP_EDITOR.md).
 
 1v1 gameplay uses `music/telemist - envy.mp3` through the Music bus, with a two-second equal-power crossfade at every loop. Playback continues between rounds and while paused, and stops when leaving the arena.
+
+Campaign checkpoints are recorded after each cleared area. Death restores the last safe grounded position at that clear, full health, and completed encounters; the unfinished encounter resets. RETRY starts the whole level over. Checkpoints are scoped to the current level and map, including editor campaign playtests.

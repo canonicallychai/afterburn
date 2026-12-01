@@ -339,8 +339,8 @@ func test_authored_playtest(editor) -> void:
 	)
 
 	check(
-		restarted.next_encounter_index == 0,
-		"Restart resets encounter progression"
+		restarted.next_encounter_index == 1,
+		"Death restores cleared encounter progression"
 	)
 
 	check(
@@ -350,8 +350,8 @@ func test_authored_playtest(editor) -> void:
 
 	if restarted.campaign_encounters.size() == 2:
 		check(
-			not restarted.campaign_encounters[0].has_started,
-			"Restart resets first encounter"
+			restarted.campaign_encounters[0].is_cleared,
+			"Death keeps the completed encounter cleared"
 		)
 
 		check(
@@ -361,13 +361,13 @@ func test_authored_playtest(editor) -> void:
 
 	if restarted.campaign_triggers.size() == 2:
 		check(
-			restarted.campaign_triggers[0].is_armed,
-			"Restart arms first trigger"
+			not restarted.campaign_triggers[0].is_armed,
+			"Death leaves the cleared trigger disabled"
 		)
 
 		check(
-			not restarted.campaign_triggers[1].is_armed,
-			"Restart locks second trigger"
+			restarted.campaign_triggers[1].is_armed,
+			"Death arms the next uncleared trigger"
 		)
 
 	check(
