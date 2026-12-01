@@ -259,6 +259,98 @@ func test_progression(level) -> void:
 	)
 
 
+
+func wait_for_campaign_scene(previous_id: int, expected_path: String) -> Node:
+	var deadline := Time.get_ticks_msec() + 8000
+	while Time.get_ticks_msec() < deadline:
+		var scene := current_scene
+		if is_instance_valid(scene) and scene.get_instance_id() != previous_id:
+			if scene.scene_file_path == expected_path:
+				return scene
+			check(false, "Expected %s, got %s" % [expected_path, scene.scene_file_path])
+			return null
+		await process_frame
+
+	check(false, "Timed out waiting for %s" % expected_path)
+	return null
+
+
+func check_campaign_entry(level, level_number: int) -> bool:
+	var label := "Shipped level %d" % level_number
+	var player := level.get_node_or_null("CampaignPlayer") as Node3D
+	var has_encounters: bool = (
+		not level.campaign_encounters.is_empty()
+		and level.campaign_triggers.size() == level.campaign_encounters.size()
+	)
+	check(player != null and player.is_in_group("combat_player"), label + " spawns a combat player")
+	check(has_encounters, label + " loads its encounter managers and triggers")
+	if player == null or not has_encounters:
+		return false
+
+	var starts_at_first: bool = level.next_encounter_index == 0
+	var first_armed: bool = level.campaign_triggers[0].is_armed
+	var first_waiting: bool = (
+		not level.campaign_triggers[0].has_triggered
+		and not level.campaign_encounters[0].has_started
+	)
+	check(starts_at_first, label + " starts at encounter index zero")
+	check(first_armed and first_waiting, label + " arms its first encounter before activation")
+	return starts_at_first and first_armed and first_waiting
+
+
+func clear_shipped_encounters(level, level_number: int) -> bool:
+	var player := level.get_node("CampaignPlayer") as Node3D
+	var encounter_count: int = level.campaign_encounters.size()
+	for i in range(encounter_count):
+		var label := "Level %d encounter %d" % [level_number, i + 1]
+		var encounter = level.campaign_encounters[i]
+		var trigger: Area3D = level.campaign_triggers[i]
+		trigger.body_entered.emit(player)
+		var spawned: bool = (
+			encounter.has_started and not encounter.has_failed
+			and encounter.get_remaining_enemy_count() > 0
+		)
+		check(spawned, label + " starts through its trigger and spawns enemies")
+		if not spawned:
+			return false
+
+		defeat_all_enemies(encounter)
+		var advanced: bool = encounter.is_cleared and level.next_encounter_index == i + 1
+		var should_transition := i == encounter_count - 1
+		var transition_state_correct: bool = level.is_advancing_to_next_level == should_transition
+		check(advanced, label + " clears and advances the encounter index")
+		check(transition_state_correct, label + " has the expected level transition state")
+		if not advanced or not transition_state_correct:
+			return false
+
+	return true
+
+
+func test_shipped_campaign_transitions() -> void:
+	var scene_paths := [
+		"res://scenes/campaign/campaign_level.tscn",
+		"res://scenes/campaign/campaign_level_2.tscn",
+		"res://scenes/campaign/campaign_level_3.tscn",
+	]
+	var error := change_scene_to_file(scene_paths[0])
+	check(error == OK, "Loads shipped campaign level 1")
+	if error != OK:
+		return
+
+	var level := await wait_for_campaign_scene(0, scene_paths[0])
+	for i in range(scene_paths.size()):
+		if level == null or not check_campaign_entry(level, i + 1):
+			return
+		if i == scene_paths.size() - 1:
+			return
+
+		var previous_id := level.get_instance_id()
+		if not clear_shipped_encounters(level, i + 1):
+			return
+		level = await wait_for_campaign_scene(previous_id, scene_paths[i + 1])
+		check(level != null, "Shipped campaign hands off from level %d to level %d" % [i + 1, i + 2])
+
+
 func run() -> void:
 	var pieces := create_test_map()
 
@@ -294,6 +386,7 @@ func run() -> void:
 	var level = CAMPAIGN_SCENE.instantiate()
 
 	level.map_path = path
+	level.next_level_scene = ""
 	level.enable_enemies = true
 
 	root.add_child(level)
@@ -310,6 +403,8 @@ func run() -> void:
 	DirAccess.remove_absolute(
 		ProjectSettings.globalize_path(path)
 	)
+
+	await test_shipped_campaign_transitions()
 
 	print("Total failures: ", failures)
 	quit(0 if failures == 0 else 1)
