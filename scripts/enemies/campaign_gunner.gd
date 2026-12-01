@@ -15,16 +15,71 @@ const GUN_THREAT := preload("res://scripts/combat/gun_threat_source.gd")
 
 @onready var gun: Node3D = $Gun
 
+## Seconds before each shot that the body's glow tell heats up.
+@export var tell_seconds: float = 0.45
+
 var shot_elapsed: float = 0.0
 var shots_fired: int = 0
 var has_clear_shot: bool = false
+var since_shot: float = 99.0
+
+# Shared revolver clip timing (scripts/player/animation/world_gun_pose.gd):
+# 0.5-1.0 is the aim hold, the shot lands at 1.0, then authored recoil.
+const GUN_CLIP_LENGTH := 1.5166667
+const GUN_CLIP_SHOT := 1.0
+const GUN_RECOIL_SECONDS := 0.3
 
 func _ready() -> void:
 	super._ready()
-	
+
 	var threat := GUN_THREAT.new(self, Callable(self, "is_gun_threat_active"), Callable(self, "get_gun_threat_timing"))
 	threat.name = "GunThreatSource"
 	add_child(threat)
+
+	# The body holds its own rifle; the original gun node stays as the
+	# invisible aim and muzzle reference for shots.
+	if avatar != null:
+		gun.hide()
+
+func _avatar_variant() -> String:
+	return "gunner"
+
+func _avatar_aim_pitch() -> float:
+	if not is_instance_valid(current_target):
+		return 0.0
+	var camera := current_target.get_node_or_null("Camera3D") as Camera3D
+	var target_point: Vector3 = camera.global_position if camera != null else current_target.global_position + Vector3.UP * 1.6
+	var toward := target_point - (global_position + Vector3.UP * 1.65)
+	return atan2(toward.y, Vector2(toward.x, toward.z).length())
+
+func _update_avatar_actions(delta: float) -> void:
+	since_shot += delta
+	var interval: float = maxf(shot_interval, 0.1)
+	var clip_time: float
+
+	if since_shot < GUN_RECOIL_SECONDS:
+		clip_time = GUN_CLIP_SHOT + since_shot
+	else:
+		clip_time = lerpf(0.5, 0.95, clampf(shot_elapsed / interval, 0.0, 1.0))
+
+	avatar.update_gun_sequence(true, clip_time, GUN_CLIP_LENGTH, delta)
+	if avatar.has_method("set_aiming"):
+		avatar.set_aiming(is_instance_valid(current_target))
+
+	var heat := 0.0
+	if has_clear_shot:
+		heat = smoothstep(interval - maxf(tell_seconds, 0.01), interval, shot_elapsed)
+	heat = maxf(heat, 1.0 - since_shot / 0.25)
+	avatar.set_tell(heat)
+
+## Moves the invisible gun so shots leave the body's visible muzzle.
+func _sync_gun_to_avatar() -> void:
+	if avatar == null:
+		return
+	var muzzle := gun.get_node_or_null("Muzzle") as Node3D
+	if muzzle == null:
+		return
+	gun.global_position += avatar.get_muzzle_global_position() - muzzle.global_position
 
 func is_gun_threat_active() -> bool:
 	return(not is_dead and is_instance_valid(current_target) and has_clear_shot)
@@ -60,6 +115,7 @@ func _aim_gun_at_player() -> void:
 		return
 
 	gun.look_at(camera.global_position, Vector3.UP)
+	_sync_gun_to_avatar()
 
 
 func _update_shooting(delta: float) -> void:
@@ -134,6 +190,7 @@ func fire_at(player: Node3D) -> void:
 		flash.emitting = true
 
 	shots_fired += 1
+	since_shot = 0.0
 	print("Gunner: fired shot ", shots_fired)
 
 
