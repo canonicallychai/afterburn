@@ -99,3 +99,13 @@ Choose **DEV MAP EDITOR** in game to build, save, load, and playtest maps using 
 1v1 gameplay uses `music/telemist - envy.mp3` through the Music bus, with a two-second equal-power crossfade at every loop. Playback continues between rounds and while paused, and stops when leaving the arena.
 
 Campaign checkpoints are recorded after each cleared area. Death restores the last safe grounded position at that clear, full health, and completed encounters; the unfinished encounter resets. RETRY starts the whole level over. Checkpoints are scoped to the current level and map, including editor campaign playtests.
+
+## Music credits
+
+| Used in | Track | Artist / producer |
+| --- | --- | --- |
+| Main menu and submenus | [It won't come back.](https://mab502.bandcamp.com/track/it-wont-come-back) | MAB-502 |
+| 1v1 | [envy](https://telemist.bandcamp.com/track/envy) | telemist |
+| Campaign level 1 | [3 minute](https://audiomack.com/rfm-beats/song/3-minute) | RFM Beats |
+| Campaign level 2 | ambient breakcore + dnb + tokyopill type beat | acegleem |
+| Campaign level 3 | hellsing (breakcore X dnb) | [richmnkey](https://www.beatstars.com/MR4501978) |
