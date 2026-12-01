@@ -1,8 +1,7 @@
 extends Control
 
 const FONT_FILES := [
-    "bitpop.otf", "Jupiteroid-Bold.ttf", "OverusedGrotesk-Medium.otf",
-    "N4NOOSE-Macaroni.ttf", "n4noose.ttf", "N4NOOSE-Block.ttf", "Dotsies.ttf",
+    "bitpop.otf", "OverusedGrotesk-Medium.otf",
 ]
 const DEFAULT_TEXT := "AFTERBURN / Ready to deploy\nThe quick brown fox jumps over the lazy dog.\nABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 !? @#$% &* () [] +-= / :;"
 
@@ -30,7 +29,7 @@ func _ready() -> void:
     var header := HBoxContainer.new()
     column.add_child(header)
     var title := Label.new()
-    title.text = "FONT PREVIEW / 7 FONTS"
+    title.text = "FONT PREVIEW / %d FONTS" % FONT_FILES.size()
     title.add_theme_font_size_override("font_size", 26)
     title.add_theme_color_override("font_color", Color("59e5ed"))
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -96,7 +95,7 @@ func _ready() -> void:
         name_label.add_theme_color_override("font_color", Color("59e5ed"))
         content.add_child(name_label)
         var sample := Label.new()
-        sample.add_theme_font_override("font", load("res://assets/fonts/cicadamata/" + filename))
+        sample.add_theme_font_override("font", load("res://assets/fonts/" + filename))
         sample.add_theme_font_size_override("font_size", 28)
         sample.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         sample.text = DEFAULT_TEXT
