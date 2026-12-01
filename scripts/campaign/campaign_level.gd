@@ -18,6 +18,11 @@ const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger
 
 signal playtest_restart_requested
 signal playtest_exit_requested
+signal checkpoint_reached(encounter_index: int)
+
+## Checkpoint carried across the scene reload that follows a death. Stored on
+## the SceneTree because the level itself is freed and rebuilt.
+const CHECKPOINT_META := &"campaign_checkpoint"
 
 var is_editor_playtest: bool = false
 var playtest_pieces: Array = []
@@ -29,16 +34,25 @@ var campaign_triggers: Array[Area3D] = []
 var next_encounter_index: int = 0
 var is_advancing_to_next_level: bool = false
 
+# Checkpoints: entering a fight saves the last spot the player stood on solid
+# ground, so a death mid-air or in a kill zone never respawns them over a pit.
+var has_checkpoint: bool = false
+var checkpoint_transform: Transform3D = Transform3D.IDENTITY
+var last_grounded_transform: Transform3D = Transform3D.IDENTITY
+var restored_from_checkpoint: bool = false
+
 
 func _ready() -> void:
 	var map_data := _load_map_data()
 	if map_data.is_empty():
 		return
 
+	var checkpoint := _take_saved_checkpoint()
+
 	var map: Node3D = MAP_DOCUMENT.build(map_data["pieces"], false, false)
 
 	add_child(map)
-	_spawn_player(map)
+	_spawn_player(map, checkpoint)
 
 	if get_node_or_null("CampaignPlayer") == null:
 		push_error("Cannot start encounter without player")
@@ -49,7 +63,20 @@ func _ready() -> void:
 	if enable_enemies:
 		_create_campaign_encounters(map_data["pieces"])
 
+		if restored_from_checkpoint:
+			_restore_encounter_progress(int(checkpoint.get("cleared", 0)))
+
+	if restored_from_checkpoint:
+		_show_notice("RESPAWNED AT CHECKPOINT")
+
 	print("Campaign level loaded successfully")
+
+
+func _physics_process(_delta: float) -> void:
+	var player := get_node_or_null("CampaignPlayer") as CharacterBody3D
+
+	if player != null and player.is_on_floor():
+		last_grounded_transform = player.global_transform
 
 
 
@@ -124,12 +151,24 @@ func _has_campaign_objects(pieces: Array) -> bool:
 
 
 
-func _spawn_player(map: Node3D) -> void:
-	var spawn := map.get_node_or_null("Spawns/Player1") as Marker3D
+func _spawn_player(map: Node3D, checkpoint: Dictionary = {}) -> void:
+	var spawn_transform: Transform3D
 
-	if spawn == null:
-		push_error("Campaign player spawn is missing")
-		return
+	if checkpoint.get("transform") is Transform3D:
+		spawn_transform = checkpoint["transform"]
+		has_checkpoint = true
+		checkpoint_transform = spawn_transform
+		restored_from_checkpoint = true
+	else:
+		var spawn := map.get_node_or_null("Spawns/Player1") as Marker3D
+
+		if spawn == null:
+			push_error("Campaign player spawn is missing")
+			return
+
+		spawn_transform = spawn.global_transform
+
+	last_grounded_transform = spawn_transform
 
 	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
 	if player == null:
@@ -138,7 +177,7 @@ func _spawn_player(map: Node3D) -> void:
 
 	player.name = "CampaignPlayer"
 	player.set("automatic_respawn", false)
-	player.global_transform = spawn.global_transform
+	player.global_transform = spawn_transform
 	add_child(player)
 	
 	var death_state := player.get_node("PlayerDeathState")
@@ -208,6 +247,8 @@ func _create_campaign_encounters(pieces: Array) -> void:
 			"encounter_id",
 			group["id"]
 		)
+
+		trigger.connect("triggered", _on_checkpoint_reached.bind(i))
 
 		campaign_triggers.append(trigger)
 
@@ -291,18 +332,22 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 
 		next_trigger.call("arm")
 	else:
-		if not is_editor_playtest:
-			CAMPAIGN_PROGRESS.record_cleared(scene_file_path)
+		_on_all_encounters_cleared()
 
-		if is_editor_playtest or next_level_scene.is_empty():
-			print("All campaign encounters cleared!")
-			return
 
-		print("Campaign level cleared. Loading next level.")
-		if is_advancing_to_next_level:
-			return
-		is_advancing_to_next_level = true
-		_show_next_level_countdown.call_deferred()
+func _on_all_encounters_cleared() -> void:
+	if not is_editor_playtest:
+		CAMPAIGN_PROGRESS.record_cleared(scene_file_path)
+
+	if is_editor_playtest or next_level_scene.is_empty():
+		print("All campaign encounters cleared!")
+		return
+
+	print("Campaign level cleared. Loading next level.")
+	if is_advancing_to_next_level:
+		return
+	is_advancing_to_next_level = true
+	_show_next_level_countdown.call_deferred()
 
 
 func _show_next_level_countdown() -> void:
@@ -396,7 +441,103 @@ func _on_campaign_death_finished() -> void:
 		playtest_restart_requested.emit()
 		return
 
+	_save_checkpoint_for_restart()
 	get_tree().call_deferred("reload_current_scene")
+
+
+func _on_checkpoint_reached(encounter_index: int) -> void:
+	has_checkpoint = true
+	checkpoint_transform = last_grounded_transform
+	checkpoint_reached.emit(encounter_index)
+	_show_notice("CHECKPOINT")
+	print("Campaign checkpoint saved at encounter ", encounter_index + 1)
+
+
+## Saves where to respawn and how many fights are already won. With no
+## checkpoint yet, nothing is saved and the level restarts from the beginning.
+func _save_checkpoint_for_restart() -> void:
+	if not has_checkpoint:
+		return
+
+	get_tree().set_meta(CHECKPOINT_META, {
+		"scene": scene_file_path,
+		"map": map_path,
+		"cleared": next_encounter_index,
+		"transform": checkpoint_transform,
+	})
+
+
+## Reads and removes the saved checkpoint so it is used exactly once. A
+## checkpoint from a different level or map is discarded.
+func _take_saved_checkpoint() -> Dictionary:
+	if is_editor_playtest:
+		return {}
+
+	var tree := get_tree()
+
+	if not tree.has_meta(CHECKPOINT_META):
+		return {}
+
+	var data: Variant = tree.get_meta(CHECKPOINT_META)
+	tree.remove_meta(CHECKPOINT_META)
+
+	if not data is Dictionary:
+		return {}
+
+	if data.get("scene") != scene_file_path or data.get("map") != map_path:
+		return {}
+
+	return data
+
+
+## Marks the first `cleared` fights as already won without spawning their
+## enemies, and arms the next fight so it restarts when the player walks in.
+func _restore_encounter_progress(cleared: int) -> void:
+	cleared = clampi(cleared, 0, campaign_encounters.size())
+
+	for i in range(campaign_triggers.size()):
+		var trigger := campaign_triggers[i]
+		trigger.set("is_armed", i == cleared)
+		trigger.set("has_triggered", i < cleared)
+
+	for i in range(cleared):
+		var encounter := campaign_encounters[i]
+		encounter.set("has_started", true)
+		encounter.set("is_cleared", true)
+
+	next_encounter_index = cleared
+
+	# Died after the last fight (e.g. in a kill zone during the countdown).
+	if cleared > 0 and cleared >= campaign_encounters.size():
+		_on_all_encounters_cleared.call_deferred()
+
+
+func _show_notice(text: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "CheckpointNotice"
+	layer.layer = 999
+	add_child(layer)
+
+	var label := Label.new()
+	label.text = text
+	label.anchor_right = 1.0
+	label.offset_left = 24.0
+	label.offset_right = -24.0
+	label.offset_top = 96.0
+	label.offset_bottom = 140.0
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 28)
+	label.add_theme_color_override("font_color", Color(0.4, 0.95, 1.0))
+	label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(label)
+
+	var tween := label.create_tween()
+	tween.tween_interval(1.5)
+	tween.tween_property(label, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(layer.queue_free)
 
 
 
@@ -472,3 +613,18 @@ func request_editor_playtest_exit() -> void:
 		return
 
 	playtest_exit_requested.emit()
+
+
+## Pause menu "Restart level": restart this level from its start,
+## ignoring any checkpoint. Fights won so far are reset too.
+func restart_from_beginning() -> void:
+	get_tree().paused = false
+
+	if is_editor_playtest:
+		playtest_restart_requested.emit()
+		return
+
+	if get_tree().has_meta(CHECKPOINT_META):
+		get_tree().remove_meta(CHECKPOINT_META)
+
+	get_tree().call_deferred("reload_current_scene")

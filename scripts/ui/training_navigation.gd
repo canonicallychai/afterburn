@@ -18,6 +18,16 @@ func _ready() -> void:
 	if _find_editor_playtest_campaign() != null:
 		%SelectButton.text = "Return to Map Editor"
 
+	# Campaign levels can be restarted from the start, skipping checkpoints.
+	if _find_campaign_level() != null:
+		var restart_button := Button.new()
+		restart_button.name = "RestartButton"
+		restart_button.text = "Restart level"
+		restart_button.custom_minimum_size = resume_button.custom_minimum_size
+		restart_button.add_theme_font_size_override("font_size", 22)
+		resume_button.add_sibling(restart_button)
+		restart_button.pressed.connect(_restart_from_beginning)
+
 
 func _input(event: InputEvent) -> void:
 	if is_instance_valid(graphics.menu):
@@ -52,6 +62,28 @@ func _find_editor_playtest_campaign() -> Node:
 		ancestor = ancestor.get_parent()
 
 	return null
+
+
+func _find_campaign_level() -> Node:
+	var ancestor: Node = get_parent()
+
+	while ancestor != null:
+		if ancestor.has_method("restart_from_beginning"):
+			return ancestor
+
+		ancestor = ancestor.get_parent()
+
+	return null
+
+
+func _restart_from_beginning() -> void:
+	var campaign := _find_campaign_level()
+
+	if campaign == null:
+		return
+
+	overlay.hide()
+	campaign.call("restart_from_beginning")
 
 
 func _select_training() -> void:
