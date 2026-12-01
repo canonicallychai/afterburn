@@ -69,12 +69,15 @@ func run() -> void:
 	await frames(1)
 	check(marker.visible and marker.global_position.distance_to(level.campaign_triggers[1].global_position) < 6.0, "Marker moves to the next fight")
 
-	# --- Restart level reloads from the start ---
+	# --- Restart level reloads from the start, discarding any checkpoint ---
+	check(level.has_checkpoint, "Entering the first fight saved a checkpoint")
+	level._save_checkpoint_for_restart()
 	menu.find_child("RestartButton", true, false).pressed.emit()
 	await frames(4)
 	check(current_scene != level and current_scene.scene_file_path == LEVEL_1, "Restart level reloads the level")
 	check(not paused, "Restart level unpauses")
 	check(current_scene.next_encounter_index == 0, "Restarted level begins at the first fight")
+	check(not current_scene.restored_from_checkpoint and not has_meta(&"campaign_checkpoint"), "Restart level ignores the saved checkpoint")
 	level = current_scene
 
 	# --- Level select from the pause menu ---
