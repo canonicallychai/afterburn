@@ -11,17 +11,22 @@ var details: Label
 var dev_unlock_button: Button
 
 
+# Builds the whole level select screen in code: background, title, one button per level, info text, Back, and dev buttons.
 func _ready() -> void:
+	# Shows the mouse cursor so the player can click buttons.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	var background := ColorRect.new()
 	background.color = Color("0b1220")
+	# PRESET_FULL_RECT: makes the node fill the whole screen.
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# add_child(): puts the node on screen (adds it to the scene tree).
 	add_child(background)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
+		# add_theme_*_override(): changes one theme setting (spacing, font size, color) for this node only.
 		margin.add_theme_constant_override("margin_" + side, 40)
 	add_child(margin)
 
@@ -53,6 +58,7 @@ func _ready() -> void:
 		button.add_theme_font_size_override("font_size", 22)
 		_apply_card_styles(button)
 		levels.add_child(button)
+		# pressed.connect(): runs _launch when the button is clicked. bind(i) passes the level number.
 		button.pressed.connect(_launch.bind(i))
 		level_buttons.append(button)
 
@@ -68,6 +74,7 @@ func _ready() -> void:
 	_add_action(actions, "Back", _back)
 
 	# Developers can open every level, or replay the lock flow from scratch.
+	# Dev buttons only show in the editor or dev builds.
 	if PROGRESS.dev_tools_available():
 		dev_unlock_button = _add_action(actions, "", _toggle_dev_unlock)
 		dev_unlock_button.name = "DevUnlockButton"
@@ -76,6 +83,7 @@ func _ready() -> void:
 	refresh()
 
 
+# Updates every level button (CLEARED / PLAY / LOCKED) and the "X of 3 cleared" text. Called whenever progress changes.
 func refresh() -> void:
 	var cleared := PROGRESS.cleared_count()
 	var dev_unlocked := PROGRESS.is_dev_unlocked()
@@ -123,36 +131,47 @@ func refresh() -> void:
 
 	# Focus the furthest level the player can play. Deferred, so the screen may
 	# already be gone if a level was opened this frame.
+	# mini(): the smaller of two ints, so we never focus past the last button.
 	var focus_index := mini(cleared, level_buttons.size() - 1)
+	# call_deferred(): runs it at the end of the frame, after the screen is ready.
 	_focus_later.call_deferred(level_buttons[focus_index])
 
 
+# Focuses a button, but only if the screen still exists.
 func _focus_later(button: Button) -> void:
+	# is_instance_valid(): true if the button has not been deleted.
 	if is_instance_valid(button) and button.is_inside_tree():
+		# grab_focus(): highlights the button for keyboard and controller.
 		button.grab_focus()
 
 
+# Opens the chosen level. Double-checks it is unlocked first.
 func _launch(index: int) -> void:
 	if not PROGRESS.is_unlocked(index):
 		return
 
+	# change_scene_to_file(): closes this screen and loads the level scene.
 	get_tree().change_scene_to_file(PROGRESS.LEVELS[index]["scene"])
 
 
+# Goes back to the main menu.
 func _back() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
+# Dev button: wipes progress and redraws the buttons.
 func _reset_progress() -> void:
 	PROGRESS.reset()
 	refresh()
 
 
+# Dev button: turns unlock-all on or off and redraws the buttons.
 func _toggle_dev_unlock() -> void:
 	PROGRESS.set_dev_unlocked(not PROGRESS.is_dev_unlocked())
 	refresh()
 
 
+# Makes a button for the bottom row and connects its click.
 func _add_action(parent: Node, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -162,6 +181,7 @@ func _add_action(parent: Node, text: String, action: Callable) -> Button:
 	return button
 
 
+# Sets the button look for each state: normal, hover, pressed, focus, disabled.
 func _apply_card_styles(button: Button) -> void:
 	button.add_theme_stylebox_override(
 		"normal",
@@ -185,7 +205,9 @@ func _apply_card_styles(button: Button) -> void:
 	)
 
 
+# Makes the rounded card style: fill color, border, corners, padding.
 func _card_style(fill: Color, border: Color) -> StyleBoxFlat:
+	# StyleBoxFlat (Godot): a box style with color, border and rounded corners.
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = border
