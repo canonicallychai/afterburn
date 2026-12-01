@@ -339,8 +339,8 @@ func test_authored_playtest(editor) -> void:
 	)
 
 	check(
-		restarted.next_encounter_index == 0,
-		"Restart resets encounter progression"
+		restarted.next_encounter_index == 1,
+		"Death restores cleared encounter progression"
 	)
 
 	check(
@@ -350,8 +350,8 @@ func test_authored_playtest(editor) -> void:
 
 	if restarted.campaign_encounters.size() == 2:
 		check(
-			not restarted.campaign_encounters[0].has_started,
-			"Restart resets first encounter"
+			restarted.campaign_encounters[0].is_cleared,
+			"Death keeps the completed encounter cleared"
 		)
 
 		check(
@@ -361,13 +361,13 @@ func test_authored_playtest(editor) -> void:
 
 	if restarted.campaign_triggers.size() == 2:
 		check(
-			restarted.campaign_triggers[0].is_armed,
-			"Restart arms first trigger"
+			not restarted.campaign_triggers[0].is_armed,
+			"Death leaves the cleared trigger disabled"
 		)
 
 		check(
-			not restarted.campaign_triggers[1].is_armed,
-			"Restart locks second trigger"
+			restarted.campaign_triggers[1].is_armed,
+			"Death arms the next uncleared trigger"
 		)
 
 	check(
@@ -392,6 +392,15 @@ func test_authored_playtest(editor) -> void:
 		editor.stop_playtest()
 		return
 
+	var retry_instance_id: int = restarted.get_instance_id()
+	await navigation.open_pause()
+	navigation.get_node("%RetryButton").pressed.emit()
+	await root.get_node("LevelTransition").finished
+	restarted = editor.live
+	check(restarted.get_instance_id() != retry_instance_id and current_scene == editor, "RETRY rebuilds the embedded campaign behind the white transition")
+	check(restarted.next_encounter_index == 0 and restarted.playtest_pieces == original and not paused, "RETRY restores the original editor campaign from the start")
+	navigation = find_navigation(restarted)
+
 	var select_button := navigation.get_node_or_null(
 		"%SelectButton"
 	) as Button
@@ -406,7 +415,7 @@ func test_authored_playtest(editor) -> void:
 		return
 
 	check(
-		select_button.text == "Return to Map Editor",
+		select_button.text == "LEAVE",
 		"Pause menu displays correct exit label"
 	)
 
@@ -421,6 +430,7 @@ func test_authored_playtest(editor) -> void:
 		"Campaign pause menu pauses gameplay"
 	)
 
+	await create_timer(0.5).timeout
 	select_button.pressed.emit()
 
 	await process_frame

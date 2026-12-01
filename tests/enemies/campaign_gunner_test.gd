@@ -136,6 +136,10 @@ func run() -> void:
 		enemy.shots_fired == 1,
 		"Fires after cooldown completes"
 	)
+	check(receiver.hits_received == 0, "Orb launch does not deal hitscan damage")
+	for frame in range(100):
+		await physics_frame
+		await process_frame
 
 	check(
 		receiver.hits_received == 1,

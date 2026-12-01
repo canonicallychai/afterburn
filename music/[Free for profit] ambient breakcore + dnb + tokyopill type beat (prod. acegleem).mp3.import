@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://oc5lshdnn8qe"
+path="res://.godot/imported/[Free for profit] ambient breakcore + dnb + tokyopill type beat (prod. acegleem).mp3-2be0ab19d5115aadeba0561dca75a937.mp3str"
+
+[deps]
+
+source_file="res://music/[Free for profit] ambient breakcore + dnb + tokyopill type beat (prod. acegleem).mp3"
+dest_files=["res://.godot/imported/[Free for profit] ambient breakcore + dnb + tokyopill type beat (prod. acegleem).mp3-2be0ab19d5115aadeba0561dca75a937.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -2,6 +2,10 @@ extends Node3D
 ## Two persistent local actors; Tab transfers control without moving either actor.
 const PLAYER := preload("res://scenes/player/first_person_player.tscn")
 const AVATAR := preload("res://scripts/player/animation/world_character.gd")
+const DUEL_TRACK := preload("res://music/telemist - envy.mp3")
+const MUSIC_PLAYER := preload("res://scripts/audio/crossfade_music.gd")
+var duel_music: Node
+
 const DUEL_PLAYER := preload("res://scripts/player/duel_player.gd")
 var player: CharacterBody3D
 var opponent: CharacterBody3D
@@ -21,11 +25,19 @@ enum MatchPhase { ACTIVE, ROUND_OVER, MATCH_OVER }
 var phase: MatchPhase = MatchPhase.ACTIVE
 var round_remaining: float = 0.0
 var last_winner: int = 0
-var round_banner: Label
+var _announced_phase := -1
+var _last_result_message := ""
 var opponent_status: Label
 var scoreboard: Control
 
 func _ready() -> void:
+	duel_music = MUSIC_PLAYER.new()
+	duel_music.name = "DuelMusic"
+	duel_music.stream = DUEL_TRACK
+	duel_music.volume_db = linear_to_db(0.1)
+	add_child(duel_music)
+	if not has_method("is_online_match"):
+		duel_music.start()
 	if not authored_map:
 		_box("Floor", Vector3(20, 1, 20), Vector3(0, -0.5, 0), Color("293344"))
 		_box("North", Vector3(21, 8, 1), Vector3(0, 4, -10.5), Color("47556b"))
@@ -86,16 +98,6 @@ func _ready() -> void:
 	hud.add_child(hitbox_info)
 	_update_hitbox_info()
 	add_child(preload("res://scenes/ui/training_navigation.tscn").instantiate())
-	round_banner = Label.new()
-	hud.add_child(round_banner)
-	round_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	round_banner.offset_left = -280
-	round_banner.offset_right = 280
-	round_banner.offset_top = 220
-	round_banner.offset_bottom = 300
-	round_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	round_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	round_banner.add_theme_font_size_override("font_size", 32)
 	opponent_status = Label.new()
 	opponent_status.hide()
 	hud.add_child(opponent_status)
@@ -181,6 +183,7 @@ func _physics_process(delta: float) -> void:
 			reset_round()
 
 func _update_status() -> void:
+	_update_match_popup()
 	_refresh_scoreboard()
 	if is_instance_valid(pov_title):
 		pov_title.text = "PLAYER %d POV  /  V to hide" % (3 - active_side)
@@ -245,14 +248,8 @@ func toggle_pov() -> void:
 
 func _process(_delta: float) -> void:
 	_refresh_scoreboard()
-	if is_instance_valid(round_banner):
-		match phase:
-			MatchPhase.ACTIVE:
-				round_banner.text = ""
-			MatchPhase.ROUND_OVER:
-				round_banner.text = "%s WINS THE ROUND\nNext round in %d" % [_player_display_name(last_winner), ceili(round_remaining)]
-			MatchPhase.MATCH_OVER:
-				round_banner.text = "%s WINS THE MATCH\nPress R for a rematch" % _player_display_name(last_winner)
+	_update_match_popup()
+	if is_instance_valid(opponent_status):
 		var blade = opponent.get_node("Camera3D/BladeHolder")
 		var gun = opponent.get_node("Camera3D/WeaponHolder")
 		var state := "READY"
@@ -271,6 +268,40 @@ func _process(_delta: float) -> void:
 		_update_hitbox_info()
 	if is_instance_valid(pov_camera) and pov_panel.visible:
 		_sync_pov()
+
+func _match_result_followup() -> String:
+	return "PRESS R FOR A REMATCH"
+
+func _popup_context() -> String:
+	return "duel:%d" % get_instance_id()
+
+func _reading_seconds(message: String, minimum: float, maximum: float) -> float:
+	return clampf(0.65 + float(message.length()) * 0.055, minimum, maximum)
+
+func _exit_tree() -> void:
+	get_node("/root/Popups").dismiss(_popup_context())
+
+func _update_match_popup() -> void:
+	# Replace obsolete phase messages instead of letting old results pile up.
+	if _announced_phase == phase:
+		return
+	var previous := _announced_phase
+	_announced_phase = phase
+	var popups := get_node("/root/Popups")
+	var context := _popup_context()
+	popups.dismiss(context)
+	match phase:
+		MatchPhase.ROUND_OVER:
+			_last_result_message = "%s WINS THE ROUND" % _player_display_name(last_winner)
+			popups.notify(_last_result_message, _reading_seconds(_last_result_message, 1.5, 2.5), context)
+		MatchPhase.MATCH_OVER:
+			_last_result_message = "%s WINS THE MATCH" % _player_display_name(last_winner)
+			popups.notify(_last_result_message, _reading_seconds(_last_result_message, 2.0, 3.5), context)
+			var followup := _match_result_followup()
+			popups.notify(followup, 0.75 if followup == "RETURNING TO LOBBY..." else 1.5, context)
+		MatchPhase.ACTIVE:
+			if previous == MatchPhase.ROUND_OVER:
+				popups.notify("NEXT ROUND", 0.9, context)
 
 func toggle_hitboxes() -> void:
 	hitboxes_visible = not hitboxes_visible

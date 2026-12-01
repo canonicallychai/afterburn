@@ -16,7 +16,7 @@ const LABELS = {
 	"spawn2": "Player 2",
 	"kill_zone": "Kill zone",
 	"pursuer_spawn": "Pursuer",
-	"gunner_spawn": "Gunner",
+	"gunner_spawn": "Orb caster",
 	"encounter_trigger": "Encounter Trigger"
 }
 
@@ -105,8 +105,8 @@ func _draw() -> void:
 	if kind == "spawn1": color = Color("36deed")
 	elif kind == "spawn2": color = Color("ffaa50")
 	elif kind == "kill_zone": color = Color("f26272")
-	elif kind == "pursuer_spawn": color = Color("e45b5b")
-	elif kind == "gunner_spawn": color = Color("e6ac45")
+	elif kind == "pursuer_spawn": color = Color("ff590f")
+	elif kind == "gunner_spawn": color = Color("a640ff")
 	elif kind == "encounter_trigger": color = Color("36d9b4")
 	for i in faces.size():
 		var polygon := PackedVector2Array()

@@ -64,6 +64,8 @@ func run() -> void:
         var blocked_before: int = defender.combat.blocked_shots
         fire(attack_gun)
         check(defender.health == 150 and defender.combat.blocked_shots == blocked_before + 1, label + "front gunshot is parried")
+        check(defender.combat.parry_sound is AudioStreamPlayer and defender.combat.parry_sound.volume_db == -10.0, label + "parry feedback is a softer flat HUD sound")
+        check(defender.combat.parry_sound.playing and defender.combat.parry_sound.bus == "SFX", label + "successful parry plays the cleaned sound through SFX")
         check(blade.parry_success_active and defend_gun.ammo_charge == 50, label + "gun parry plays success and grants defender ammo")
         check(rewards[0] == 0 and attack_gun.ammo_charge == 25 and defender.hit_feedback.age == defender.hit_feedback.LIFETIME, label + "blocked gunshot grants no attacker hit reward or red damage flash")
         arm(blade, blade.PARRY_STARTUP + 0.01)
@@ -73,8 +75,10 @@ func run() -> void:
         check(rewards[0] == 0 and attack_gun.ammo_charge == 25 and defend_gun.ammo_charge == 100, label + "sword parry rewards defender only")
         attack_blade._resolve_strike(attacker.camera.global_transform, hits)
         check(defender.health == 150 and defend_gun.ammo_charge == 100, label + "blocked swing cannot hit again in same strike")
+        defender.combat.parry_sound.stop()
         arm(blade, 0.0)
         fire(attack_gun)
+        check(not defender.combat.parry_sound.playing, label + "failed parry startup does not play success audio")
         check(defender.health == 100, label + "gunshot during parry startup still damages")
         defender.combat.health = 150
         arm(blade, blade.PARRY_WINDOW + 0.01)

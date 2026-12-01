@@ -92,12 +92,6 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Graphics settings"
 
-[node name="FontsButton" type="Button" parent="Center/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-text = "Font preview / CICADAMATA"
-
 [node name="Hint" type="Label" parent="Center/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.48, 0.57, 0.66, 1)

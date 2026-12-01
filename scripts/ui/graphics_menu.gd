@@ -43,12 +43,12 @@ func _build_screen() -> void:
 	content.add_theme_constant_override("separation", 12)
 	panel.add_child(content)
 	var title := Label.new()
-	title.text = "GRAPHICS"
+	title.text = "OPTIONS"
 	title.add_theme_font_size_override("font_size", 32)
 	title.modulate = Color(0.4, 0.9, 0.95)
 	content.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "Display, performance and image quality"
+	subtitle.text = "Display, performance and audio"
 	subtitle.add_theme_font_size_override("font_size", 16)
 	content.add_child(subtitle)
 	var scroll := ScrollContainer.new()
@@ -60,18 +60,27 @@ func _build_screen() -> void:
 	rows.add_theme_constant_override("separation", 10)
 	scroll.add_child(rows)
 	_add_toggle(rows, "vsync", "VSync")
-	_add_options(rows, "fps_limit", "FPS limit", ["Unlimited", "30", "60", "90", "120", "144", "165", "180", "240", "360"], graphics.FPS_LIMITS)
+	var fps_labels: Array[String] = []
+	for limit in graphics.FPS_LIMITS:
+		fps_labels.append("INF" if limit == 0 else str(limit))
+	_add_options(rows, "fps_limit", "FPS limit", fps_labels, graphics.FPS_LIMITS)
 	_add_options(rows, "window_mode", "Display mode", ["Windowed", "Borderless fullscreen", "Exclusive fullscreen"], [0, 1, 2])
 	var resolution_labels: Array[String] = []
 	for resolution in graphics.RESOLUTIONS:
 		resolution_labels.append("%d x %d" % [resolution.x, resolution.y])
 	_add_options(rows, "resolution", "Window resolution", resolution_labels, graphics.RESOLUTIONS)
-	_add_options(rows, "render_scale", "3D render scale", ["50%", "75%", "100%", "125%", "150%"], graphics.RENDER_SCALES)
-	_add_options(rows, "msaa", "Anti-aliasing (MSAA)", ["Off", "2x", "4x", "8x"], [0, 1, 2, 3])
+	var volume_labels: Array[String] = []
+	var volume_values: Array[int] = []
+	for level in range(11):
+		volume_labels.append(str(level))
+		volume_values.append(level)
+	_add_options(rows, "volume", "Volume", volume_labels, volume_values)
+	_add_options(rows, "music_volume", "Music", volume_labels, volume_values)
+	_add_options(rows, "sfx_volume", "Sound effects", volume_labels, volume_values)
 	_add_toggle(rows, "show_fps", "Show FPS counter")
 	var hint := Label.new()
 	hint.text = "VSync can limit FPS to your display refresh rate.
-Window resolution applies in windowed mode; render scale affects 3D only."
+Window resolution applies in windowed mode. Volume controls all audio; Music controls music."
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.modulate = Color(0.65, 0.73, 0.8)
 	content.add_child(hint)
@@ -140,7 +149,7 @@ func _load_controls(settings: Dictionary) -> void:
 
 
 func _apply(save_to_disk: bool = true) -> void:
-	var candidate: Dictionary = {}
+	var candidate: Dictionary = graphics.values.duplicate()
 	for key in choices:
 		var control: Control = choices[key]
 		if control is CheckButton:

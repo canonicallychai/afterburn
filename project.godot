@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Afterburn"
-run/main_scene="res://scenes/ui/training_select.tscn"
+run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -21,6 +21,8 @@ SteamSession="*res://scripts/network/steam_session.gd"
 SteamMatch="*res://scripts/network/steam_match.gd"
 GraphicsSettings="*res://scripts/settings/graphics_settings.gd"
 UIScaling="*res://scripts/settings/ui_scaling.gd"
+Popups="*res://scripts/ui/popups.gd"
+LevelTransition="*res://scripts/ui/level_transition.gd"
 
 [display]
 

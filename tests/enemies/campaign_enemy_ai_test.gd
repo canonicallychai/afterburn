@@ -82,7 +82,7 @@ func run() -> void:
 
 	# Test 5: Disengagement
 	target.global_position = enemy.global_position + Vector3(
-		0, 0, -40
+		0, 0, -(enemy.disengage_range + 10.0)
 	)
 
 	for i in range(3):

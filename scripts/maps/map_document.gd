@@ -63,8 +63,8 @@ static func default_color(kind: String) -> Color:
 	if kind == "spawn1": return Color.CYAN
 	if kind == "spawn2": return Color.ORANGE
 	if kind == "kill_zone": return Color(1,0.1,0.15)
-	if kind == "pursuer_spawn": return Color("e45b5b")
-	if kind == "gunner_spawn": return Color("e6ac45")
+	if kind == "pursuer_spawn": return Color("ff590f")
+	if kind == "gunner_spawn": return Color("a640ff")
 	if kind == "encounter_trigger": return Color("36d9b4")
 
 	return Color("b8bfc9")

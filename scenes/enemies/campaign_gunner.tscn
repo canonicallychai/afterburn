@@ -1,14 +1,5 @@
-[gd_scene format=3 uid="uid://5pdujiokconf"]
+[gd_scene load_steps=2 format=3 uid="uid://5pdujiokconf"]
 
-[ext_resource type="PackedScene" uid="uid://crpiywqrqhy3y" path="res://scenes/enemies/campaign_enemy.tscn" id="1_yf8jm"]
-[ext_resource type="PackedScene" path="res://scenes/weapons/revolver_viewmodel.tscn" id="2_0hib5"]
-[ext_resource type="Script" uid="uid://bhvkrticqpa1x" path="res://scripts/enemies/campaign_gunner.gd" id="2_xg4ed"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/campaign_orb_enemy.tscn" id="1_orb"]
 
-[node name="CampaignEnemy" unique_id=2145270359 instance=ExtResource("1_yf8jm")]
-script = ExtResource("2_xg4ed")
-preferred_min_distance = 8.0
-preferred_max_distance = 14.0
-gunner_speed = 6.0
-
-[node name="Gun" parent="." index="3" unique_id=1015686781 instance=ExtResource("2_0hib5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.2, -0.5)
+[node name="CampaignOrbEnemy" instance=ExtResource("1_orb")]

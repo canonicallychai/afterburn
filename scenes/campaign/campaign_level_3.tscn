@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://dq8sybulbgjhp" path="res://scripts/campaign/campaign_level.gd" id="1_p1ck3"]
 
+[ext_resource type="AudioStream" path="res://music/[free] breakcore X dnb type beat - hellsing.mp3" id="2_music"]
+
 [node name="CampaignLevel3" type="Node3D"]
 script = ExtResource("1_p1ck3")
 map_path = "res://Afterburn Maps/s_lvl3.json"
+music_track = ExtResource("2_music")

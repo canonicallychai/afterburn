@@ -28,11 +28,6 @@ func _ready() -> void:
 			"res://scenes/testing/animation_gallery.tscn"
 		)
 	)
-	%FontsButton.pressed.connect(
-		_open_training.bind(
-			"res://scenes/ui/font_preview.tscn"
-		)
-	)
 
 	# Add a single-player campaign button.
 	var campaign_button := Button.new()
@@ -121,6 +116,17 @@ func _ready() -> void:
 			)
 		)
 
+	var main_menu_button := Button.new()
+	main_menu_button.name = "MainMenuButton"
+	main_menu_button.text = "MAIN MENU"
+	main_menu_button.custom_minimum_size.y = 44
+	main_menu_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	$Center/Content.add_child(main_menu_button)
+	$Center/Content.move_child(main_menu_button, $Center/Content/Hint.get_index())
+	main_menu_button.pressed.connect(
+		_open_training.bind("res://scenes/ui/title_screen.tscn")
+	)
+
 	movement_button.grab_focus()
 
 
@@ -138,4 +144,4 @@ func _card_style(fill: Color, border: Color) -> StyleBoxFlat:
 
 
 func _open_training(scene_path: String) -> void:
-	get_tree().change_scene_to_file(scene_path)
+	get_node("/root/LevelTransition").change_level(scene_path)

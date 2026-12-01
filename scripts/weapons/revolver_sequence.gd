@@ -235,7 +235,9 @@ func _physics_process(_delta: float) -> void:
                 var damageable: bool = not target.has_method("is_aim_target_active") or target.call("is_aim_target_active")
                 if damageable:
                     var blocked := false
-                    if target.has_method("receive_attack"):
+                    if target.has_method("receive_gunshot"):
+                        blocked = target.call("receive_gunshot", origin, hitscan_damage, shooter as Node3D)
+                    elif target.has_method("receive_attack"):
                         blocked = target.call("receive_attack", origin, hitscan_damage, shooter as Node3D)
                     else:
                         target.call("apply_damage", hitscan_damage, hit["position"], hit["normal"])

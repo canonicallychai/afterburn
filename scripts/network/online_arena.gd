@@ -13,7 +13,7 @@ var input_pitch := 0.0
 var send_elapsed := 0.0
 var targets: Array = []
 var stop_button: Button
-var rematch_button: Button
+var pause_menu: CanvasLayer
 var round_id := 1
 var action_sequence := 0
 var last_action := 0
@@ -21,6 +21,7 @@ var event_sequence := 0
 var last_event := 0
 var event_queue: Array[Dictionary] = []
 var event_flush_pending := false
+var _match_return_pending := false
 
 func _ready() -> void:
 	process_physics_priority = 10
@@ -49,25 +50,11 @@ func _ready() -> void:
 		actor.set_combat_enabled(false)
 		actor.automatic_respawn = false
 		if net.host: bind_combat_events(actor)
-	# Online has its own exit menu; pausing one client must not pause the host.
-	for node in get_children():
-		if node.scene_file_path == "res://scenes/ui/training_navigation.tscn":
-			node.process_mode = Node.PROCESS_MODE_DISABLED
-			node.queue_free()
+	# The shared pause overlay leaves the online simulation running.
+	pause_menu = get_node("TrainingNavigation")
+	stop_button = pause_menu.leave_button
 	pov_panel.hide()
 	toggle_hitboxes()
-	stop_button = Button.new()
-	stop_button.text = "Return to lobby"
-	stop_button.position = Vector2(24, 170)
-	stop_button.pressed.connect(func(): net.stop("1v1 ended."))
-	status.get_parent().add_child(stop_button)
-	stop_button.hide()
-	rematch_button = Button.new()
-	rematch_button.text = "Start rematch"
-	rematch_button.position = Vector2(24, 220)
-	rematch_button.pressed.connect(restart_match)
-	status.get_parent().add_child(rematch_button)
-	rematch_button.hide()
 	_update_status()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -95,10 +82,6 @@ func _unhandled_key_input(_event: InputEvent) -> void:
 	pass # Disable the local test's side switching and reset commands.
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		stop_button.visible = not stop_button.visible
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if stop_button.visible else Input.MOUSE_MODE_CAPTURED
-		get_viewport().set_input_as_handled()
 	if not net.host and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		input_yaw = wrapf(input_yaw - event.relative.x * player.mouse_sensitivity, -PI, PI)
 		input_pitch = clampf(input_pitch - event.relative.y * player.mouse_sensitivity, deg_to_rad(-89), deg_to_rad(89))
@@ -199,9 +182,6 @@ static func valid_state(item: Variant) -> bool:
 func _process(delta: float) -> void:
 	if net != null:
 		super._process(delta)
-		if is_instance_valid(rematch_button): rematch_button.visible = net.host and phase == MatchPhase.MATCH_OVER
-		if phase == MatchPhase.MATCH_OVER:
-			round_banner.text = "%s WINS THE MATCH\n%s" % [_player_display_name(last_winner), "Press Esc for the rematch button" if net.host else "Waiting for the host to start a rematch"]
 	if net == null or net.host or targets.is_empty(): return
 	for i in 2:
 		var actor: Node = players[i]
@@ -225,8 +205,25 @@ func _on_eliminated(side: int) -> void:
 	if net != null and net.host:
 		super._on_eliminated(side)
 		queue_event({"kind":"state"})
+		if phase == MatchPhase.MATCH_OVER and not _match_return_pending:
+			_match_return_pending = true
+			_finish_online_match.call_deferred()
+
+func _match_result_followup() -> String:
+	return "RETURNING TO LOBBY..."
+
+func _finish_online_match() -> void:
+	# Both peers see the result before the host starts the return transition.
+	var popups := get_node("/root/Popups")
+	while phase == MatchPhase.MATCH_OVER and net != null and net.state == "playing":
+		var message: String = await popups.popup_finished
+		if message == _match_result_followup():
+			break
+	if net != null and net.host and net.state == "playing" and phase == MatchPhase.MATCH_OVER:
+		net.stop("Match complete. Ready up to play again.")
 
 func begin_match() -> void:
+	duel_music.start()
 	for actor in players: actor.set_combat_enabled(true)
 	_update_status()
 
@@ -246,6 +243,7 @@ func restart_match() -> void:
 
 func _update_status() -> void:
 	if not is_instance_valid(status): return
+	_update_match_popup()
 	_refresh_scoreboard()
 	status.text = "ONLINE 1v1 / Player %d\nLMB: sword / F: parry / Q: revolver / Esc: menu" % active_side
 
@@ -367,5 +365,9 @@ func receive_combat(data: Dictionary) -> void:
 					var sparks := preload("res://scripts/combat/parry_sparks.gd").new()
 					add_child(sparks)
 					sparks.setup(event.point, -actor.global_basis.z, actor)
+					actor.combat.play_parry_sound()
 			"reject":
 				actor.get_node("Camera3D/BladeHolder").parry_rejected.emit()
+
+func is_online_match() -> bool:
+	return true

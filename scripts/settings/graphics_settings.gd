@@ -9,10 +9,13 @@ const DEFAULTS := {
     "render_scale": 1.0,
     "msaa": 0,
     "show_fps": false,
+    "volume": 10,
+    "music_volume": 10,
+    "sfx_volume": 10,
 }
-const FPS_LIMITS := [0, 30, 60, 90, 120, 144, 165, 180, 240, 360]
+const FPS_LIMITS := [30, 60, 120, 144, 180, 240, 0]
 const RESOLUTIONS := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
-const RENDER_SCALES := [0.5, 0.75, 1.0, 1.25, 1.5]
+const RENDER_SCALES := [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 
 var values: Dictionary = DEFAULTS.duplicate()
 var menu: CanvasLayer
@@ -24,7 +27,8 @@ var last_display_note: String = ""
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     var config := ConfigFile.new()
-    if config.load(SAVE_PATH) == OK:
+    var has_saved_settings := config.load(SAVE_PATH) == OK
+    if has_saved_settings:
         for key in DEFAULTS:
             values[key] = config.get_value("graphics", key, DEFAULTS[key])
     values = validate(values)
@@ -44,11 +48,8 @@ func _ready() -> void:
     fps_label.add_theme_constant_override("shadow_offset_x", 1)
     fps_label.add_theme_constant_override("shadow_offset_y", 1)
     hud.add_child(fps_label)
-    # Editor play sessions start in a screen-fitting, bordered window.
-    if OS.has_feature("editor"):
-        values["window_mode"] = 0
     apply_settings(values, false)
-    if values["window_mode"] == 0 and DisplayServer.get_name() != "headless":
+    if not has_saved_settings and values["window_mode"] == 0 and DisplayServer.get_name() != "headless":
         get_tree().root.mode = Window.MODE_MAXIMIZED
 
 
@@ -67,13 +68,21 @@ func validate(candidate: Dictionary) -> Dictionary:
         clean["render_scale"] = candidate["render_scale"]
     if candidate.get("msaa") in [0, 1, 2, 3]:
         clean["msaa"] = candidate["msaa"]
+    for key in ["volume", "music_volume", "sfx_volume"]:
+        if candidate.get(key) is int and candidate[key] >= 0 and candidate[key] <= 10:
+            clean[key] = candidate[key]
     return clean
 
 
 func apply_settings(candidate: Dictionary, save_to_disk: bool = true) -> Error:
     values = validate(candidate)
+    _apply_audio()
     Engine.max_fps = values["fps_limit"]
     var window := get_tree().root
+    window.content_scale_size = Vector2i(1600, 900)
+    window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+    window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+    window.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
     window.scaling_3d_scale = float(values["render_scale"])
     window.msaa_3d = int(values["msaa"]) as Viewport.MSAA
     # Apply to the scene viewport as well when the game is hosted in a SubViewport.
@@ -116,6 +125,20 @@ func apply_settings(candidate: Dictionary, save_to_disk: bool = true) -> Error:
     return config.save(SAVE_PATH)
 
 
+func _apply_audio() -> void:
+    var levels := {"Master": values.volume, "Music": values.music_volume, "SFX": values.sfx_volume}
+    for bus_name in levels:
+        var index := AudioServer.get_bus_index(bus_name)
+        if index < 0:
+            AudioServer.add_bus()
+            index = AudioServer.bus_count - 1
+            AudioServer.set_bus_name(index, bus_name)
+            AudioServer.set_bus_send(index, "Master")
+        var level: int = levels[bus_name]
+        AudioServer.set_bus_volume_db(index, linear_to_db(maxf(float(level) / 10.0, 0.0001)))
+        AudioServer.set_bus_mute(index, level == 0)
+
+
 func open_menu() -> void:
     if is_instance_valid(menu):
         return
@@ -133,12 +156,8 @@ func _process(delta: float) -> void:
 
 
 func runtime_summary() -> String:
-    var viewport: Viewport = get_tree().root
-    if is_instance_valid(get_tree().current_scene):
-        viewport = get_tree().current_scene.get_viewport()
     var sync_text := "unverified (headless)"
     if DisplayServer.get_name() != "headless":
         sync_text = "Off" if DisplayServer.window_get_vsync_mode(get_tree().root.get_window_id()) == DisplayServer.VSYNC_DISABLED else "On"
     var limit_text := "Unlimited" if Engine.max_fps == 0 else str(Engine.max_fps)
-    var aa_labels := ["Off", "2x", "4x", "8x"]
-    return "Active: VSync %s | FPS cap %s | Render %d%% | MSAA %s" % [sync_text, limit_text, roundi(viewport.scaling_3d_scale * 100.0), aa_labels[viewport.msaa_3d]]
+    return "Active: VSync %s | FPS cap %s | Volume %d | Music %d | Sound effects %d" % [sync_text, limit_text, values.volume, values.music_volume, values.sfx_volume]

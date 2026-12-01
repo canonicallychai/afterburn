@@ -3,8 +3,18 @@
 [ext_resource type="PackedScene" uid="uid://crpiywqrqhy3y" path="res://scenes/enemies/campaign_enemy.tscn" id="1_l8c6r"]
 [ext_resource type="Script" uid="uid://cqxsst21mxv0k" path="res://scripts/enemies/campaign_melee_enemy.gd" id="2_e4kde"]
 
+[sub_resource type="StandardMaterial3D" id="MeleeMaterial"]
+albedo_color = Color(1, 0.35, 0.06, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.35, 0.06, 1)
+emission_energy_multiplier = 0.15
+
 [node name="CampaignMeleeEnemy" unique_id=2145270359 instance=ExtResource("1_l8c6r")]
 script = ExtResource("2_e4kde")
 melee_range = 3.0
-windup_seconds = 0.45
+windup_seconds = 0.2
 recovery_seconds = 0.65
+
+[node name="Visual" parent="." index="1"]
+material_override = SubResource("MeleeMaterial")

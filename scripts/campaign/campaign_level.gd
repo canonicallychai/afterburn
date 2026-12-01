@@ -12,17 +12,21 @@ const MAP_PATH := "res://Afterburn Maps/s_lvlattempt2.json"
 const ENCOUNTER_SCENE = preload("res://scenes/campaign/encounter_manager.tscn")
 const ENCOUNTER_TRIGGER_SCENE = preload("res://scenes/campaign/encounter_trigger.tscn")
 
+@export_group("Music")
+@export var music_track: AudioStream
+var level_music: Node
+
 @export var enable_enemies: bool = true
 @export_group("Developer Testing")
 @export var debug_one_hit_enemies: bool = false
 
 signal playtest_restart_requested
 signal playtest_exit_requested
-signal checkpoint_reached(encounter_index: int)
 
-## Checkpoint carried across the scene reload that follows a death. Stored on
-## the SceneTree because the level itself is freed and rebuilt.
-const CHECKPOINT_META := &"campaign_checkpoint"
+const CHECKPOINT_META := &"campaign_area_checkpoint"
+var respawn_checkpoint: Dictionary = {}
+var last_grounded_transform := Transform3D.IDENTITY
+var _map_signature := 0
 
 var is_editor_playtest: bool = false
 var playtest_pieces: Array = []
@@ -34,13 +38,6 @@ var campaign_triggers: Array[Area3D] = []
 var next_encounter_index: int = 0
 var is_advancing_to_next_level: bool = false
 
-# Checkpoints: entering a fight saves the last spot the player stood on solid
-# ground, so a death mid-air or in a kill zone never respawns them over a pit.
-var has_checkpoint: bool = false
-var checkpoint_transform: Transform3D = Transform3D.IDENTITY
-var last_grounded_transform: Transform3D = Transform3D.IDENTITY
-var restored_from_checkpoint: bool = false
-
 ## Floating "NEXT FIGHT" marker over the next trigger the player has to reach.
 var next_fight_marker: Label3D
 
@@ -50,39 +47,107 @@ func _ready() -> void:
 	if map_data.is_empty():
 		return
 
-	var checkpoint := _take_saved_checkpoint()
-
+	_map_signature = hash(map_data["pieces"])
+	respawn_checkpoint = _take_respawn_checkpoint()
 	var map: Node3D = MAP_DOCUMENT.build(map_data["pieces"], false, false)
 
 	add_child(map)
-	_spawn_player(map, checkpoint)
+	_spawn_player(map)
 
 	if get_node_or_null("CampaignPlayer") == null:
 		push_error("Cannot start encounter without player")
 		return
 
 	add_child(PAUSE_MENU.instantiate())
+	if music_track != null and not is_editor_playtest:
+		level_music = preload("res://scripts/audio/crossfade_music.gd").new()
+		level_music.name = "LevelMusic"
+		level_music.stream = music_track
+		level_music.volume_db = linear_to_db(0.1)
+		add_child(level_music)
+		level_music.start()
 
 	if enable_enemies:
 		_create_campaign_encounters(map_data["pieces"])
-
-		if restored_from_checkpoint:
-			_restore_encounter_progress(int(checkpoint.get("cleared", 0)))
-
-		# After any restore, so it points at the fight the player is on.
+		_restore_checkpoint_progress()
 		_create_next_fight_marker()
-
-	if restored_from_checkpoint:
-		_show_notice("RESPAWNED AT CHECKPOINT")
 
 	print("Campaign level loaded successfully")
 
 
 func _physics_process(_delta: float) -> void:
 	var player := get_node_or_null("CampaignPlayer") as CharacterBody3D
-
-	if player != null and player.is_on_floor():
+	if player != null and _can_checkpoint_here(player):
 		last_grounded_transform = player.global_transform
+
+
+func _can_checkpoint_here(player: CharacterBody3D) -> bool:
+	if not player.is_on_floor() or float(player.get_node("CombatReceiver").health) <= 0.0:
+		return false
+	# Floor flags can lag behind a teleport or a step off a ledge by one tick.
+	var floor_query := PhysicsRayQueryParameters3D.create(
+		player.global_position + Vector3.UP * 0.1,
+		player.global_position - Vector3.UP * 0.3,
+		player.collision_mask, [player.get_rid()]
+	)
+	var floor_hit := player.get_world_3d().direct_space_state.intersect_ray(floor_query)
+	if floor_hit.is_empty() or (floor_hit.normal as Vector3).dot(Vector3.UP) < 0.7:
+		return false
+	# Respawn standing, even if the area was cleared while sliding under cover.
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = player.get("standing_shape")
+	query.transform = player.global_transform
+	query.transform.origin += Vector3.UP * (float(player.get("standing_height")) * 0.5 + 0.04)
+	query.collision_mask = player.collision_mask
+	query.exclude = [player.get_rid()]
+	return player.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _save_area_checkpoint() -> void:
+	var player := get_node_or_null("CampaignPlayer") as CharacterBody3D
+	if player == null:
+		return
+	var safe_transform := player.global_transform if _can_checkpoint_here(player) else last_grounded_transform
+	respawn_checkpoint = {
+		"scene": scene_file_path, "map": map_path, "signature": _map_signature,
+		"editor": is_editor_playtest, "cleared": next_encounter_index,
+		"transform": safe_transform,
+	}
+
+
+func _take_respawn_checkpoint() -> Dictionary:
+	var tree := get_tree()
+	if not tree.has_meta(CHECKPOINT_META):
+		return {}
+	var checkpoint: Variant = tree.get_meta(CHECKPOINT_META)
+	tree.remove_meta(CHECKPOINT_META)
+	if not checkpoint is Dictionary:
+		return {}
+	if checkpoint.get("scene") != scene_file_path or checkpoint.get("map") != map_path or checkpoint.get("signature") != _map_signature or checkpoint.get("editor") != is_editor_playtest:
+		return {}
+	if not checkpoint.get("transform") is Transform3D or not checkpoint.get("cleared") is int:
+		return {}
+	return checkpoint
+
+
+func _restore_checkpoint_progress() -> void:
+	if respawn_checkpoint.is_empty():
+		return
+	next_encounter_index = clampi(int(respawn_checkpoint.cleared), 0, campaign_encounters.size())
+	for i in range(campaign_encounters.size()):
+		var cleared := i < next_encounter_index
+		campaign_encounters[i].has_started = cleared
+		campaign_encounters[i].is_cleared = cleared
+		campaign_triggers[i].has_triggered = cleared
+		campaign_triggers[i].is_armed = i == next_encounter_index
+	if next_encounter_index > 0 and next_encounter_index == campaign_encounters.size():
+		_on_all_encounters_cleared.call_deferred()
+
+
+func clear_respawn_checkpoint() -> void:
+	respawn_checkpoint.clear()
+	if get_tree().has_meta(CHECKPOINT_META):
+		get_tree().remove_meta(CHECKPOINT_META)
 
 
 func _create_next_fight_marker() -> void:
@@ -203,24 +268,12 @@ func _has_campaign_objects(pieces: Array) -> bool:
 
 
 
-func _spawn_player(map: Node3D, checkpoint: Dictionary = {}) -> void:
-	var spawn_transform: Transform3D
+func _spawn_player(map: Node3D) -> void:
+	var spawn := map.get_node_or_null("Spawns/Player1") as Marker3D
 
-	if checkpoint.get("transform") is Transform3D:
-		spawn_transform = checkpoint["transform"]
-		has_checkpoint = true
-		checkpoint_transform = spawn_transform
-		restored_from_checkpoint = true
-	else:
-		var spawn := map.get_node_or_null("Spawns/Player1") as Marker3D
-
-		if spawn == null:
-			push_error("Campaign player spawn is missing")
-			return
-
-		spawn_transform = spawn.global_transform
-
-	last_grounded_transform = spawn_transform
+	if spawn == null:
+		push_error("Campaign player spawn is missing")
+		return
 
 	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
 	if player == null:
@@ -229,7 +282,9 @@ func _spawn_player(map: Node3D, checkpoint: Dictionary = {}) -> void:
 
 	player.name = "CampaignPlayer"
 	player.set("automatic_respawn", false)
-	player.global_transform = spawn_transform
+	var spawn_transform: Transform3D = respawn_checkpoint.get("transform", spawn.global_transform)
+	player.transform = global_transform.affine_inverse() * spawn_transform
+	last_grounded_transform = spawn_transform
 	add_child(player)
 	
 	var death_state := player.get_node("PlayerDeathState")
@@ -300,8 +355,6 @@ func _create_campaign_encounters(pieces: Array) -> void:
 			group["id"]
 		)
 
-		trigger.connect("triggered", _on_checkpoint_reached.bind(i))
-
 		campaign_triggers.append(trigger)
 
 		print(
@@ -365,8 +418,11 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 	)
 
 	print("Campaign encounter ", encounter_id, " cleared")
+	if index + 1 < campaign_triggers.size() or is_editor_playtest or next_level_scene.is_empty():
+		get_node("/root/Popups").notify("AREA CLEARED")
 
 	next_encounter_index += 1
+	_save_area_checkpoint()
 
 	if next_encounter_index < campaign_triggers.size():
 		var next_trigger := campaign_triggers[
@@ -404,42 +460,17 @@ func _on_all_encounters_cleared() -> void:
 	is_advancing_to_next_level = true
 	_show_next_level_countdown.call_deferred()
 
-
 func _show_next_level_countdown() -> void:
-	var countdown_layer := CanvasLayer.new()
-	countdown_layer.name = "NextLevelCountdown"
-	countdown_layer.layer = 1000
-	add_child(countdown_layer)
-
-	var countdown_label := Label.new()
-	countdown_label.name = "CountdownLabel"
-	countdown_label.anchor_left = 0.0
-	countdown_label.anchor_right = 1.0
-	countdown_label.anchor_top = 0.0
-	countdown_label.anchor_bottom = 0.0
-	countdown_label.offset_left = 24.0
-	countdown_label.offset_right = -24.0
-	countdown_label.offset_top = 32.0
-	countdown_label.offset_bottom = 88.0
-	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	countdown_label.add_theme_font_size_override("font_size", 34)
-	countdown_label.add_theme_color_override("font_color", Color.WHITE)
-	countdown_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-	countdown_label.add_theme_constant_override("shadow_offset_x", 2)
-	countdown_label.add_theme_constant_override("shadow_offset_y", 2)
-	countdown_layer.add_child(countdown_label)
-
-	for seconds_left in range(5, 0, -1):
-		if not is_inside_tree():
-			return
-
-		countdown_label.text = "Next level in %d..." % seconds_left
-		await get_tree().create_timer(1.0, false).timeout
+	var popups := get_node("/root/Popups")
+	popups.notify("LEVEL CLEARED")
+	popups.notify("MOVING TO NEXT LEVEL...")
+	while true:
+		var message: String = await popups.popup_finished
+		if message == "MOVING TO NEXT LEVEL...":
+			break
 
 	if not is_inside_tree():
 		return
-
 	_load_next_campaign_level()
 
 
@@ -447,11 +478,7 @@ func _load_next_campaign_level() -> void:
 	if next_level_scene.is_empty():
 		return
 
-	var error := get_tree().change_scene_to_file(next_level_scene)
-	if error != OK:
-		push_error(
-			"Could not load next campaign level: " + next_level_scene
-		)
+	get_node("/root/LevelTransition").change_level(next_level_scene)
 
 
 
@@ -491,108 +518,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _on_campaign_death_finished() -> void:
 	get_tree().paused = false
+	get_node("/root/Popups").clear()
+	if not respawn_checkpoint.is_empty():
+		get_tree().set_meta(CHECKPOINT_META, respawn_checkpoint.duplicate(true))
 
 	if is_editor_playtest:
 		playtest_restart_requested.emit()
 		return
 
-	_save_checkpoint_for_restart()
 	get_tree().call_deferred("reload_current_scene")
-
-
-func _on_checkpoint_reached(encounter_index: int) -> void:
-	has_checkpoint = true
-	checkpoint_transform = last_grounded_transform
-	checkpoint_reached.emit(encounter_index)
-	_show_notice("CHECKPOINT")
-	print("Campaign checkpoint saved at encounter ", encounter_index + 1)
-
-
-## Saves where to respawn and how many fights are already won. With no
-## checkpoint yet, nothing is saved and the level restarts from the beginning.
-func _save_checkpoint_for_restart() -> void:
-	if not has_checkpoint:
-		return
-
-	get_tree().set_meta(CHECKPOINT_META, {
-		"scene": scene_file_path,
-		"map": map_path,
-		"cleared": next_encounter_index,
-		"transform": checkpoint_transform,
-	})
-
-
-## Reads and removes the saved checkpoint so it is used exactly once. A
-## checkpoint from a different level or map is discarded.
-func _take_saved_checkpoint() -> Dictionary:
-	if is_editor_playtest:
-		return {}
-
-	var tree := get_tree()
-
-	if not tree.has_meta(CHECKPOINT_META):
-		return {}
-
-	var data: Variant = tree.get_meta(CHECKPOINT_META)
-	tree.remove_meta(CHECKPOINT_META)
-
-	if not data is Dictionary:
-		return {}
-
-	if data.get("scene") != scene_file_path or data.get("map") != map_path:
-		return {}
-
-	return data
-
-
-## Marks the first `cleared` fights as already won without spawning their
-## enemies, and arms the next fight so it restarts when the player walks in.
-func _restore_encounter_progress(cleared: int) -> void:
-	cleared = clampi(cleared, 0, campaign_encounters.size())
-
-	for i in range(campaign_triggers.size()):
-		var trigger := campaign_triggers[i]
-		trigger.set("is_armed", i == cleared)
-		trigger.set("has_triggered", i < cleared)
-
-	for i in range(cleared):
-		var encounter := campaign_encounters[i]
-		encounter.set("has_started", true)
-		encounter.set("is_cleared", true)
-
-	next_encounter_index = cleared
-
-	# Died after the last fight (e.g. in a kill zone during the countdown).
-	if cleared > 0 and cleared >= campaign_encounters.size():
-		_on_all_encounters_cleared.call_deferred()
-
-
-func _show_notice(text: String) -> void:
-	var layer := CanvasLayer.new()
-	layer.name = "CheckpointNotice"
-	layer.layer = 999
-	add_child(layer)
-
-	var label := Label.new()
-	label.text = text
-	label.anchor_right = 1.0
-	label.offset_left = 24.0
-	label.offset_right = -24.0
-	label.offset_top = 96.0
-	label.offset_bottom = 140.0
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 28)
-	label.add_theme_color_override("font_color", Color(0.4, 0.95, 1.0))
-	label.add_theme_color_override("font_shadow_color", Color.BLACK)
-	label.add_theme_constant_override("shadow_offset_x", 2)
-	label.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(label)
-
-	var tween := label.create_tween()
-	tween.tween_interval(1.5)
-	tween.tween_property(label, "modulate:a", 0.0, 0.6)
-	tween.tween_callback(layer.queue_free)
 
 
 
@@ -670,17 +604,14 @@ func request_editor_playtest_exit() -> void:
 	playtest_exit_requested.emit()
 
 
-## Pause menu "Restart level": restart this level from its start,
-## ignoring any checkpoint. Fights won so far are reset too.
+## Pause menu "Restart level": start this level over from its beginning.
 func restart_from_beginning() -> void:
+	clear_respawn_checkpoint()
 	get_tree().paused = false
 
 	if is_editor_playtest:
 		playtest_restart_requested.emit()
 		return
-
-	if get_tree().has_meta(CHECKPOINT_META):
-		get_tree().remove_meta(CHECKPOINT_META)
 
 	get_tree().call_deferred("reload_current_scene")
 
@@ -690,61 +621,12 @@ func restart_from_beginning() -> void:
 func _show_campaign_complete() -> void:
 	if get_node_or_null("CampaignComplete") != null:
 		return
-
 	if next_fight_marker != null:
 		next_fight_marker.hide()
-
+	var navigation := get_node_or_null("TrainingNavigation")
+	if navigation != null:
+		navigation.process_mode = Node.PROCESS_MODE_DISABLED
 	var layer := CanvasLayer.new()
+	layer.set_script(preload("res://scripts/ui/campaign_cleared.gd"))
 	layer.name = "CampaignComplete"
-	layer.layer = 1900
-	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(layer)
-
-	var shade := ColorRect.new()
-	shade.color = Color(0.02, 0.03, 0.05, 0.9)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(shade)
-
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(center)
-
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 20)
-	center.add_child(column)
-
-	var title := Label.new()
-	title.name = "Title"
-	title.text = "CAMPAIGN COMPLETE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 44)
-	column.add_child(title)
-
-	var detail := Label.new()
-	detail.text = "Every level cleared. Replay any of them from the level select."
-	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(detail)
-
-	var routes := {
-		"LevelSelectButton": ["Level select", "res://scenes/ui/campaign_level_select.tscn"],
-		"MainMenuButton": ["Main menu", "res://scenes/ui/training_select.tscn"],
-	}
-	var first: Button = null
-	for button_name in routes:
-		var button := Button.new()
-		button.name = button_name
-		button.text = routes[button_name][0]
-		button.custom_minimum_size = Vector2(340, 60)
-		button.add_theme_font_size_override("font_size", 22)
-		var target: String = routes[button_name][1]
-		button.pressed.connect(func():
-			get_tree().paused = false
-			get_tree().change_scene_to_file(target)
-		)
-		column.add_child(button)
-		if first == null:
-			first = button
-
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	first.grab_focus()
