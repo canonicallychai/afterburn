@@ -23,6 +23,7 @@ func _ready() -> void:
 		$Overlay/Center/Buttons/Title.text = "PAUSED"
 		%SelectButton.text = "Level select"
 
+	# Campaign levels can be restarted from the start, skipping checkpoints.
 	if _find_campaign_level() != null:
 		var restart_button := Button.new()
 		restart_button.name = "RestartButton"
