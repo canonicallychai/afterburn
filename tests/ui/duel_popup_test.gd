@@ -28,6 +28,16 @@ func run() -> void:
     root.add_child(arena)
     current_scene = arena
     arena.set_physics_process(false)
+    arena.rounds_to_win = 5
+    arena.kills.assign([1, 2])
+    check(arena._round_start_message() == "ROUND 4", "Ordinary rounds display their round number")
+    arena.kills.assign([4, 1])
+    check(arena._round_start_message() == "MATCH POINT", "One player on their last life displays MATCH POINT")
+    arena.kills.assign([1, 4])
+    check(arena._round_start_message() == "MATCH POINT", "MATCH POINT works for either player")
+    arena.kills.assign([4, 4])
+    check(arena._round_start_message() == "SUDDEN DEATH", "Both players on their last life displays SUDDEN DEATH")
+    arena.kills.assign([0, 0])
     arena.rounds_to_win = 2
     arena._on_eliminated(2)
     check(popups.current_message == "Player 1 WINS THE ROUND", "Round winner appears in the shared popup")
@@ -41,11 +51,11 @@ func run() -> void:
     check(messages.size() == 1, "Repeated HUD updates never replay the result")
     arena.reset_round()
     await process_frame
-    check(popups.current_message == "NEXT ROUND", "Next round uses the same popup")
-    await wait_for_message(popups, "NEXT ROUND")
+    check(popups.current_message == "MATCH POINT", "Next round uses the same popup")
+    await wait_for_message(popups, "MATCH POINT")
     arena._on_eliminated(2)
     await wait_for_message(popups, "PRESS R FOR A REMATCH")
-    check(messages == ["Player 1 WINS THE ROUND", "NEXT ROUND", "Player 1 WINS THE MATCH", "PRESS R FOR A REMATCH"], "Local duel announces results and rematch prompt in order")
+    check(messages == ["Player 1 WINS THE ROUND", "MATCH POINT", "Player 1 WINS THE MATCH", "PRESS R FOR A REMATCH"], "Local duel announces results and rematch prompt in order")
     arena.queue_free()
     current_scene = null
     await process_frame

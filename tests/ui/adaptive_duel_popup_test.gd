@@ -27,10 +27,10 @@ func run() -> void:
     await create_timer(0.4).timeout
     arena.reset_round()
     await create_timer(0.5).timeout
-    check(popups.current_message == "NEXT ROUND", "An old result closes promptly when the next round starts")
+    check(popups.current_message == "MATCH POINT", "An old result closes promptly when the next round starts")
     while popups.phase != "idle":
         await process_frame
-    check(messages == ["Player 1 WINS THE ROUND", "NEXT ROUND"], "Round messages never build up in a stale queue")
+    check(messages == ["Player 1 WINS THE ROUND", "MATCH POINT"], "Round messages never build up in a stale queue")
     arena._on_eliminated(2)
     await create_timer(0.4).timeout
     arena.restart_match()

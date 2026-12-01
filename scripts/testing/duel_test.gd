@@ -281,6 +281,15 @@ func _reading_seconds(message: String, minimum: float, maximum: float) -> float:
 func _exit_tree() -> void:
 	get_node("/root/Popups").dismiss(_popup_context())
 
+func _round_start_message() -> String:
+	var player_one_last_life := rounds_to_win - kills[1] == 1
+	var player_two_last_life := rounds_to_win - kills[0] == 1
+	if player_one_last_life and player_two_last_life:
+		return "SUDDEN DEATH"
+	if player_one_last_life or player_two_last_life:
+		return "MATCH POINT"
+	return "ROUND %d" % (kills[0] + kills[1] + 1)
+
 func _update_match_popup() -> void:
 	# Replace obsolete phase messages instead of letting old results pile up.
 	if _announced_phase == phase:
@@ -301,7 +310,7 @@ func _update_match_popup() -> void:
 			popups.notify(followup, 0.75 if followup == "RETURNING TO LOBBY..." else 1.5, context)
 		MatchPhase.ACTIVE:
 			if previous == MatchPhase.ROUND_OVER:
-				popups.notify("NEXT ROUND", 0.9, context)
+				popups.notify(_round_start_message(), 0.9, context)
 
 func toggle_hitboxes() -> void:
 	hitboxes_visible = not hitboxes_visible
