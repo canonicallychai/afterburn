@@ -100,8 +100,19 @@ func run() -> void:
 		"Finishing the campaign is announced"
 	)
 
+	# Pressing an unlocked level opens that level.
+	buttons[1].pressed.emit()
+	for i in range(6):
+		await process_frame
+	check(
+		current_scene != null and current_scene.scene_file_path == PROGRESS.LEVELS[1]["scene"],
+		"Pressing Level 2 opens Level 2"
+	)
+
+	if current_scene != null:
+		current_scene.queue_free()
 	current_scene = null
-	select.queue_free()
+	paused = false
 
 	await process_frame
 

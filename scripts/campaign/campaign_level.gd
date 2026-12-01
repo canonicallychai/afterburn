@@ -29,6 +29,9 @@ var campaign_triggers: Array[Area3D] = []
 var next_encounter_index: int = 0
 var is_advancing_to_next_level: bool = false
 
+## Floating "NEXT FIGHT" marker over the next trigger the player has to reach.
+var next_fight_marker: Label3D
+
 
 func _ready() -> void:
 	var map_data := _load_map_data()
@@ -48,8 +51,55 @@ func _ready() -> void:
 
 	if enable_enemies:
 		_create_campaign_encounters(map_data["pieces"])
+		_create_next_fight_marker()
 
 	print("Campaign level loaded successfully")
+
+
+func _create_next_fight_marker() -> void:
+	next_fight_marker = Label3D.new()
+	next_fight_marker.name = "NextFightMarker"
+	next_fight_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	next_fight_marker.no_depth_test = true
+	next_fight_marker.fixed_size = true
+	next_fight_marker.pixel_size = 0.0012
+	next_fight_marker.font_size = 40
+	next_fight_marker.outline_size = 10
+	next_fight_marker.modulate = Color(1.0, 0.82, 0.35)
+	next_fight_marker.outline_modulate = Color(0.05, 0.05, 0.08)
+	add_child(next_fight_marker)
+	_update_next_fight_marker()
+
+
+## Points at the next armed trigger, with its distance; hidden while a fight
+## is on and once every fight is won.
+func _update_next_fight_marker() -> void:
+	if next_fight_marker == null:
+		return
+
+	var showing := next_encounter_index < campaign_triggers.size()
+	if showing:
+		var encounter := campaign_encounters[next_encounter_index]
+		showing = not encounter.get("has_started")
+
+	next_fight_marker.visible = showing
+	if not showing:
+		return
+
+	var trigger := campaign_triggers[next_encounter_index]
+	var shape := trigger.get_node("CollisionShape3D") as CollisionShape3D
+	var top := (shape.shape as BoxShape3D).size.y * 0.5 if shape.shape is BoxShape3D else 1.0
+	next_fight_marker.global_position = trigger.global_position + Vector3.UP * (top + 0.6)
+
+	var player := get_node_or_null("CampaignPlayer") as Node3D
+	if player != null:
+		next_fight_marker.text = "NEXT FIGHT\n%d m" % roundi(player.global_position.distance_to(trigger.global_position))
+	else:
+		next_fight_marker.text = "NEXT FIGHT"
+
+
+func _process(_delta: float) -> void:
+	_update_next_fight_marker()
 
 
 
@@ -290,12 +340,15 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 		print("Campaign encounter ", next_id, " unlocked")
 
 		next_trigger.call("arm")
+		_update_next_fight_marker()
 	else:
 		if not is_editor_playtest:
 			CAMPAIGN_PROGRESS.record_cleared(scene_file_path)
 
 		if is_editor_playtest or next_level_scene.is_empty():
 			print("All campaign encounters cleared!")
+			if not is_editor_playtest:
+				_show_campaign_complete.call_deferred()
 			return
 
 		print("Campaign level cleared. Loading next level.")
@@ -472,3 +525,79 @@ func request_editor_playtest_exit() -> void:
 		return
 
 	playtest_exit_requested.emit()
+
+
+## Pause menu "Restart level": start this level over from its beginning.
+func restart_from_beginning() -> void:
+	get_tree().paused = false
+
+	if is_editor_playtest:
+		playtest_restart_requested.emit()
+		return
+
+	get_tree().call_deferred("reload_current_scene")
+
+
+## Shown after the final level: a clear ending with routes onward, instead of
+## leaving the player standing in an empty map.
+func _show_campaign_complete() -> void:
+	if get_node_or_null("CampaignComplete") != null:
+		return
+
+	if next_fight_marker != null:
+		next_fight_marker.hide()
+
+	var layer := CanvasLayer.new()
+	layer.name = "CampaignComplete"
+	layer.layer = 1900
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.03, 0.05, 0.9)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(shade)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 20)
+	center.add_child(column)
+
+	var title := Label.new()
+	title.name = "Title"
+	title.text = "CAMPAIGN COMPLETE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 44)
+	column.add_child(title)
+
+	var detail := Label.new()
+	detail.text = "Every level cleared. Replay any of them from the level select."
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(detail)
+
+	var routes := {
+		"LevelSelectButton": ["Level select", "res://scenes/ui/campaign_level_select.tscn"],
+		"MainMenuButton": ["Main menu", "res://scenes/ui/training_select.tscn"],
+	}
+	var first: Button = null
+	for button_name in routes:
+		var button := Button.new()
+		button.name = button_name
+		button.text = routes[button_name][0]
+		button.custom_minimum_size = Vector2(340, 60)
+		button.add_theme_font_size_override("font_size", 22)
+		var target: String = routes[button_name][1]
+		button.pressed.connect(func():
+			get_tree().paused = false
+			get_tree().change_scene_to_file(target)
+		)
+		column.add_child(button)
+		if first == null:
+			first = button
+
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	first.grab_focus()

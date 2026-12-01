@@ -78,15 +78,14 @@ func fire_at(player: Node3D) -> void:
 	if is_dead or not is_instance_valid(player):
 		return
 
-	var camera := player.get_node_or_null("Camera3D") as Camera3D
-
 	var muzzle := gun.get_node_or_null("Muzzle") as Marker3D
 
-	if camera == null or muzzle == null:
+	if muzzle == null:
 		return
 
 	var origin: Vector3 = muzzle.global_position
-	var destination: Vector3 = (camera.global_position - Vector3.UP * 0.35)
+	# Aim at the collider, not the camera, so a sliding player still gets hit.
+	var destination: Vector3 = target_point(player)
 
 	var direction: Vector3 = (destination - origin).normalized()
 
