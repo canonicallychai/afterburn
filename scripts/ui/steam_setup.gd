@@ -96,20 +96,24 @@ func _ready() -> void:
 	refresh()
 	connect_button.grab_focus()
 
-## Back leaves the lobby first. Staying in it would let the host's Start pull
-## the player out of whatever they open next (the campaign, say) into a 1v1.
 func _back() -> void:
-	_leave_lobby_unless_match_starting()
+	if get_tree().current_scene != self:
+		return
+
+	var match_node := get_node("/root/SteamMatch")
+	if match_node.state != "idle":
+		match_node.stop("Match cancelled.")
+	session.leave_lobby()
 	get_tree().change_scene_to_file("res://scenes/ui/training_select.tscn")
 
-## However this screen closes, leave the lobby unless a match is loading.
 func _exit_tree() -> void:
-	_leave_lobby_unless_match_starting()
+	if not is_instance_valid(session):
+		return
 
-func _leave_lobby_unless_match_starting() -> void:
+	session.status_changed.disconnect(refresh)
 	var match_node := get_node_or_null("/root/SteamMatch")
-	var match_starting: bool = match_node != null and match_node.state != "idle"
-	if session != null and session.lobby_id != 0 and not match_starting:
+	var arena_loaded: bool = match_node != null and is_instance_valid(match_node.arena)
+	if not arena_loaded and (session.lobby_id != 0 or session.busy):
 		session.leave_lobby()
 
 func add_button(parent: Node, text: String, action: Callable) -> Button:

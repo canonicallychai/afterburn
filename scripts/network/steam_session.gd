@@ -141,6 +141,9 @@ func _on_joined(id: int, _permissions: int, _locked: bool, response: int) -> voi
 	refresh_members()
 
 func leave_lobby() -> void:
+	busy = false
+	creating = false
+	pending_id = 0
 	if lobby_id != 0:
 		steam.call("leaveLobby", lobby_id)
 	lobby_id = 0

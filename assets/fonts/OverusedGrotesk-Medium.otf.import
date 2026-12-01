@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://b3jesfxkjp7fg"
-path="res://.godot/imported/N4NOOSE-Macaroni.ttf-3fef704efd3c6e9714f4cfbcaf0e8a77.fontdata"
+uid="uid://b601c01s02380"
+path="res://.godot/imported/OverusedGrotesk-Medium.otf-c0d66284d5cd06c51421c64d05866ac4.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/cicadamata/N4NOOSE-Macaroni.ttf"
-dest_files=["res://.godot/imported/N4NOOSE-Macaroni.ttf-3fef704efd3c6e9714f4cfbcaf0e8a77.fontdata"]
+source_file="res://assets/fonts/OverusedGrotesk-Medium.otf"
+dest_files=["res://.godot/imported/OverusedGrotesk-Medium.otf-c0d66284d5cd06c51421c64d05866ac4.fontdata"]
 
 [params]
 
