@@ -12,7 +12,7 @@ enum MeleePhase {
 @export_group("Melee Attack")
 @export var melee_range: float = 3.0
 @export var attack_damage: float = 25.0
-@export var windup_seconds: float = 0.45
+@export var windup_seconds: float = 0.2
 @export var cut_seconds: float = 0.2
 @export var recovery_seconds: float = 0.65
 

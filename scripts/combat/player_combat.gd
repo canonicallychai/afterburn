@@ -137,6 +137,18 @@ func _position_speedometer(dial: Control) -> void:
 
 func receive_shot(source: Vector3, amount: float, attacker: Node3D = null) -> bool:
     if health <= 0.0: return false
+    if try_parry(source):
+        return true
+    if amount > 0.0:
+        damage_indicator.add_hit(source, attacker)
+    health = maxf(0.0, health - maxf(amount, 0.0))
+    health_meter.set_health(health)
+    hit_remaining = 0.15
+    damaged.emit(amount)
+    return false
+
+func try_parry(source: Vector3) -> bool:
+    if health <= 0.0: return false
     var blade = get_parent().get_node("Camera3D/BladeHolder")
     if blade.can_parry(source):
         blocked_shots += 1
@@ -151,12 +163,6 @@ func receive_shot(source: Vector3, amount: float, attacker: Node3D = null) -> bo
         get_parent().get_node("Camera3D/WeaponHolder").add_ammo_charge(50.0)
         shot_blocked.emit()
         return true
-    if amount > 0.0:
-        damage_indicator.add_hit(source, attacker)
-    health = maxf(0.0, health - maxf(amount, 0.0))
-    health_meter.set_health(health)
-    hit_remaining = 0.15
-    damaged.emit(amount)
     return false
 
 func heal(amount: float) -> void:

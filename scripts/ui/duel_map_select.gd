@@ -90,7 +90,7 @@ func launch() -> void:
 	if selected.is_empty(): return
 	var path := paths[selected[0]]
 	if path.is_empty():
-		get_tree().change_scene_to_file(DEFAULT_ARENA)
+		get_node("/root/LevelTransition").change_level(DEFAULT_ARENA)
 		return
 	# Re-read on launch so a changed or removed file cannot launch stale content.
 	var result := read_map(path)
@@ -103,7 +103,8 @@ func launch() -> void:
 	var packed := PackedScene.new()
 	var error := packed.pack(map)
 	map.free()
-	if error == OK: error = get_tree().change_scene_to_packed(packed)
+	if error == OK:
+		get_node("/root/LevelTransition").change_to_node(func(): return packed.instantiate())
 	if error != OK: details.text = "Could not launch map (error %d)." % error
 func set_owners(node: Node, root: Node) -> void:
 	for child in node.get_children():

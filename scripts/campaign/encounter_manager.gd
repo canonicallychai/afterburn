@@ -12,7 +12,7 @@ signal encounter_failed(reason: String)
 
 @export_group("Enemy Types")
 @export var pursuer_scene: PackedScene = preload("res://scenes/enemies/campaign_melee_enemy.tscn")
-@export var gunner_scene: PackedScene = preload("res://scenes/enemies/campaign_gunner.tscn")
+@export var gunner_scene: PackedScene = preload("res://scenes/enemies/campaign_orb_enemy.tscn")
 
 @export_group("Additional Enemy Spawns")
 @export var extra_pursuer_positions: Array[Vector3] = []

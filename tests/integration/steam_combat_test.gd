@@ -11,6 +11,8 @@ class FakeSteam extends RefCounted:
 	func closeSessionWithUser(_peer: int) -> bool: return true
 	# The lobby screen leaves the lobby when it closes (see steam_setup.gd).
 	func leaveLobby(_id: int) -> void: pass
+	func setLobbyMemberData(_id: int, _key: String, _value: String) -> void: pass
+	func steamShutdown() -> void: pass
 
 func _initialize() -> void: run.call_deferred()
 func check(ok: bool, message: String) -> void:
@@ -43,6 +45,8 @@ func run() -> void:
 	var session := root.get_node("SteamSession")
 	var net := root.get_node("SteamMatch")
 	net.set_process(false)
+	# This suite isolates combat snapshots; match/lobby navigation has its own integration suite.
+	net.return_scene = "res://scenes/ui/font_preview.tscn"
 	var fake := FakeSteam.new()
 	session.steam = fake
 	session.initialized = true
@@ -108,8 +112,8 @@ func run() -> void:
 	await frames(15)
 	check(arena.round_id > finished_round and p1.health == 150 and gun2.ammo_charge == 0, "Host should respawn both actors and clear ammo for the next round")
 	p1.receive_attack(p2.camera.global_position,150,p2)
-	await frames(2)
 	check(arena.phase == arena.MatchPhase.MATCH_OVER and arena.kills == [0,2], "Host should finish the match at the winning score")
+	arena._process(0)
 	check(arena.round_banner.text.begins_with("Guest WINS THE MATCH"), "Match announcement should use the winner's Steam name")
 	var final_state: Dictionary = arena.make_snapshot()
 	arena.restart_match()

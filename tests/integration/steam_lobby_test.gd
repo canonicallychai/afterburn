@@ -11,6 +11,9 @@ class FakeSteam extends RefCounted:
 	var ready := {202: "0"}
 	var limit := 0
 	func createLobby(_type: int, count: int) -> void: limit = count
+	func addRequestLobbyListStringFilter(_key: String, _value: String, _comparison: int) -> void: pass
+	func addRequestLobbyListDistanceFilter(_distance: int) -> void: pass
+	func requestLobbyList() -> void: pass
 	func joinLobby(_id: int) -> void: pass
 	func leaveLobby(id: int) -> void: left.append(id)
 	func setLobbyData(_id: int, key: String, value: String) -> bool:
@@ -33,12 +36,14 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	var backend := Engine.get_singleton("Steam")
 	var signatures := {"lobby_created": 2, "lobby_joined": 4, "lobby_chat_update": 4,
-		"lobby_data_update": 3, "join_requested": 2, "lobby_kicked": 3}
+		"lobby_data_update": 3, "join_requested": 2, "lobby_kicked": 3, "lobby_match_list": 1}
 	for entry in backend.get_signal_list():
 		if signatures.has(entry.name):
 			check(entry.args.size() == signatures[entry.name], "Native callback signature: " + entry.name)
 			signatures.erase(entry.name)
 	check(signatures.is_empty(), "All required native lobby callbacks must exist")
+	for method in ["addRequestLobbyListStringFilter", "addRequestLobbyListDistanceFilter", "requestLobbyList"]:
+		check(backend.has_method(method), "Native code lookup API exists: " + method)
 	var fake := FakeSteam.new()
 	var session := SESSION.new()
 	root.add_child(session)
@@ -46,6 +51,7 @@ func run() -> void:
 	session.initialized = true
 	session.steam_id = 101
 	session.host_lobby()
+	session._on_code_lobbies([])
 	check(session.busy and fake.limit == 2, "Hosting should request exactly two lobby slots")
 	session._on_created(1, 900)
 	session._on_joined(900, 0, false, 1)

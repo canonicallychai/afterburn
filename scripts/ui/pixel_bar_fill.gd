@@ -3,7 +3,7 @@ extends RefCounted
 static func seed_for(canvas: CanvasItem) -> float:
     return float(Engine.get_physics_frames() / 3) + float(canvas.get_instance_id() % 10000)
 
-static func draw(canvas: Control, rect: Rect2, fill: float, color: Color, seed: float, centered: bool = false, vertical: bool = false, pixel_size: float = 3.0) -> void:
+static func draw(canvas: Control, rect: Rect2, fill: float, color: Color, seed: float, centered: bool = false, vertical: bool = false, pixel_size: float = 3.0, edge_cells: float = 3.0) -> void:
     fill = clampf(fill, 0.0, 1.0)
     if fill <= 0.0 or rect.size.x <= 0.0 or rect.size.y <= 0.0:
         return
@@ -26,10 +26,10 @@ static func draw(canvas: Control, rect: Rect2, fill: float, color: Color, seed: 
             if right <= left:
                 continue
             var distance := maxf(begin - right, left - end) / cell.x
-            if distance >= 3.0:
+            if distance >= edge_cells:
                 continue
             var noise := cell_noise(column, row, seed)
-            if noise < 0.85 * (1.0 - distance / 3.0):
+            if noise < 0.85 * (1.0 - distance / maxf(edge_cells, 0.001)):
                 _rect(canvas, rect, Rect2(left, float(row) * cell.y, right - left, cell.y), color, vertical)
 
 static func _rect(canvas: Control, bounds: Rect2, cell: Rect2, color: Color, vertical: bool) -> void:

@@ -193,7 +193,9 @@ func set_combat_enabled(enabled: bool) -> void:
         $Camera3D/BladeHolder.cancel_actions()
 
 func reset_for_round() -> void:
-    death_state.reset()
+    var restoration_pending := get_tree().physics_frame.is_connected(_restore_round_collision)
+    var wait_for_physics: bool = death_state.active or restoration_pending
+    death_state.reset(not wait_for_physics)
     _clear_external_input()
     $Camera3D/WeaponHolder.reset_combat_state()
     $Camera3D/BladeHolder.reset_combat_state()
@@ -207,14 +209,20 @@ func reset_for_round() -> void:
     hit_feedback.clear()
     respawn_remaining = 0.0
     avatar.show()
-    collision.set_deferred("disabled", false)
     _respawn()
     avatar.reset_turn_in_place(global_rotation.y)
     reset_physics_interpolation()
     set_combat_enabled(true)
+    # Re-enabling collision in the teleport tick can emit a stale kill-zone entry.
+    if wait_for_physics and not restoration_pending:
+        get_tree().physics_frame.connect(_restore_round_collision, CONNECT_ONE_SHOT)
     $Camera3D/ViewmodelRenderer.shot_flash_remaining = 0.0
     $Camera3D/ViewmodelRenderer.set_impact_active(false)
     _refresh_presentation()
+
+func _restore_round_collision() -> void:
+    if not death_state.active:
+        collision.set_deferred("disabled", false)
 
 func set_external_input_enabled(enabled: bool) -> void:
     external_input_enabled = enabled

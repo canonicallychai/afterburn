@@ -10,9 +10,9 @@ const DEFAULTS := {
     "msaa": 0,
     "show_fps": false,
 }
-const FPS_LIMITS := [0, 30, 60, 90, 120, 144, 165, 180, 240, 360]
+const FPS_LIMITS := [30, 60, 120, 144, 180, 240, 0]
 const RESOLUTIONS := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
-const RENDER_SCALES := [0.5, 0.75, 1.0, 1.25, 1.5]
+const RENDER_SCALES := [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 
 var values: Dictionary = DEFAULTS.duplicate()
 var menu: CanvasLayer
@@ -24,7 +24,8 @@ var last_display_note: String = ""
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     var config := ConfigFile.new()
-    if config.load(SAVE_PATH) == OK:
+    var has_saved_settings := config.load(SAVE_PATH) == OK
+    if has_saved_settings:
         for key in DEFAULTS:
             values[key] = config.get_value("graphics", key, DEFAULTS[key])
     values = validate(values)
@@ -44,11 +45,8 @@ func _ready() -> void:
     fps_label.add_theme_constant_override("shadow_offset_x", 1)
     fps_label.add_theme_constant_override("shadow_offset_y", 1)
     hud.add_child(fps_label)
-    # Editor play sessions start in a screen-fitting, bordered window.
-    if OS.has_feature("editor"):
-        values["window_mode"] = 0
     apply_settings(values, false)
-    if values["window_mode"] == 0 and DisplayServer.get_name() != "headless":
+    if not has_saved_settings and values["window_mode"] == 0 and DisplayServer.get_name() != "headless":
         get_tree().root.mode = Window.MODE_MAXIMIZED
 
 
@@ -74,6 +72,10 @@ func apply_settings(candidate: Dictionary, save_to_disk: bool = true) -> Error:
     values = validate(candidate)
     Engine.max_fps = values["fps_limit"]
     var window := get_tree().root
+    window.content_scale_size = Vector2i(1600, 900)
+    window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+    window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+    window.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
     window.scaling_3d_scale = float(values["render_scale"])
     window.msaa_3d = int(values["msaa"]) as Viewport.MSAA
     # Apply to the scene viewport as well when the game is hosted in a SubViewport.

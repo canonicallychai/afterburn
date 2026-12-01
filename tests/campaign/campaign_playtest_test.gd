@@ -406,7 +406,7 @@ func test_authored_playtest(editor) -> void:
 		return
 
 	check(
-		select_button.text == "Return to Map Editor",
+		select_button.text == "LEAVE",
 		"Pause menu displays correct exit label"
 	)
 
@@ -421,6 +421,7 @@ func test_authored_playtest(editor) -> void:
 		"Campaign pause menu pauses gameplay"
 	)
 
+	await create_timer(0.5).timeout
 	select_button.pressed.emit()
 
 	await process_frame

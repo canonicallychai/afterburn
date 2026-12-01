@@ -44,15 +44,16 @@ func clear_fight(level, index: int) -> void:
 
 func run() -> void:
 	PROGRESS.save_path = "user://campaign_flow_test_%d.cfg" % Time.get_ticks_usec()
+	root.get_node("Popups").clear()
 
 	# --- Pause menu in the campaign ---
 	var level = open_level()
 	await frames(3)
 	var menu: Node = level.find_child("TrainingNavigation", true, false)
 	check(menu != null, "Campaign has a pause menu")
-	check(menu.get_node("Overlay/Center/Buttons/Title").text == "PAUSED", "Campaign pause says PAUSED, not TRAINING PAUSED")
-	check(menu.find_child("RestartButton", true, false) != null, "Campaign pause offers Restart level")
-	check(menu.get_node("%SelectButton").text == "Level select", "Campaign pause offers Level select")
+	check(menu.get_node("Overlay/Center/Title").text == "PAUSED", "Campaign pause has a PAUSED title")
+	check(menu.buttons.get_child_count() == 3, "Pause has only RESUME, OPTIONS, and LEAVE")
+	check(menu.get_node("%SelectButton").text == "LEAVE", "Campaign pause offers LEAVE")
 
 	# --- NEXT FIGHT marker ---
 	var marker: Label3D = level.next_fight_marker
@@ -68,9 +69,10 @@ func run() -> void:
 		enemy.apply_damage(9999.0, enemy.global_position, Vector3.UP)
 	await frames(1)
 	check(marker.visible and marker.global_position.distance_to(level.campaign_triggers[1].global_position) < 6.0, "Marker moves to the next fight")
+	check(root.get_node("Popups").current_message == "AREA CLEARED", "Clearing a campaign encounter triggers AREA CLEARED")
 
 	# --- Restart level reloads from the start ---
-	menu.find_child("RestartButton", true, false).pressed.emit()
+	level.restart_from_beginning()
 	await frames(4)
 	check(current_scene != level and current_scene.scene_file_path == LEVEL_1, "Restart level reloads the level")
 	check(not paused, "Restart level unpauses")
@@ -79,7 +81,7 @@ func run() -> void:
 
 	# --- Level select from the pause menu ---
 	level.find_child("TrainingNavigation", true, false).get_node("%SelectButton").pressed.emit()
-	await frames(4)
+	await root.get_node("LevelTransition").finished
 	check(current_scene.scene_file_path == LEVEL_SELECT, "Pause menu Level select opens the level picker")
 	current_scene.queue_free()
 	current_scene = null
@@ -94,14 +96,16 @@ func run() -> void:
 		clear_fight(level, i)
 	await frames(3)
 	var complete: Node = level.get_node_or_null("CampaignComplete")
+	await create_timer(0.5).timeout
 	check(complete != null, "Clearing the final level shows the campaign-complete screen")
-	check(complete != null and complete.find_child("Title", true, false).text == "CAMPAIGN COMPLETE", "Screen announces the campaign is complete")
+	check(complete != null and complete.find_child("Title", true, false).text == "CAMPAIGN\nCLEARED", "Screen announces CAMPAIGN CLEARED on two lines")
 	check(paused, "Game pauses behind the complete screen")
 	check(not level.next_fight_marker.visible, "No NEXT FIGHT marker once everything is won")
 	if complete != null:
-		complete.find_child("LevelSelectButton", true, false).pressed.emit()
-		await frames(4)
-		check(current_scene.scene_file_path == LEVEL_SELECT and not paused, "Complete screen leads back to the level picker")
+		check(complete.find_children("*", "Button", true, false).size() == 1, "Campaign-cleared screen has only MAIN MENU")
+		complete.find_child("MainMenuButton", true, false).pressed.emit()
+		await root.get_node("LevelTransition").finished
+		check(current_scene.scene_file_path == "res://scenes/ui/title_screen.tscn" and not paused, "MAIN MENU opens the new title screen and unpauses")
 
 	if current_scene != null:
 		current_scene.queue_free()

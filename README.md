@@ -4,7 +4,9 @@ A fast first-person action prototype built with Godot 4.7, Forward+, and Jolt Ph
 
 ## Run the game
 
-Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test, or Animation Gallery.
+Import `project.godot` in Godot and press F5. On the title screen, choose SINGLEPLAYER for campaign level select, MULTIPLAYER for the DUEL menu and automatic Steam connection, or TESTING to open the existing selector for Movement, Combat, 1v1 Test, or Animation Gallery. OPTIONS is a placeholder; EXIT closes the game.
+
+SINGLEPLAYER switches the same menu to three right-aligned level buttons after an animated triangle transition. Locked levels appear dimmed until the preceding level is cleared. BACK or Esc reverses the transition to the main menu. MULTIPLAYER expands a centered panel with Steam avatar slots and centered HOST/JOIN options. HOST creates a Steam lobby with a four-digit code; JOIN looks up that code. The code button copies it and briefly displays COPIED. READY/UNREADY syncs player readiness and changes the avatar frames to green. When both players are ready, the host sees START and the client sees passive WAITING. START verifies protoduel and loads the existing Steam 1v1 on both PCs. Readiness is locked during setup; BACK cancels it. Reaching the winning score automatically returns both players to this lobby with both players unready. The in-round Leave 1v1 action exits the lobby: if the client leaves, the host returns to its existing hosted lobby; if the host leaves, the client returns to HOST/JOIN. Steam disconnects use the same routes. The left + retries Steam when disconnected; the existing functional Steam lobby setup remains available through TESTING.
 
 | Input | Action |
 |---|---|
@@ -25,6 +27,8 @@ Import `project.godot` in Godot and press F5. Choose Movement, Combat, 1v1 Test,
 - Animated revolver with hitscan damage, aim-assist rings, ammo rewards, and cooldowns.
 - Player health, kill healing, damage feedback, and shared five-second ragdoll death/respawn states.
 - Damageable practice targets, a ranged parry dummy, and a melee claw dummy.
+- Campaign enemies attack independently using their own attack timers. Ranged enemies cast fast, pulsing red low-poly orbs instead of firing guns. Casters lock their predicted aim 0.22 seconds before release, marked by a brighter held orb; orbs then travel straight at 48 units/second and burst in a small 1.5-unit radius. Parry with F to reflect an orb along the camera's look direction; reflected blasts damage nearby enemies. Existing `gunner_spawn` map entries now spawn orb enemies.
+- Orb casters stop to hold their charging orb above their head for 0.85 seconds before launch. A revolver hit on the caster or the held orb detonates it immediately, kills the caster, and deals the normal 35 blast damage to nearby targets. Once launched, the orb can be parried as usual.
 - Speed-based FOV, camera bob, recoil, slide shake, and weapon sway.
 - Dash-charge crosshair, ammo and health meters, soft outer glows, and speed display.
 - Separate viewmodel rendering, muzzle flashes, tracers, metallic parry sparks, and hit effects.
@@ -51,6 +55,8 @@ Campaign progression, multiplayer, wall-running, ground-pounding, and audio are 
 | `docs/` | Movement reference and retrospective development records |
 
 The older `revolver.fbx` and `revolver_viewmodel.tscn` are still used by the ranged dummy. Keep source assets, `.import` settings, and script/shader `.uid` files together. Godot manages the ignored `.godot/` cache; it is not source content.
+
+Pause menus use a centered PAUSED title with RESUME, OPTIONS, and LEAVE, matching the title menu's panel, fonts, pixel edges, and typing animations. Local games pause; online 1v1 keeps running. OPTIONS switches the same panel to inline graphics controls. Fullscreen, VSync, and FPS COUNT toggle ON/OFF; FPS limit, render scale, MSAA, and resolution cycle through arrow-only click areas. Only the value retypes when changed. APPLY appears for pending changes and saves/applies them; BACK discards unapplied edits without a warning. Resolution changes stretch the fixed canvas rather than clipping it. LEAVE returns campaigns to level select, editor playtests to the editor, training to the selector, and online players out of the 1v1 lobby.
 
 ## Graphics settings
 

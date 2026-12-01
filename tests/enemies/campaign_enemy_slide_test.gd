@@ -96,7 +96,9 @@ func run() -> void:
 		combat.health = combat.MAX_HEALTH
 		gunner._aim_gun_at_player()
 		gunner.fire_at(player)
-		check(combat.health < combat.MAX_HEALTH, "Gunner's shot hits a %s player" % state)
+		check(is_instance_valid(gunner.active_orb), "Orb launches toward a %s player" % state)
+		check(combat.health == combat.MAX_HEALTH, "Orb causes no instant hitscan damage")
+		gunner.active_orb.cancel()
 
 		combat.health = combat.MAX_HEALTH
 

@@ -322,6 +322,8 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 	)
 
 	print("Campaign encounter ", encounter_id, " cleared")
+	if index + 1 < campaign_triggers.size() or is_editor_playtest or next_level_scene.is_empty():
+		get_node("/root/Popups").notify("AREA CLEARED")
 
 	next_encounter_index += 1
 
@@ -359,40 +361,16 @@ func _on_campaign_encounter_cleared(index: int) -> void:
 
 
 func _show_next_level_countdown() -> void:
-	var countdown_layer := CanvasLayer.new()
-	countdown_layer.name = "NextLevelCountdown"
-	countdown_layer.layer = 1000
-	add_child(countdown_layer)
-
-	var countdown_label := Label.new()
-	countdown_label.name = "CountdownLabel"
-	countdown_label.anchor_left = 0.0
-	countdown_label.anchor_right = 1.0
-	countdown_label.anchor_top = 0.0
-	countdown_label.anchor_bottom = 0.0
-	countdown_label.offset_left = 24.0
-	countdown_label.offset_right = -24.0
-	countdown_label.offset_top = 32.0
-	countdown_label.offset_bottom = 88.0
-	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	countdown_label.add_theme_font_size_override("font_size", 34)
-	countdown_label.add_theme_color_override("font_color", Color.WHITE)
-	countdown_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-	countdown_label.add_theme_constant_override("shadow_offset_x", 2)
-	countdown_label.add_theme_constant_override("shadow_offset_y", 2)
-	countdown_layer.add_child(countdown_label)
-
-	for seconds_left in range(5, 0, -1):
-		if not is_inside_tree():
-			return
-
-		countdown_label.text = "Next level in %d..." % seconds_left
-		await get_tree().create_timer(1.0, false).timeout
+	var popups := get_node("/root/Popups")
+	popups.notify("LEVEL CLEARED")
+	popups.notify("MOVING TO NEXT LEVEL...")
+	while true:
+		var message: String = await popups.popup_finished
+		if message == "MOVING TO NEXT LEVEL...":
+			break
 
 	if not is_inside_tree():
 		return
-
 	_load_next_campaign_level()
 
 
@@ -400,11 +378,7 @@ func _load_next_campaign_level() -> void:
 	if next_level_scene.is_empty():
 		return
 
-	var error := get_tree().change_scene_to_file(next_level_scene)
-	if error != OK:
-		push_error(
-			"Could not load next campaign level: " + next_level_scene
-		)
+	get_node("/root/LevelTransition").change_level(next_level_scene)
 
 
 
@@ -543,61 +517,12 @@ func restart_from_beginning() -> void:
 func _show_campaign_complete() -> void:
 	if get_node_or_null("CampaignComplete") != null:
 		return
-
 	if next_fight_marker != null:
 		next_fight_marker.hide()
-
+	var navigation := get_node_or_null("TrainingNavigation")
+	if navigation != null:
+		navigation.process_mode = Node.PROCESS_MODE_DISABLED
 	var layer := CanvasLayer.new()
+	layer.set_script(preload("res://scripts/ui/campaign_cleared.gd"))
 	layer.name = "CampaignComplete"
-	layer.layer = 1900
-	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(layer)
-
-	var shade := ColorRect.new()
-	shade.color = Color(0.02, 0.03, 0.05, 0.9)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(shade)
-
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(center)
-
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 20)
-	center.add_child(column)
-
-	var title := Label.new()
-	title.name = "Title"
-	title.text = "CAMPAIGN COMPLETE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 44)
-	column.add_child(title)
-
-	var detail := Label.new()
-	detail.text = "Every level cleared. Replay any of them from the level select."
-	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(detail)
-
-	var routes := {
-		"LevelSelectButton": ["Level select", "res://scenes/ui/campaign_level_select.tscn"],
-		"MainMenuButton": ["Main menu", "res://scenes/ui/training_select.tscn"],
-	}
-	var first: Button = null
-	for button_name in routes:
-		var button := Button.new()
-		button.name = button_name
-		button.text = routes[button_name][0]
-		button.custom_minimum_size = Vector2(340, 60)
-		button.add_theme_font_size_override("font_size", 22)
-		var target: String = routes[button_name][1]
-		button.pressed.connect(func():
-			get_tree().paused = false
-			get_tree().change_scene_to_file(target)
-		)
-		column.add_child(button)
-		if first == null:
-			first = button
-
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	first.grab_focus()

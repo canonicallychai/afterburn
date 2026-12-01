@@ -20,6 +20,7 @@ var start_button: Button
 @onready var session: Node = get_node("/root/SteamSession")
 
 func _ready() -> void:
+	get_node("/root/SteamMatch").return_scene = "res://scenes/ui/steam_setup.tscn"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var background := ColorRect.new()
 	background.color = Color("0b1220")

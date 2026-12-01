@@ -101,7 +101,7 @@ func set_presentation(target: Viewport, enabled: bool) -> void:
     world_ui.set_process(enabled)
     world_ui.set_physics_process(enabled)
     world_ui.view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
-func reset() -> void:
+func reset(restore_collision: bool = true) -> void:
     active = false
     remaining = 0.0
     finished = false
@@ -110,7 +110,8 @@ func reset() -> void:
         var weapon := player.get_node_or_null(path)
         if weapon != null: weapon.set_process_unhandled_input(weapon_input[path])
     weapon_input.clear()
-    player.collision.set_deferred("disabled",false)
+    if restore_collision:
+        player.collision.set_deferred("disabled",false)
     set_presentation(target_viewport,presentation_enabled)
 
 

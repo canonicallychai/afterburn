@@ -60,13 +60,19 @@ func _build_screen() -> void:
 	rows.add_theme_constant_override("separation", 10)
 	scroll.add_child(rows)
 	_add_toggle(rows, "vsync", "VSync")
-	_add_options(rows, "fps_limit", "FPS limit", ["Unlimited", "30", "60", "90", "120", "144", "165", "180", "240", "360"], graphics.FPS_LIMITS)
+	var fps_labels: Array[String] = []
+	for limit in graphics.FPS_LIMITS:
+		fps_labels.append("INF" if limit == 0 else str(limit))
+	_add_options(rows, "fps_limit", "FPS limit", fps_labels, graphics.FPS_LIMITS)
 	_add_options(rows, "window_mode", "Display mode", ["Windowed", "Borderless fullscreen", "Exclusive fullscreen"], [0, 1, 2])
 	var resolution_labels: Array[String] = []
 	for resolution in graphics.RESOLUTIONS:
 		resolution_labels.append("%d x %d" % [resolution.x, resolution.y])
 	_add_options(rows, "resolution", "Window resolution", resolution_labels, graphics.RESOLUTIONS)
-	_add_options(rows, "render_scale", "3D render scale", ["50%", "75%", "100%", "125%", "150%"], graphics.RENDER_SCALES)
+	var scale_labels: Array[String] = []
+	for scale_value in graphics.RENDER_SCALES:
+		scale_labels.append("%d%%" % roundi(float(scale_value) * 100.0))
+	_add_options(rows, "render_scale", "3D render scale", scale_labels, graphics.RENDER_SCALES)
 	_add_options(rows, "msaa", "Anti-aliasing (MSAA)", ["Off", "2x", "4x", "8x"], [0, 1, 2, 3])
 	_add_toggle(rows, "show_fps", "Show FPS counter")
 	var hint := Label.new()

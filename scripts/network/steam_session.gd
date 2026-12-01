@@ -2,6 +2,7 @@ extends Node
 ## Steam connection setup only. Match networking is added separately.
 signal status_changed
 signal avatar_changed(id: int)
+signal code_join_failed
 var avatars: Dictionary = {}
 var avatar_requests: Dictionary = {}
 
@@ -20,6 +21,11 @@ var pending_id: int = 0
 var creating := false
 var deadline := 0
 var local_ready := false
+var lobby_code := ""
+var _code_search := ""
+var _requested_code := ""
+var _code_attempts := 0
+var _joining_by_code := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -51,11 +57,16 @@ func _process(_delta: float) -> void:
 	if initialized:
 		steam.call("run_callbacks")
 		if busy and Time.get_ticks_msec() > deadline:
+			var code_failed := _joining_by_code or _code_search == "join"
+			_code_search = ""
+			_joining_by_code = false
 			busy = false
 			creating = false
 			pending_id = 0
 			message = "Lobby request timed out. Please retry."
 			status_changed.emit()
+			if code_failed:
+				code_join_failed.emit()
 
 func _exit_tree() -> void:
 	if initialized:
@@ -70,6 +81,8 @@ func bind_lobby_signals() -> void:
 		["avatar_loaded", _on_avatar_loaded], ["persona_state_change", _on_persona_changed]]:
 		if not steam.is_connected(entry[0], entry[1]):
 			steam.connect(entry[0], entry[1])
+	if steam.has_signal("lobby_match_list") and not steam.is_connected("lobby_match_list", _on_code_lobbies):
+		steam.connect("lobby_match_list", _on_code_lobbies)
 
 func host_lobby() -> void:
 	if not initialized or busy or lobby_id != 0:
@@ -79,7 +92,66 @@ func host_lobby() -> void:
 	deadline = Time.get_ticks_msec() + 20000
 	message = "Creating a two-player lobby..."
 	status_changed.emit()
-	steam.call("createLobby", 1, 2) # Friends-only, two members.
+	_code_attempts = 0
+	_search_code("host", "%04d" % randi_range(0, 9999))
+
+func join_lobby_code(code: String) -> void:
+	if not initialized or busy or lobby_id != 0:
+		code_join_failed.emit()
+		return
+	if code.length() != 4 or not code.is_valid_int() or code.contains("+") or code.contains("-"):
+		code_join_failed.emit()
+		return
+	busy = true
+	creating = false
+	_joining_by_code = true
+	deadline = Time.get_ticks_msec() + 20000
+	_search_code("join", code)
+
+func _search_code(mode: String, code: String) -> void:
+	_code_search = mode
+	_requested_code = code
+	message = "Creating a lobby..." if mode == "host" else "Looking up lobby code..."
+	status_changed.emit()
+	steam.call("addRequestLobbyListStringFilter", "game", LOBBY_GAME, 0)
+	steam.call("addRequestLobbyListStringFilter", "protocol", PROTOCOL, 0)
+	steam.call("addRequestLobbyListStringFilter", "code", code, 0)
+	steam.call("addRequestLobbyListDistanceFilter", 3) # Worldwide code lookup.
+	steam.call("requestLobbyList")
+
+func _on_code_lobbies(lobbies: Array) -> void:
+	if not busy or _code_search.is_empty():
+		return
+	var matches: Array[int] = []
+	for id in lobbies:
+		if str(steam.call("getLobbyData", id, "game")) == LOBBY_GAME and str(steam.call("getLobbyData", id, "protocol")) == PROTOCOL and str(steam.call("getLobbyData", id, "code")) == _requested_code:
+			matches.append(int(id))
+	if _code_search == "host":
+		if not matches.is_empty():
+			_code_attempts += 1
+			if _code_attempts < 10:
+				_search_code("host", "%04d" % randi_range(0, 9999))
+				return
+			busy = false
+			creating = false
+			_code_search = ""
+			message = "Could not allocate a lobby code. Try HOST again."
+			status_changed.emit()
+			return
+		lobby_code = _requested_code
+		_code_search = ""
+		steam.call("createLobby", 2, 2) # Public discovery is required for code lookup.
+		return
+	_code_search = ""
+	if matches.size() != 1:
+		busy = false
+		_joining_by_code = false
+		message = "Invalid or unavailable lobby code."
+		status_changed.emit()
+		code_join_failed.emit()
+		return
+	busy = false
+	join_lobby(matches[0])
 
 func join_lobby_text(value: String) -> void:
 	var cleaned := value.strip_edges()
@@ -115,6 +187,7 @@ func _on_created(result: int, id: int) -> void:
 	steam.call("setLobbyData", id, "game", LOBBY_GAME)
 	steam.call("setLobbyData", id, "protocol", PROTOCOL)
 	steam.call("setLobbyData", id, "host", str(steam_id))
+	steam.call("setLobbyData", id, "code", lobby_code)
 	# LobbyEnter follows LobbyCreated; keep pending until it arrives.
 
 func _on_joined(id: int, _permissions: int, _locked: bool, response: int) -> void:
@@ -128,19 +201,30 @@ func _on_joined(id: int, _permissions: int, _locked: bool, response: int) -> voi
 	if response != 1:
 		message = "Could not join lobby (Steam response %d). It may be full or closed." % response
 		status_changed.emit()
+		if _joining_by_code:
+			_joining_by_code = false
+			code_join_failed.emit()
 		return
 	if str(steam.call("getLobbyData", id, "game")) != LOBBY_GAME or str(steam.call("getLobbyData", id, "protocol")) != PROTOCOL:
 		steam.call("leaveLobby", id)
 		message = "This is not a compatible Afterburn lobby. Check that both PCs have the same build."
 		status_changed.emit()
+		if _joining_by_code:
+			_joining_by_code = false
+			code_join_failed.emit()
 		return
 	lobby_id = id
+	lobby_code = str(steam.call("getLobbyData", id, "code"))
+	_joining_by_code = false
 	local_ready = false
 	steam.call("setLobbyMemberData", id, "ready", "0")
 	message = "Lobby joined. Invite your friend and mark yourselves ready."
 	refresh_members()
 
 func leave_lobby() -> void:
+	_code_search = ""
+	_joining_by_code = false
+	lobby_code = ""
 	busy = false
 	creating = false
 	pending_id = 0
@@ -165,6 +249,14 @@ func toggle_ready() -> void:
 	local_ready = not local_ready
 	steam.call("setLobbyMemberData", lobby_id, "ready", "1" if local_ready else "0")
 	refresh_members()
+
+func reset_match_readiness() -> void:
+	local_ready = false
+	if lobby_id != 0:
+		steam.call("setLobbyMemberData", lobby_id, "ready", "0")
+	for member in members:
+		member.ready = false
+	status_changed.emit()
 
 func refresh_members() -> void:
 	if lobby_id == 0:
@@ -211,7 +303,7 @@ func _on_kicked(id: int, _admin: int, _disconnected: bool) -> void:
 func request_avatar(id: int) -> Texture2D:
 	if initialized and is_instance_valid(steam) and id > 0 and not avatar_requests.has(id) and steam.has_method("getPlayerAvatar"):
 		avatar_requests[id] = true
-		steam.call("getPlayerAvatar", 2, id) # Medium (64 px), delivered asynchronously.
+		steam.call("getPlayerAvatar", 3, id) # Large (184 px), delivered asynchronously.
 	return avatars.get(id)
 
 func _on_avatar_loaded(id: int, width: int, data: PackedByteArray) -> void:

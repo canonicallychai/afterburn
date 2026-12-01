@@ -114,8 +114,8 @@ func run() -> void:
 
 	check(
 		gunner.get_script().resource_path ==
-		"res://scripts/enemies/campaign_gunner.gd",
-		"Second enemy is a Gunner"
+		"res://scripts/enemies/campaign_orb_enemy.gd",
+		"Second enemy is an Orb caster"
 	)
 
 	check(

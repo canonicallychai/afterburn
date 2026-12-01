@@ -13,8 +13,8 @@ enum AIState {
 
 @export var max_health: float = 100.0
 @export var detection_range: float = 18.0
-@export var disengage_range: float = 25.0
-@export var line_of_sight_timeout: float = 1.5
+@export var disengage_range: float = 50.0
+@export var line_of_sight_timeout: float = 6.0
 @export_group("Movement")
 @export var pursuit_speed: float = 8.0
 @export var stopping_distance: float = 2.5

@@ -16,6 +16,7 @@ var last_received := 0
 var sequence := 0
 var last_input := -1
 var last_snapshot := -1
+var return_scene := "res://scenes/ui/steam_setup.tscn"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -23,8 +24,10 @@ func _ready() -> void:
 	session.status_changed.connect(_lobby_changed)
 
 func _lobby_changed() -> void:
-	if state != "idle" and (session.lobby_id == 0 or session.members.size() != 2):
-		stop("The other player left the lobby.", false)
+	if state == "idle":
+		return
+	if session.lobby_id == 0 or session.members.size() != 2:
+		stop("The client left the 1v1." if host else "The host left the 1v1.", false, not host)
 
 func is_host() -> bool:
 	for member in session.members:
@@ -168,6 +171,12 @@ func receive_packet(sender: int, data: Dictionary) -> void:
 				load_arena()
 		"loaded":
 			if host and state == "loading":
+				var loading_token := token
+				var transition := get_node("/root/LevelTransition")
+				while state == "loading" and token == loading_token and (transition.phase != "idle" or not is_instance_valid(arena)):
+					await get_tree().process_frame
+				if state != "loading" or token != loading_token:
+					return
 				state = "playing"
 				arena.begin_match()
 				send_packet({"type": "go"}, true)
@@ -184,9 +193,18 @@ func receive_packet(sender: int, data: Dictionary) -> void:
 		"combat":
 			if not host and state in ["loading", "playing"] and is_instance_valid(arena): arena.receive_combat(data)
 		"stop":
-			stop("The other player ended the 1v1.", false)
+			var departed: bool = data.get("left_lobby", false) == true
+			stop("The other player left the 1v1." if departed else "The other player ended the 1v1.", false, departed and not host)
 
 func load_arena() -> void:
+	await get_node("/root/LevelTransition").change_to_node(_build_online_arena)
+	if not host and state in ["loading", "playing"] and is_instance_valid(arena):
+		send_packet({"type": "loaded"}, true)
+
+func _build_online_arena() -> Node:
+	# A disconnect while the curtain is opening cancels the pending arena.
+	if state != "loading":
+		return null
 	var map: Node3D
 	if map_info.name.is_empty():
 		map = Node3D.new()
@@ -195,23 +213,27 @@ func load_arena() -> void:
 	map.set_script(load("res://scripts/network/online_arena.gd"))
 	map.authored_map = not map_info.name.is_empty()
 	arena = map
-	get_tree().current_scene.queue_free()
-	get_tree().root.add_child(map)
-	get_tree().current_scene = map
-	if not host: send_packet({"type": "loaded"}, true)
+	return map
 
-func stop(reason: String, tell_peer := true) -> void:
+func leave_match() -> void:
+	stop("You left the 1v1.", true, true)
+
+func stop(reason: String, tell_peer := true, leave_session := false) -> void:
 	if tell_peer and state != "idle":
 		# Send without recursive error handling during teardown.
-		var packet := {"type":"stop", "protocol":PROTOCOL, "lobby":session.lobby_id, "token":token}
+		var packet := {"type":"stop", "protocol":PROTOCOL, "lobby":session.lobby_id, "token":token, "left_lobby":leave_session}
 		session.steam.call("sendMessageToUser", peer, var_to_bytes(packet), 8, CONTROL_CHANNEL)
 	if peer != 0 and session.initialized:
 		session.steam.call("closeSessionWithUser", peer)
 	state = "idle"
 	token = ""
 	peer = 0
+	if leave_session and session.lobby_id != 0:
+		session.leave_lobby()
+	elif session.lobby_id != 0:
+		session.reset_match_readiness()
 	if is_instance_valid(arena):
 		arena = null
 		get_tree().paused = false
-		get_tree().change_scene_to_file.call_deferred("res://scenes/ui/steam_setup.tscn")
+		get_node("/root/LevelTransition").change_level.call_deferred(return_scene)
 	announce(reason)
