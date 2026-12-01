@@ -24,13 +24,28 @@ const SPINE_WEIGHTS := {"Spine": 0.3, "Spine1": 0.35, "Spine2": 0.35}
 @export var hit_seconds: float = 0.45
 ## Seconds after the death clip ends before the body sinks away.
 @export var corpse_seconds: float = 1.5
+## Rifle size relative to the source model (0.9 m long at 1.0).
+@export var rifle_scale: float = 0.75
+## Where the rifle sits on the hands, in metres at full size: its centre is
+## this far along the barrel from the right wrist, and this far above the
+## wrist line. Both shrink with rifle_scale.
+@export var grip_forward: float = 0.16
+@export var grip_up: float = 0.04
 
+## Wrist spacing (metres) that means both hands are on the rifle.
+const TWO_HAND_SPAN := Vector2(0.15, 0.75)
+
+var right_hand_bone: int = -1
+var left_hand_bone: int = -1
+var per_metre: float = 1.0
+var rifle_in_hand := Transform3D.IDENTITY
+
+var facing_pivot: Node3D
 var model: Node3D
 var skeleton: Skeleton3D
 var player: AnimationPlayer
 var body_mesh: MeshInstance3D
 var rifle: MeshInstance3D
-var rifle_grip: BoneAttachment3D
 var muzzle: Marker3D
 var flash: CPUParticles3D
 var muzzle_light: OmniLight3D
@@ -56,14 +71,14 @@ var death_elapsed: float = 0.0
 
 func _ready() -> void:
 	# The rig faces +Z; turn it to face the enemy's forward (-Z).
-	var pivot := Node3D.new()
-	pivot.name = "Facing"
-	pivot.rotation.y = PI
-	add_child(pivot)
+	facing_pivot = Node3D.new()
+	facing_pivot.name = "Facing"
+	facing_pivot.rotation.y = PI
+	add_child(facing_pivot)
 
 	model = MODEL.instantiate()
 	model.name = "AlienSoldier"
-	pivot.add_child(model)
+	facing_pivot.add_child(model)
 
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	player = model.find_children("*", "AnimationPlayer", true, false)[0]
@@ -99,27 +114,13 @@ func _add_aim_clip() -> void:
 	player.get_animation_library("").add_animation("aim", aim)
 
 
-## Places the rifle between the hands of the firing pose: barrel from the
-## right hand toward the left, held by the right hand.
+## Loads the rifle into the skeleton. Where it sits is worked out every frame
+## by _place_rifle, so it stays in both hands whatever the clip does.
 func _attach_rifle() -> void:
-	player.play("fire")
-	player.seek(0.0, true)
-	var hand := skeleton.find_bone(BONE_PREFIX + "RightHand")
-	var right := skeleton.get_bone_global_pose(hand).origin
-	var left := skeleton.get_bone_global_pose(skeleton.find_bone(BONE_PREFIX + "LeftHand")).origin
-	var forward := (left - right).normalized()
-
-	# Mixamo's skeleton space is rotated and in centimetres; work out its up
-	# axis and its units per metre so the rifle keeps its real size.
-	var up := (skeleton.global_basis.inverse() * global_basis.y).normalized()
-	var per_metre := 1.0 / skeleton.global_basis.get_scale().x
-	var grip_basis := Basis.looking_at(forward, up).scaled(Vector3.ONE * per_metre)
-	var grip := Transform3D(grip_basis, right + (forward * 0.18 + up * 0.02) * per_metre)
-
-	rifle_grip = BoneAttachment3D.new()
-	rifle_grip.name = "RifleGrip"
-	rifle_grip.bone_name = BONE_PREFIX + "RightHand"
-	skeleton.add_child(rifle_grip)
+	right_hand_bone = skeleton.find_bone(BONE_PREFIX + "RightHand")
+	left_hand_bone = skeleton.find_bone(BONE_PREFIX + "LeftHand")
+	# Mixamo's skeleton space is rotated and in centimetres.
+	per_metre = 1.0 / skeleton.global_basis.get_scale().x
 
 	var rifle_scene := RIFLE.instantiate()
 	if rifle_scene is MeshInstance3D:
@@ -130,8 +131,7 @@ func _attach_rifle() -> void:
 		rifle.owner = null
 		rifle_scene.free()
 	rifle.name = "Rifle"
-	rifle_grip.add_child(rifle)
-	rifle.transform = skeleton.get_bone_global_pose(hand).affine_inverse() * grip
+	skeleton.add_child(rifle)
 
 	# The rifle's red parts become this alien's own glowing material.
 	glow_material = StandardMaterial3D.new()
@@ -154,9 +154,47 @@ func _attach_rifle() -> void:
 
 	muzzle_light = OmniLight3D.new()
 	muzzle_light.light_color = GLOW_COLOR
-	muzzle_light.omni_range = 2.0
+	muzzle_light.omni_range = 3.0
 	muzzle_light.shadow_enabled = false
 	muzzle.add_child(muzzle_light)
+
+	# First placement from the firing pose, where both hands hold the rifle.
+	# The player updates manually, so apply the pose explicitly first.
+	player.play("fire")
+	player.seek(0.0, true)
+	player.advance(0.0)
+	_place_rifle()
+
+	# Mixamo's shooter stands turned to one side of its barrel. Turn the whole
+	# body by that angle so the aimed rifle points where the enemy faces.
+	var barrel := global_basis.inverse() * ((skeleton.global_transform * rifle.transform).basis * Vector3.FORWARD)
+	barrel.y = 0.0
+	if barrel.length_squared() > 0.0001:
+		facing_pivot.rotation.y -= atan2(-barrel.x, -barrel.z)
+
+
+## Puts the rifle in the hands for this frame: the barrel runs from the right
+## wrist toward the left wrist. When the hands come apart (a flinch, a fall),
+## the rifle keeps its last grip on the right hand instead.
+func _place_rifle() -> void:
+	var right_pose := skeleton.get_bone_global_pose(right_hand_bone)
+	var right := right_pose.origin
+	var left := skeleton.get_bone_global_pose(left_hand_bone).origin
+	var span := right.distance_to(left) / per_metre
+
+	if span >= TWO_HAND_SPAN.x and span <= TWO_HAND_SPAN.y:
+		var forward := (left - right).normalized()
+		var up := (skeleton.global_basis.inverse() * global_basis.y).normalized()
+		if absf(forward.dot(up)) > 0.98:
+			up = (right_pose.basis * Vector3.UP).normalized()
+		var size := per_metre * rifle_scale
+		var placed := Transform3D(
+			Basis.looking_at(forward, up).scaled(Vector3.ONE * size),
+			right + (forward * grip_forward + up * grip_up) * size
+		)
+		rifle_in_hand = right_pose.affine_inverse() * placed
+
+	rifle.transform = right_pose * rifle_in_hand
 
 
 # --- Calls shared with the other enemy bodies -----------------------------
@@ -314,6 +352,8 @@ func _advance(delta: float, pitch: float) -> void:
 		var axis := (skeleton.get_bone_global_pose(bone).basis.inverse() * side).normalized()
 		skeleton.set_bone_pose_rotation(bone, base * Quaternion(axis, pitch * spine_bones[bone]))
 
+	_place_rifle()
+
 
 func _update_glow() -> void:
 	if glow_material == null:
@@ -321,4 +361,5 @@ func _update_glow() -> void:
 	var glow := maxf(tell, hit_flash * 0.5)
 	glow_material.emission_energy_multiplier = lerpf(0.6, 7.0, glow)
 	if muzzle_light != null and not dead:
-		muzzle_light.light_energy = 1.6 * glow + 2.5 * recoil
+		# A big burst on each shot so the moment of firing is unmistakable.
+		muzzle_light.light_energy = 1.6 * glow + 7.0 * recoil

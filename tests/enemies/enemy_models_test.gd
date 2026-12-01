@@ -181,11 +181,29 @@ func test_gunner() -> void:
 	check(head_top.y > 1.7 and head_top.y < 2.1, "Alien fits inside the 2.1 m capsule (%.2f m)" % head_top.y)
 	check(not enemy.gun.visible, "Old floating gun is hidden")
 
-	# The rifle rides in the right hand.
-	check(avatar.rifle_grip.bone_name.ends_with("RightHand"), "Rifle is held in the right hand")
-	var hand: int = avatar.skeleton.find_bone(avatar.rifle_grip.bone_name)
-	var hand_position: Vector3 = avatar.skeleton.global_transform * avatar.skeleton.get_bone_global_pose(hand).origin
-	check(avatar.rifle.global_position.distance_to(hand_position) < 0.5, "Rifle sits at the hand")
+	# The rifle is held in both hands: grip at the right wrist, barrel running
+	# through the left. Checked in the idle and the aiming stance.
+	var bone_at := func(bone_name: String) -> Vector3:
+		return avatar.skeleton.global_transform * avatar.skeleton.get_bone_global_pose(avatar.skeleton.find_bone(bone_name)).origin
+	var off_barrel := func(point: Vector3) -> float:
+		var rifle_xform: Transform3D = avatar.skeleton.global_transform * avatar.rifle.transform
+		var along: Vector3 = (rifle_xform.basis * Vector3.FORWARD).normalized()
+		var offset: Vector3 = point - rifle_xform.origin
+		return (offset - along * offset.dot(along)).length()
+
+	for stance in ["idle", "aim"]:
+		avatar.set_aiming(stance == "aim")
+		for i in range(40):
+			avatar.update_aim(0.0, enemy.global_basis.x, STEP)
+		var rifle_centre: Vector3 = avatar.skeleton.global_transform * avatar.rifle.transform.origin
+		check(rifle_centre.distance_to(bone_at.call("mixamorig_RightHand")) < 0.35, "Rifle sits at the right hand (%s)" % stance)
+		check(off_barrel.call(bone_at.call("mixamorig_LeftHand")) < 0.12, "Left hand holds the rifle (%s)" % stance)
+
+	# In the aiming stance the barrel points where the alien faces (-Z).
+	var rifle_basis: Basis = (avatar.skeleton.global_transform * avatar.rifle.transform).basis
+	var barrel: Vector3 = (avatar.global_basis.inverse() * (rifle_basis * Vector3.FORWARD)).normalized()
+	check(barrel.dot(Vector3.FORWARD) > 0.97, "Aimed rifle points straight where the alien faces (%s)" % barrel)
+	avatar.set_aiming(false)
 
 	# Animation states.
 	drive(enemy, Vector3.ZERO, 5)
@@ -193,18 +211,17 @@ func test_gunner() -> void:
 	avatar.set_aiming(true)
 	avatar.update_aim(0.0, enemy.global_basis.x, STEP)
 	check(avatar.state == "aim", "Alien raises its rifle when it has a target")
-	# The rifle follows the right hand; bone poses update immediately, while
-	# the attachment only catches up on a rendered frame.
-	var right_hand: int = avatar.skeleton.find_bone("mixamorig_RightHand")
-	var hand_height := func() -> float:
-		return (avatar.skeleton.global_transform * avatar.skeleton.get_bone_global_pose(right_hand).origin).y
+	# Measure the barrel tip: it sits furthest from the spine, so it moves
+	# most when the upper body tilts.
+	var tip_height := func() -> float:
+		return (avatar.skeleton.global_transform * avatar.rifle.transform * avatar.muzzle.position).y
 	for i in range(20):
 		avatar.update_aim(0.0, enemy.global_basis.x, STEP)
-	var level_hand: float = hand_height.call()
+	var level_tip: float = tip_height.call()
 	for i in range(40):
 		avatar.update_aim(deg_to_rad(30.0), enemy.global_basis.x, STEP)
-	var raised_hand: float = hand_height.call()
-	check(raised_hand > level_hand + 0.03,"Aiming up tilts the rifle up (hand %.2f -> %.2f m)" % [level_hand, raised_hand])
+	var raised_tip: float = tip_height.call()
+	check(raised_tip > level_tip + 0.1, "Aiming up tilts the rifle up (tip %.2f -> %.2f m)" % [level_tip, raised_tip])
 	for i in range(40):
 		avatar.update_aim(0.0, enemy.global_basis.x, STEP)
 	avatar.update_locomotion(Vector3(0, 0, -6), true, false, STEP)
