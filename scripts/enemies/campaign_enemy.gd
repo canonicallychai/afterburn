@@ -120,12 +120,22 @@ func _has_line_of_sight(player: Node3D) -> bool:
 		return false
 	
 	var origin: Vector3 = collision.global_position
-	var destination: Vector3 = player.global_position + Vector3.UP
-	
+	var destination: Vector3 = target_point(player)
+
 	var ray := PhysicsRayQueryParameters3D.create(origin, destination, 1, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-	
+
 	return not hit.is_empty() and hit["collider"] == player
+
+## Where sight and shots aim at a player: the middle of its collider. A fixed
+## height would pass over a sliding player, whose collider is half as tall.
+func target_point(player: Node3D) -> Vector3:
+	var shape := player.get("collision") as CollisionShape3D
+	if shape == null:
+		shape = player.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if shape != null:
+		return shape.global_position
+	return player.global_position + Vector3.UP
 
 func get_aim_point() -> Vector3:
 	return collision.global_position

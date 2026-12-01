@@ -2,6 +2,7 @@ extends SceneTree
 
 const DOC = preload("res://scripts/maps/map_document.gd")
 const CAMPAIGN_SCENE = preload("res://scenes/campaign/campaign_level.tscn")
+const PROGRESS = preload("res://scripts/campaign/campaign_progress.gd")
 
 var failures: int = 0
 
@@ -291,6 +292,11 @@ func run() -> void:
 
 	file.close()
 
+	# Keep the real save file untouched.
+	PROGRESS.save_path = "user://campaign_progress_test_%d.cfg" % (
+		Time.get_ticks_usec()
+	)
+
 	var level = CAMPAIGN_SCENE.instantiate()
 
 	level.map_path = path
@@ -301,6 +307,16 @@ func run() -> void:
 
 	test_progression(level)
 
+	check(
+		PROGRESS.is_cleared(0) and PROGRESS.is_unlocked(1),
+		"Clearing level 1 saves progress and unlocks level 2"
+	)
+
+	check(
+		not PROGRESS.is_unlocked(2),
+		"Level 3 stays locked after only level 1 is cleared"
+	)
+
 	current_scene = null
 	level.queue_free()
 
@@ -309,6 +325,10 @@ func run() -> void:
 
 	DirAccess.remove_absolute(
 		ProjectSettings.globalize_path(path)
+	)
+
+	DirAccess.remove_absolute(
+		ProjectSettings.globalize_path(PROGRESS.save_path)
 	)
 
 	print("Total failures: ", failures)

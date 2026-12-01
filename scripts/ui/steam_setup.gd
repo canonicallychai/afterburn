@@ -86,14 +86,31 @@ func _ready() -> void:
 	start_button = add_button(lobby_panel, "Start 1v1", func(): get_node("/root/SteamMatch").start_test(map_paths[map_choice.selected]))
 	add_button(lobby_panel, "Leave Lobby", session.leave_lobby)
 	var back := Button.new()
+	back.name = "BackButton"
 	back.text = "Back"
 	back.custom_minimum_size.y = 50
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/training_select.tscn"))
+	back.pressed.connect(_back)
 	content.add_child(back)
 	session.status_changed.connect(refresh)
 	session.avatar_changed.connect(update_avatar)
 	refresh()
 	connect_button.grab_focus()
+
+## Back leaves the lobby first. Staying in it would let the host's Start pull
+## the player out of whatever they open next (the campaign, say) into a 1v1.
+func _back() -> void:
+	_leave_lobby_unless_match_starting()
+	get_tree().change_scene_to_file("res://scenes/ui/training_select.tscn")
+
+## However this screen closes, leave the lobby unless a match is loading.
+func _exit_tree() -> void:
+	_leave_lobby_unless_match_starting()
+
+func _leave_lobby_unless_match_starting() -> void:
+	var match_node := get_node_or_null("/root/SteamMatch")
+	var match_starting: bool = match_node != null and match_node.state != "idle"
+	if session != null and session.lobby_id != 0 and not match_starting:
+		session.leave_lobby()
 
 func add_button(parent: Node, text: String, action: Callable) -> Button:
 	var button := Button.new()

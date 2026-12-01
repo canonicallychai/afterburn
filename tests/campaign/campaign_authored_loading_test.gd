@@ -9,6 +9,10 @@ const CAMPAIGN_SCENE = preload(
 	"res://scenes/campaign/campaign_level.tscn"
 )
 
+const PROGRESS = preload(
+	"res://scripts/campaign/campaign_progress.gd"
+)
+
 var failures: int = 0
 
 
@@ -488,6 +492,11 @@ func run() -> void:
 		quit(1)
 		return
 
+	# Keep the real save file untouched.
+	PROGRESS.save_path = "user://campaign_progress_test_%d.cfg" % (
+		Time.get_ticks_usec()
+	)
+
 	var level = create_level(path)
 
 	test_authored_loading(level, pieces)
@@ -511,6 +520,10 @@ func run() -> void:
 
 	DirAccess.remove_absolute(
 		ProjectSettings.globalize_path(path)
+	)
+
+	DirAccess.remove_absolute(
+		ProjectSettings.globalize_path(PROGRESS.save_path)
 	)
 
 	print("Total failures: ", failures)

@@ -5,7 +5,7 @@ extends Control
 const MOVEMENT_SCENE := "res://scenes/testing/movement_test.tscn"
 const DUEL_SCENE := "res://scenes/ui/duel_map_select.tscn"
 const COMBAT_SCENE := "res://scenes/testing/combat_test.tscn"
-const CAMPAIGN_SCENE := "res://scenes/campaign/campaign_level.tscn"
+const CAMPAIGN_SCENE := "res://scenes/ui/campaign_level_select.tscn"
 
 @onready var movement_button: Button = %MovementButton
 @onready var combat_button: Button = %CombatButton
