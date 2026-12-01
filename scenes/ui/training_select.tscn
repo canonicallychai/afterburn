@@ -33,18 +33,18 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.9, 0.95, 1)
 theme_override_font_sizes/font_size = 18
-text = "A F T E R B U R N  /  T R A I N I N G"
+text = "A F T E R B U R N"
 
 [node name="Title" type="Label" parent="Center/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 42
-text = "Choose your training"
+text = "Choose your mode"
 
 [node name="Description" type="Label" parent="Center/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.7, 0.78, 1)
 theme_override_font_sizes/font_size = 18
-text = "Master your movement or step into the combat sandbox."
+text = "Play the campaign, train your movement and combat, or duel a friend."
 
 [node name="Cards" type="HBoxContainer" parent="Center/Content"]
 layout_mode = 2
@@ -102,4 +102,4 @@ text = "Font preview / CICADAMATA"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.48, 0.57, 0.66, 1)
 theme_override_font_sizes/font_size = 16
-text = "Select with mouse or arrow keys + Enter. Esc in training opens the menu."
+text = "Select with mouse or arrow keys + Enter. Esc in a level opens the menu."

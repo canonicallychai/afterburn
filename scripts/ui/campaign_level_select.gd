@@ -121,9 +121,15 @@ func refresh() -> void:
 			else "Unlock all levels (dev)"
 		)
 
-	# Focus the furthest level the player can play.
+	# Focus the furthest level the player can play. Deferred, so the screen may
+	# already be gone if a level was opened this frame.
 	var focus_index := mini(cleared, level_buttons.size() - 1)
-	level_buttons[focus_index].grab_focus.call_deferred()
+	_focus_later.call_deferred(level_buttons[focus_index])
+
+
+func _focus_later(button: Button) -> void:
+	if is_instance_valid(button) and button.is_inside_tree():
+		button.grab_focus()
 
 
 func _launch(index: int) -> void:

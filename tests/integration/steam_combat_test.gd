@@ -9,6 +9,8 @@ class FakeSteam extends RefCounted:
 		packets.append(bytes_to_var(payload))
 		return 1
 	func closeSessionWithUser(_peer: int) -> bool: return true
+	# The lobby screen leaves the lobby when it closes (see steam_setup.gd).
+	func leaveLobby(_id: int) -> void: pass
 
 func _initialize() -> void: run.call_deferred()
 func check(ok: bool, message: String) -> void:

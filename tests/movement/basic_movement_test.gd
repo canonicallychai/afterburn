@@ -57,9 +57,15 @@ func run() -> void:
     check(player.is_on_floor(), "Releasing Space allows landing without another jump")
     check(player.has_node("HUD/DashBars") and InputMap.has_action("dash") and InputMap.has_action("slide"), "Dash charges and Ctrl slide are available")
     check(is_equal_approx(player.collision.shape.height, 1.8) and is_equal_approx(player.camera.fov, 90.0), "Basic movement keeps standing height and base FOV")
+    # Falling off the map is a death (kill zones count as deaths); the player
+    # comes back at the spawn point once the death screen finishes.
     player.position.y = -30.0
     await frames(1)
-    check(player.global_position.is_equal_approx(player.spawn_transform.origin), "Falling below the map restores spawn position")
+    check(player.death_state.active, "Falling below the map enters the death state")
+    player.death_state.remaining = 0.0
+    await frames(2)
+    check(not player.death_state.active, "Death screen ends with a revival")
+    check(player.global_position.distance_to(player.spawn_transform.origin) < 0.2, "Revival after a fall restores the spawn position")
     var initial := Vector3.FORWARD * 15.625
     var speeds: Array[float] = []
     for rate in [30.0, 60.0, 120.0, 180.0, 360.0, 720.0]:
