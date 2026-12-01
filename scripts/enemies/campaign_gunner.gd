@@ -54,12 +54,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _aim_gun_at_player() -> void:
-	var camera := current_target.get_node_or_null("Camera3D") as Camera3D
-
-	if camera == null:
-		return
-
-	gun.look_at(camera.global_position, Vector3.UP)
+	gun.look_at(_get_player_target_point(current_target), Vector3.UP)
 
 
 func _update_shooting(delta: float) -> void:
@@ -78,15 +73,13 @@ func fire_at(player: Node3D) -> void:
 	if is_dead or not is_instance_valid(player):
 		return
 
-	var camera := player.get_node_or_null("Camera3D") as Camera3D
-
 	var muzzle := gun.get_node_or_null("Muzzle") as Marker3D
 
-	if camera == null or muzzle == null:
+	if muzzle == null:
 		return
 
 	var origin: Vector3 = muzzle.global_position
-	var destination: Vector3 = (camera.global_position - Vector3.UP * 0.35)
+	var destination := _get_player_target_point(player)
 
 	var direction: Vector3 = (destination - origin).normalized()
 

@@ -120,12 +120,17 @@ func _has_line_of_sight(player: Node3D) -> bool:
 		return false
 	
 	var origin: Vector3 = collision.global_position
-	var destination: Vector3 = player.global_position + Vector3.UP
+	var destination := _get_player_target_point(player)
 	
 	var ray := PhysicsRayQueryParameters3D.create(origin, destination, 1, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	
 	return not hit.is_empty() and hit["collider"] == player
+
+func _get_player_target_point(player: Node3D) -> Vector3:
+	if player.has_method("get_combat_target_point"):
+		return player.get_combat_target_point()
+	return player.global_position + Vector3.UP
 
 func get_aim_point() -> Vector3:
 	return collision.global_position

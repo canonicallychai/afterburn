@@ -413,6 +413,9 @@ func _update_slide_posture() -> void:
 	collision.shape.height = slide_height if low else standing_height
 	collision.position.y = collision.shape.height * 0.5
 
+func get_combat_target_point() -> Vector3:
+	return collision.global_position
+
 func _braking_rate() -> float:
 	return move_speed / maxf(stopping_seconds, 0.001)
 
