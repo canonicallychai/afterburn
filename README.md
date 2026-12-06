@@ -27,8 +27,8 @@ SINGLEPLAYER switches the same menu to three right-aligned level buttons after a
 - Animated revolver with hitscan damage, aim-assist rings, ammo rewards, and cooldowns.
 - Player health, kill healing, damage feedback, and shared five-second ragdoll death/respawn states.
 - Damageable practice targets, a ranged parry dummy, and a melee claw dummy.
-- Campaign enemies attack independently using their own attack timers. Ranged enemies cast fast, pulsing red low-poly orbs instead of firing guns. Casters lock their predicted aim 0.22 seconds before release, marked by a brighter held orb; orbs then travel straight at 48 units/second and burst in a small 1.5-unit radius. Parry with F to reflect an orb along the camera's look direction; reflected blasts damage nearby enemies. Existing `gunner_spawn` map entries now spawn orb enemies.
-- Orb casters stop to hold their charging orb above their head for 0.85 seconds before launch. A revolver hit on the caster or the held orb detonates it immediately, kills the caster, and deals the normal 35 blast damage to nearby targets. Once launched, the orb can be parried as usual.
+- Campaign enemies attack independently using their own attack timers, and each has an animated body. The Pursuer is a crawling Sapper Bot: its lights heat up through the windup before each claw slam, it flinches when hit, and it breaks apart on death. Its hitbox, health bar, and attack height fit the shorter body.
+- The Gunner is a rifle-carrying alien that fires every 1.5 seconds for 50 damage, keeping 8 to 14 units away. Its rifle glows for the last 0.45 seconds before a shot, and a red aim laser shows where it will hit for the last 0.7 seconds. The aim freezes 0.25 seconds before the shot, so stepping off the laser dodges it; the shot can also be parried. The alien flinches when hit and plays a death animation before sinking away. `gunner_spawn` map entries spawn Gunners.
 - Speed-based FOV, camera bob, recoil, slide shake, and weapon sway.
 - Dash-charge crosshair, ammo and health meters, soft outer glows, and speed display.
 - Separate viewmodel rendering, muzzle flashes, tracers, metallic parry sparks, and hit effects.
@@ -113,5 +113,15 @@ Shared presets export Windows x86_64 and macOS universal builds from this projec
 | Campaign level 1 | [3 minute](https://audiomack.com/rfm-beats/song/3-minute) | RFM Beats |
 | Campaign level 2 | ambient breakcore + dnb + tokyopill type beat | acegleem |
 | Campaign level 3 | hellsing (breakcore X dnb) | [richmnkey](https://www.beatstars.com/MR4501978) |
+
+## Enemy model credits
+
+| Used for | Model | Source |
+| --- | --- | --- |
+| Pursuer body | SAP-1 Sapper Bot | Quandtum, BlendSwap |
+| Gunner body and animations | Alien (Ch44), with idle, run, fire, hit, and death animations | Mixamo |
+| Gunner rifle | "Aliens with Guns" | hawksnipe6, Sketchfab (CC-BY-4.0) |
+
+The Blender scripts in `tools/blender/` turn the downloaded originals into the game files in `assets/characters/enemies/`.
 
 Lobby code admission is host-validated; direct lobby IDs and Steam invites do not bypass it. See [lobby admission](docs/LOBBY_ADMISSION.md) for the handshake, attempt limits, and the security limits of four-digit codes. Both players need the updated build.

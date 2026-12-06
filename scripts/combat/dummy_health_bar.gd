@@ -18,6 +18,13 @@ func _ready() -> void:
 	fill_mesh.material_override = fill_material
 	set_health(1.0, 1.0)
 
+## How high above its actor the bar floats; a shorter body wants it lower.
+## Once ready the bar is top-level, so its own position no longer follows.
+func set_height(height: float) -> void:
+	_anchor.origin.y = height
+	if not is_node_ready():
+		position.y = height
+
 func set_health(current: float, maximum: float) -> void:
 	fraction = clampf(current / maxf(maximum, 0.001), 0.0, 1.0)
 	fill_mesh.visible = fraction > 0.0

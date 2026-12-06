@@ -22,12 +22,65 @@ var hit_resolved: bool = false
 var swing_side: float = 1.0
 var claw_effect: Node3D
 
+## Heights of the attack origin and claw slash. They shrink with the body.
+var attack_height: float = 1.2
+var slash_height: float = 1.1
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_dead:
 		return
-	
+
 	_update_melee(delta)
+
+func _avatar_variant() -> String:
+	return "pursuer"
+
+func _setup_avatar() -> void:
+	super._setup_avatar()
+	if avatar != null and avatar.has_method("get_model_height"):
+		_fit_to_model(avatar.get_model_height())
+
+## Sizes the hitbox, health bar and attack to a shorter body (the Sapper Bot),
+## so shots and slashes line up with what the player sees.
+func _fit_to_model(height: float) -> void:
+	if height <= 0.0:
+		return
+	# The capsule resource is shared by every enemy instance: copy it first.
+	var capsule := (collision.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
+	capsule.height = maxf(height + 0.1, capsule.radius * 2.0)
+	collision.shape = capsule
+	collision.position.y = capsule.height * 0.5
+	visual.position.y = collision.position.y
+	health_bar.set_height(height + 0.3)
+	attack_height = height * 0.6
+	slash_height = height * 0.55
+
+## Maps the attack phases onto the shared swing clock (0 to 0.5): the windup
+## holds the anticipation, the cut crosses the hit window at 0.26, recovery is
+## follow-through. The body's lights heat up across the windup so the player
+## can read when to parry.
+func _update_avatar_actions(delta: float) -> void:
+	var swing_time := 0.0
+	var heat := 0.0
+
+	match melee_phase:
+		MeleePhase.WINDUP:
+			var t := 1.0 - phase_timer / maxf(windup_seconds, 0.001)
+			swing_time = lerpf(0.0, 0.18, t)
+			heat = t
+		MeleePhase.CUT:
+			var t := 1.0 - phase_timer / maxf(cut_seconds, 0.001)
+			swing_time = lerpf(0.18, 0.34, t)
+			heat = 1.0
+		MeleePhase.RECOVERY:
+			var t := 1.0 - phase_timer / maxf(recovery_seconds, 0.001)
+			swing_time = lerpf(0.34, 0.5, t)
+			heat = 1.0 - t
+
+	var swinging := melee_phase != MeleePhase.READY
+	avatar.update_sword_swing(swinging, swing_time, 0 if swing_side > 0.0 else 1, delta)
+	avatar.set_tell(heat)
 
 func _update_melee(delta: float) -> void:
 	if not is_instance_valid(current_target):
@@ -113,7 +166,7 @@ func _try_hit(player: Node3D) -> void:
 	if receiver == null:
 		return
 	
-	var attack_origin: Vector3 = (global_position + Vector3.UP * 1.2 - global_basis.z * 0.6)
+	var attack_origin: Vector3 = (global_position + Vector3.UP * attack_height - global_basis.z * 0.6)
 	receiver.receive_shot(attack_origin, attack_damage, self)
 	print("Pursuer: melee hit resolved")
 
@@ -125,7 +178,7 @@ func _spawn_claw_slash() -> void:
 	claw_effect.name = "ClawSlash"
 	add_child(claw_effect)
 	
-	var effect_transform := Transform3D(global_basis, global_position + Vector3.UP * 1.1)
+	var effect_transform := Transform3D(global_basis, global_position + Vector3.UP * slash_height)
 	claw_effect.setup(effect_transform, swing_side)
 
 func _update_movement(delta: float) -> void:

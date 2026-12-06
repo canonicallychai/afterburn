@@ -11,6 +11,13 @@ enum AIState {
 	PURSUING
 }
 
+const SAPPER_AVATAR := preload("res://scripts/enemies/sapper_avatar.gd")
+const ALIEN_AVATAR := preload("res://scripts/enemies/alien_avatar.gd")
+
+## Replace the capsule with an animated body: the crawling Sapper Bot for the
+## Pursuer, the rifle-carrying alien for the Gunner. The plain enemy stays a
+## capsule.
+@export var use_enemy_model: bool = true
 @export var max_health: float = 100.0
 @export var detection_range: float = 18.0
 @export var disengage_range: float = 50.0
@@ -30,11 +37,13 @@ var debug_one_hit: bool = false
 var current_target: Node3D = null
 var time_without_sight: float = 0.0
 var ai_state: AIState = AIState.IDLE
+var avatar: Node3D = null
 
 func _ready() -> void:
 	health = maxf(max_health, 1.0)
 	health_bar.set_health(health, health)
 	add_to_group("aim_targets")
+	_setup_avatar()
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
@@ -42,6 +51,44 @@ func _physics_process(delta: float) -> void:
 	_update_targeting(delta)
 	_update_ai_state()
 	_update_movement(delta)
+	_update_avatar(delta)
+
+## Which body this enemy type uses; empty keeps the capsule.
+func _avatar_variant() -> String:
+	return ""
+
+func _setup_avatar() -> void:
+	var variant := _avatar_variant()
+	if not use_enemy_model or variant.is_empty():
+		return
+	avatar = SAPPER_AVATAR.new() if variant == "pursuer" else ALIEN_AVATAR.new()
+	avatar.name = "EnemyModel"
+	avatar.variant = variant
+	add_child(avatar)
+	# The capsule node stays for its transform and telegraph tilt; it just
+	# stops drawing.
+	visual.mesh = null
+
+func _update_avatar(delta: float) -> void:
+	if avatar == null:
+		return
+	var motion := get_real_velocity()
+	var grounded := is_on_floor()
+	var local_motion := global_basis.inverse() * motion
+	avatar.update_turn_in_place(global_rotation.y, Vector2(local_motion.x, local_motion.z).length(), grounded, false, true, delta)
+	local_motion = avatar.global_basis.inverse() * motion
+	avatar.update_locomotion(local_motion, grounded, false, delta, true, false, Vector3.ZERO)
+	_update_avatar_actions(delta)
+	# Aim runs last: it also applies the weapon and swing poses for the frame.
+	avatar.update_aim(_avatar_aim_pitch(), global_basis.x, delta)
+
+## Subclasses drive their attack animation and crack glow here.
+func _update_avatar_actions(_delta: float) -> void:
+	pass
+
+## Spine pitch in radians; negative leans forward.
+func _avatar_aim_pitch() -> float:
+	return 0.0
 
 func _update_targeting(delta: float) -> void:
 	if is_dead:
@@ -147,18 +194,22 @@ func is_aim_target_active() -> bool:
 	return not is_dead
 
 func get_hit_feedback_meshes() -> Array[MeshInstance3D]:
+	if avatar != null:
+		return avatar.get_body_meshes()
 	return [visual]
 
-func apply_damage(amount: float, _hit_position: Vector3, _hit_normal: Vector3) -> void:
+func apply_damage(amount: float, hit_position: Vector3, _hit_normal: Vector3) -> void:
 	if is_dead or amount <= 0.0:
 		return
 	var dealt: float = health if debug_one_hit else minf(amount, health)
 	health = maxf(health - dealt, 0.0)
 	health_bar.set_health(health, maxf(max_health, 1.0))
 	damaged.emit(dealt, health)
-	
+
 	if health <= 0.0:
 		die()
+	elif avatar != null and avatar.has_method("flinch"):
+		avatar.flinch(hit_position)
 
 func die() -> void:
 	if is_dead:
@@ -167,6 +218,14 @@ func die() -> void:
 	_lose_target()
 	remove_from_group("aim_targets")
 	visual.hide()
+	if avatar != null:
+		# Animated bodies play their own death and hide themselves after.
+		if avatar.has_method("play_death"):
+			avatar.play_death()
+		else:
+			if avatar.has_method("break_apart"):
+				avatar.break_apart()
+			avatar.hide()
 	health_bar.hide()
 	collision.set_deferred("disabled", true)
 	defeated.emit(self)
