@@ -22,9 +22,19 @@ func click_arrow(row: Button, direction: int) -> void:
 func run() -> void:
     var graphics = root.get_node("GraphicsSettings")
     var original: Dictionary = graphics.values.duplicate()
+    var settings_path: String = graphics.SAVE_PATH
+    var had_settings := FileAccess.file_exists(settings_path)
+    var old_file := PackedByteArray()
+    if had_settings:
+        var saved := FileAccess.open(settings_path, FileAccess.READ)
+        if saved == null:
+            check(false, "Existing graphics settings can be backed up")
+            quit(1)
+            return
+        old_file = saved.get_buffer(saved.get_length())
+        saved.close()
     graphics.apply_settings(graphics.DEFAULTS, false)
     var baseline: Dictionary = graphics.values.duplicate()
-    var old_file := FileAccess.get_file_as_string(graphics.SAVE_PATH) if FileAccess.file_exists(graphics.SAVE_PATH) else ""
     var world := Node3D.new()
     root.add_child(world)
     current_scene = world
@@ -61,8 +71,7 @@ func run() -> void:
     check(view.apply_button.visible and not view.apply_button.typing, "APPLY types in when settings differ")
     await pause._back_from_options()
     check(graphics.values == baseline and pause.title.visible and not view.visible, "BACK discards pending settings and restores PAUSED")
-    var after_discard := FileAccess.get_file_as_string(graphics.SAVE_PATH) if FileAccess.file_exists(graphics.SAVE_PATH) else ""
-    check(old_file == after_discard, "Discard does not write the settings file")
+    check(FileAccess.file_exists(settings_path) == had_settings and (not had_settings or FileAccess.get_file_as_bytes(settings_path) == old_file), "Discard does not write the settings file")
 
     await pause._open_options()
     check(not view.rows.has("render_scale") and not view.rows.has("msaa"), "Render scale and anti-aliasing no longer appear")
@@ -94,7 +103,17 @@ func run() -> void:
     check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Master")) and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))), 0.9) and not view.apply_button.visible, "APPLY mutes zero volume and applies the independent music level")
     check(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "APPLY mutes sound effects at zero")
     var config := ConfigFile.new()
-    check(config.load(graphics.SAVE_PATH) == OK and config.get_value("graphics", "fps_limit") == 30 and config.get_value("graphics", "volume") == 0 and config.get_value("graphics", "music_volume") == 9 and config.get_value("graphics", "sfx_volume") == 0, "APPLY persists settings to disk")
+    check(config.load(settings_path) == OK and config.get_value("graphics", "fps_limit") == 30 and config.get_value("graphics", "volume") == 0 and config.get_value("graphics", "music_volume") == 9 and config.get_value("graphics", "sfx_volume") == 0, "APPLY persists settings to disk")
+    # Later suites must see the same settings they would have seen without this test.
+    if had_settings:
+        var saved := FileAccess.open(settings_path, FileAccess.WRITE)
+        if saved == null:
+            check(false, "Original graphics settings can be restored")
+        else:
+            check(saved.store_buffer(old_file), "Original graphics settings are restored byte for byte")
+            saved.close()
+    elif FileAccess.file_exists(settings_path):
+        check(DirAccess.remove_absolute(settings_path) == OK, "Settings fixture is removed when no settings file existed")
     check(root.content_scale_size == Vector2i(1600, 900) and root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS and root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_IGNORE, "Resolution changes keep the stretched canvas instead of clipping")
     await pause._back_from_options()
     await pause._resume()

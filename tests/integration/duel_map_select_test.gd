@@ -1,17 +1,42 @@
 extends SceneTree
 const DOC = preload("res://scripts/maps/map_document.gd")
-const PATH := "res://maps/__duel_selector_test.json"
+const DUEL = preload("res://scripts/testing/duel_test.gd")
+const SELECT_SCENE := "res://scenes/ui/duel_map_select.tscn"
+const DEFAULT_ARENA := "res://scenes/testing/duel_test.tscn"
 var failures := 0
-func check(ok: bool, message: String) -> void:
+var map_path := "user://maps/__duel_selector_test_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+
+func check(ok: bool, message: String) -> bool:
 	if not ok:
 		push_error(message)
 		failures += 1
+	return ok
 func _initialize() -> void:
 	run.call_deferred()
-func settle() -> void:
-	for i in 3: await process_frame
+func finish() -> void:
+	if FileAccess.file_exists(map_path):
+		check(DirAccess.remove_absolute(map_path) == OK, "Duel map fixture is removed")
+	print("Duel map selector failures: ", failures)
+	quit(1 if failures else 0)
+
+func write_fixture(contents: String) -> bool:
+	var file := FileAccess.open(map_path, FileAccess.WRITE)
+	if not check(file != null, "Duel map fixture opens for writing"):
+		return false
+	var stored := file.store_string(contents)
+	file.close()
+	return check(stored, "Duel map fixture is saved")
+
+func press_and_wait(button: Button) -> void:
+	var transition := root.get_node("LevelTransition")
+	button.pressed.emit()
+	if transition.phase != "idle":
+		await transition.finished
+
 func run() -> void:
-	DirAccess.make_dir_recursive_absolute("res://maps")
+	if not check(DirAccess.make_dir_recursive_absolute(map_path.get_base_dir()) == OK, "User maps directory is writable"):
+		finish()
+		return
 	var pieces := DOC.starter()
 	pieces[1].position = [3,0.05,4]
 	pieces[1].size = [2.0,2.0,2.0]
@@ -37,63 +62,80 @@ func run() -> void:
 	world_light.sky_preset = "aurora"
 	world_light.aurora_speed = 0.25
 	pieces.append(world_light)
-	var file := FileAccess.open(PATH,FileAccess.WRITE)
-	file.store_string(JSON.stringify({"version":1,"pieces":pieces}))
-	file.close()
-	change_scene_to_file("res://scenes/ui/training_select.tscn")
-	await settle()
-	current_scene.get_node("%DuelButton").pressed.emit()
-	await settle()
-	check(current_scene.name == "DuelMapSelect","1v1 menu opens map selector")
+	if not write_fixture(JSON.stringify({"version":1,"pieces":pieces})) or not check(change_scene_to_file("res://scenes/ui/training_select.tscn") == OK, "Training selector loads"):
+		finish()
+		return
+	await scene_changed
+	var duel_button := current_scene.get_node_or_null("%DuelButton") as Button
+	if not check(duel_button != null, "Training selector offers local 1v1"):
+		finish()
+		return
+	await press_and_wait(duel_button)
+	if not check(current_scene != null and current_scene.scene_file_path == SELECT_SCENE, "1v1 menu opens map selector"):
+		finish()
+		return
 	var selector = current_scene
-	check(selector.paths[0] == "","Default arena remains available")
-	var index: int = selector.paths.find(PATH)
-	check(index > 0,"Saved map appears in selector")
+	check(not selector.paths.is_empty() and selector.paths[0] == "", "Default arena remains available")
+	var index: int = selector.paths.find(map_path)
+	if not check(index > 0 and is_instance_valid(selector.maps) and is_instance_valid(selector.start), "Saved map appears in initialized selector"):
+		finish()
+		return
 	selector.maps.select(index)
-	selector._selected(index)
+	selector.maps.item_selected.emit(index)
 	check(not selector.start.disabled,"Valid saved map can launch")
-	check(selector.read_map("res://maps/__missing_map.json").has("error"),"Missing file rejected")
-	selector.launch()
-	await settle()
+	check(selector.read_map(map_path + ".missing").has("error"), "Missing file rejected")
+	await press_and_wait(selector.start)
+	var arena := current_scene as DUEL
+	if not check(arena != null and arena.authored_map and arena.players.size() == 2 and is_instance_valid(arena.player), "Saved map launches real two-player duel"):
+		finish()
+		return
 	var authored_point := false
 	var authored_sun := false
-	for child in current_scene.get_children():
+	var aurora := false
+	for child in arena.get_children():
 		if child is OmniLight3D and is_equal_approx(child.light_energy,4.0): authored_point = true
 		if child is DirectionalLight3D and is_equal_approx(child.light_energy,0.6): authored_sun = true
-	for child in current_scene.get_children():
-		if child is WorldEnvironment:
-			check(child.environment.sky.sky_material is ShaderMaterial and is_equal_approx(child.environment.sky.sky_material.get_shader_parameter("speed"),0.25),"1v1 preserves saved aurora preset and settings")
+		if child is WorldEnvironment and child.environment != null and child.environment.sky != null:
+			var sky := child.environment.sky.sky_material as ShaderMaterial
+			aurora = sky != null and is_equal_approx(sky.get_shader_parameter("speed"), 0.25)
+	check(aurora, "1v1 preserves saved aurora preset and settings")
 	check(authored_point and authored_sun,"1v1 preserves placed and world lighting settings")
-	check(current_scene.player.character_size_multiplier == 1.25,"Legacy module scale does not resize gameplay player")
-	check(current_scene.authored_map and current_scene.players.size() == 2,"Saved map launches real two-player duel")
-	check(current_scene.get_node("Geometry/Floor").material.get_shader_parameter("base_color").is_equal_approx(Color.html("3984ff")),"1v1 preserves saved object color")
+	check(arena.player.character_size_multiplier == 1.25,"Legacy module scale does not resize gameplay player")
+	var floor := arena.get_node_or_null("Geometry/Floor") as CSGBox3D
+	var cube := arena.get_node_or_null("Geometry/Cube") as CSGBox3D
+	if not check(floor != null and floor.material is ShaderMaterial and cube != null, "Authored floor and cube are initialized"):
+		finish()
+		return
+	check(floor.material.get_shader_parameter("base_color").is_equal_approx(Color.html("3984ff")),"1v1 preserves saved object color")
 	var subtractors := 0
-	for child in current_scene.get_node("Geometry/Cube").get_children():
+	for child in cube.get_children():
 		if child is CSGMesh3D and child.operation == CSGShape3D.OPERATION_SUBTRACTION: subtractors += 1
 	check(subtractors == 1,"1v1 preserves saved grid-block intrusions")
-	check(current_scene.get_node("Geometry/Cube").get_node_or_null("Extension") != null,"1v1 preserves saved solid extensions")
-	check(current_scene.get_node("Geometry/Cube").get_node_or_null("PaintedTile") != null,"1v1 preserves saved per-tile face colors")
-	check(current_scene.get_node("Geometry/Cube").basis.is_equal_approx(DOC.piece_basis(tilted)),"1v1 preserves full X/Y/Z map rotation")
-	check(current_scene.player.spawn_transform.origin.is_equal_approx(Vector3(3,0.05,4)),"Duel uses saved spawn")
-	current_scene.player.position = Vector3.ZERO
-	current_scene.reset_round()
-	check(current_scene.player.position.is_equal_approx(Vector3(3,0.05,4)),"Round resets use saved spawn")
-	change_scene_to_file("res://scenes/ui/duel_map_select.tscn")
-	await settle()
-	file = FileAccess.open(PATH,FileAccess.WRITE)
-	file.store_string("{}")
-	file.close()
+	check(cube.has_node("Extension"), "1v1 preserves saved solid extensions")
+	check(cube.has_node("PaintedTile"), "1v1 preserves saved per-tile face colors")
+	check(cube.basis.is_equal_approx(DOC.piece_basis(tilted)),"1v1 preserves full X/Y/Z map rotation")
+	check(arena.player.spawn_transform.origin.is_equal_approx(Vector3(3,0.05,4)),"Duel uses saved spawn")
+	arena.player.position = Vector3.ZERO
+	arena.reset_round()
+	check(arena.player.position.is_equal_approx(Vector3(3,0.05,4)),"Round resets use saved spawn")
+	if not check(change_scene_to_file(SELECT_SCENE) == OK, "Map selector reopens"):
+		finish()
+		return
+	await scene_changed
+	if not write_fixture("{}"):
+		finish()
+		return
 	selector = current_scene
-	index = selector.paths.find(PATH)
+	index = selector.paths.find(map_path)
+	if not check(index > 0, "Selector lists the fixture before validating its changed contents"):
+		finish()
+		return
 	selector.maps.select(index)
-	selector._selected(index)
+	selector.maps.item_selected.emit(index)
 	check(selector.start.disabled,"Invalid saved map cannot launch")
 	selector.maps.select(0)
-	selector.launch()
-	await settle()
-	check(current_scene.name == "DuelTest" and current_scene.players.size() == 2,"Default arena launches")
-	DirAccess.remove_absolute(PATH)
-	current_scene.queue_free()
-	await settle()
-	print("Duel map selector failures: ",failures)
-	quit(1 if failures else 0)
+	selector.maps.item_selected.emit(0)
+	await press_and_wait(selector.start)
+	arena = current_scene as DUEL
+	check(arena != null and arena.scene_file_path == DEFAULT_ARENA and not arena.authored_map and arena.players.size() == 2, "Default arena launches")
+	finish()

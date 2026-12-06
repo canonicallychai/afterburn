@@ -9,12 +9,16 @@ class FakeSteam extends RefCounted:
 		packets.append(bytes_to_var(payload))
 		return 1
 	func closeSessionWithUser(_peer: int) -> bool: return true
+	func setLobbyMemberData(_lobby: int, _key: String, _value: String) -> void: pass
+	func leaveLobby(_lobby: int) -> void: pass
+	func steamShutdown() -> void: pass
 
 func _initialize() -> void: run.call_deferred()
-func check(ok: bool, message: String) -> void:
+func check(ok: bool, message: String) -> bool:
 	if not ok:
 		push_error(message)
 		failures += 1
+	return ok
 func command(dash := false, move := Vector2(1,0)) -> Dictionary:
 	return {"round":1,"move":move,"yaw":0.0,"pitch":0.0,"jump":false,"slide":false,"dash":dash}
 
@@ -34,11 +38,17 @@ func run() -> void:
 	net.host = false
 	net.peer = 101
 	net.token = "prediction-test"
-	net.state = "playing"
+	net.state = "loading"
 	net.map_info = net.describe_map("")
-	net.load_arena()
+	await net.load_arena()
 	var arena: Node = net.arena
-	arena.begin_match()
+	if not check(is_instance_valid(arena) and current_scene == arena and arena.players.size() == 2 and arena.active_side == 2, "Prediction fixture loads both players from the guest perspective"):
+		quit(1)
+		return
+	net.receive_packet(101, {"type":"go","protocol":1,"lobby":900,"token":net.token})
+	if not check(net.state == "playing", "Host go starts the guest prediction fixture"):
+		quit(1)
+		return
 	arena.set_physics_process(false)
 	var local: Node = arena.players[1]
 	var host: Node = arena.players[0]
@@ -63,6 +73,9 @@ func run() -> void:
 	check(client.history.size() == 1 and client.acknowledged == 0, "Unacknowledged input must stay in history")
 	client.predict(local,command(),delta)
 	client.predict(local,command(),delta)
+	if not check(client.history.size() == 3, "Three local commands are available to reconcile"):
+		quit(1)
+		return
 	var old: Vector3 = local.position
 	var correction: Dictionary = client.history[0].state.duplicate()
 	correction.position.x -= 0.5
@@ -106,8 +119,11 @@ func run() -> void:
 	local.reset_for_round()
 	local.clear_prediction()
 	local.predicted_local = true
-	var blade := local.get_node("Camera3D/BladeHolder")
-	var gun := local.get_node("Camera3D/WeaponHolder")
+	var blade := local.get_node_or_null("Camera3D/BladeHolder")
+	var gun := local.get_node_or_null("Camera3D/WeaponHolder")
+	if not check(blade != null and gun != null, "Prediction fixture has both combat controllers"):
+		quit(1)
+		return
 	var authoritative := COMBAT.capture(local)
 	local.predict_action("swing",1)
 	check(blade.swing_active, "Sword animation must start without a host acknowledgment")
@@ -146,7 +162,9 @@ func run() -> void:
 	check(client.history.size() == MOTION.MAX_HISTORY and client.tick == MOTION.MAX_HISTORY, "Prediction history must have a fixed memory/time bound")
 	net.stop("Prediction test complete",false)
 	await process_frame
-	await process_frame
+	var transition := root.get_node("LevelTransition")
+	if transition.phase != "idle":
+		await transition.finished
 	session.initialized = false
 	session.lobby_id = 0
 	session.members.clear()
