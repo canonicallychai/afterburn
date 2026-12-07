@@ -1,7 +1,11 @@
 extends Node3D
 const DISPLAY := preload("res://scripts/testing/animation_gallery_actor.gd")
+const ENEMY_DISPLAY := preload("res://scripts/testing/enemy_gallery_actor.gd")
 const MODES := ["Idle", "Run forward", "Run backward", "Strafe left", "Strafe right", "Jump / land", "Slide forward", "Slide backward", "Dash forward", "Dash backward", "Dash left", "Dash right", "Sword swing", "Parry", "Parry deflect", "Turn left", "Turn right", "Gun draw / return", "Gun aim", "Gun fire / recoil"]
+## Enemy rows sit behind the character rows: Pursuer first, then Gunner.
+const ENEMY_ROW_Z := 29.0
 var exhibits: Array[Node3D] = []
+var enemy_exhibits: Array[Node3D] = []
 var viewer: Node3D
 var camera: Camera3D
 func _ready() -> void:
@@ -19,7 +23,20 @@ func _ready() -> void:
     sun.light_energy = 1.5
     sun.shadow_enabled = true
     add_child(sun)
-    _box(Vector3(42,0.2,38),Vector3(0,-0.1,9),Color("273747"))
+    _box(Vector3(46,0.2,51),Vector3(0,-0.1,15.5),Color("273747"))
+    var enemy_rows := [ENEMY_DISPLAY.PURSUER_MODES, ENEMY_DISPLAY.GUNNER_MODES]
+    for row in range(enemy_rows.size()):
+        var row_modes: Array = enemy_rows[row]
+        for column in range(row_modes.size()):
+            var spot := Vector3((column - (row_modes.size() - 1) * 0.5) * 6.0,0,ENEMY_ROW_Z + row * 6.5)
+            _box(Vector3(4.8,0.04,4.8),spot - Vector3.UP * 0.015,Color("4a3a35"))
+            var enemy := Node3D.new()
+            enemy.set_script(ENEMY_DISPLAY)
+            enemy.mode = row_modes[column]
+            enemy.elapsed = column * 0.17
+            enemy.position = spot
+            add_child(enemy)
+            enemy_exhibits.append(enemy)
     for i in range(MODES.size()):
         var location := Vector3((i % 5 - 2) * 6.0,0,floori(i / 5.0) * 6.5)
         _box(Vector3(4.8,0.04,4.8),location - Vector3.UP * 0.015,Color("354c5e"))
